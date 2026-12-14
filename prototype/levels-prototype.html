@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Act Natural - levels prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ponytail: concept prototype. Only Level 1 is live; rival AI + Watcher are simple heuristics, LLM lines canned. */
+:root{--night:#1E1B3A;--eye:#FF4F79;--gold:#FFC93C;--ink:#22203A;--teal:#2EC4B6;--rex:#E63946;--pip:#3A86FF;--sky:#4CC9F0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--night);color:#fff;font:16px/1.45 Fredoka,system-ui,sans-serif}
+header,.balance{max-width:1500px;margin:auto;padding:28px max(5vw,16px) 6px}
+header h1{margin:0;font-size:40px;line-height:1.05}
+header p{margin:6px 0 0;color:#c9c4ea;max-width:85ch}
+.wall{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;padding:24px 16px 32px;max-width:1500px;margin:auto}
+.shot{display:flex;flex-direction:column;align-items:center;gap:10px}
+.shot>span{color:#c9c4ea;font-weight:500}
+.phone{width:320px;height:670px;border-radius:44px;background:#0d0b1c;padding:12px;box-shadow:0 30px 60px rgba(0,0,0,.45),inset 0 0 0 2px #3a3566}
+.scr{width:100%;height:100%;border-radius:34px;overflow:hidden;position:relative;color:var(--ink);display:flex;flex-direction:column}
+.btn{border:0;border-radius:18px;padding:13px;font:inherit;font-size:20px;font-weight:700;background:var(--ink);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.3);cursor:pointer}
+/* level map */
+.map{background:#FFF6E8;padding:0 14px}
+.map h2{font-size:30px;margin:26px 0 2px}.map .sub{margin:0 0 6px;color:#6b6880;font-size:14px}
+.lv{display:flex;gap:10px;align-items:center;background:#fff;border-radius:20px;padding:8px;margin-top:9px;box-shadow:0 4px 0 rgba(0,0,0,.08)}
+.lv svg{width:84px;height:84px;border-radius:14px;flex:none}
+.lv h4{margin:0;font-size:18px;line-height:1.1}.lv p{margin:2px 0 0;font-size:12px;color:#55526a;line-height:1.3}
+.lv .st{color:#f4a100;font-size:15px;letter-spacing:1px}
+.lv.lock{opacity:.6}.lv.lock svg{filter:grayscale(1)}
+.lock-tag{font-size:11px;font-weight:600;color:#fff;background:#55526a;border-radius:8px;padding:1px 7px;display:inline-block;margin-top:3px}
+/* intro */
+.intro{background:#2A1E3F;color:#fff}
+.intro svg.hero{width:100%;height:200px;display:block}
+.intro .body{padding:10px 16px;display:flex;flex-direction:column;gap:9px;flex:1}
+.intro h2{margin:0;font-size:30px;line-height:1}.intro .kick{color:#FFB38A;font-weight:600;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{background:#3d2f58;border-radius:12px;padding:5px 9px;font-size:13px;font-weight:600}
+.new{background:#4a2f2a;border-radius:16px;padding:10px;font-size:13px;display:flex;gap:10px;align-items:center}
+.new svg{width:44px;height:44px;flex:none}
+.rv{display:flex;gap:8px}.rv div{flex:1;background:#3d2f58;border-radius:14px;padding:8px;font-size:12px}
+.rv b{display:block;font-size:15px}
+/* live game */
+.game{background:#2b5e35}
+.top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px 2px;font-weight:700;background:#fff;font-size:15px}
+.top .hearts{color:var(--eye);letter-spacing:2px}
+.row{display:flex;gap:8px;align-items:center;padding:4px 10px 7px;background:#fff}
+.board{display:flex;gap:4px}
+.sc{border-radius:10px;padding:2px 7px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}
+.sc.lead::after{content:" ♛"}
+.meter{flex:1;font-size:10px;font-weight:600;color:#55526a}
+.meter i{display:block;height:7px;border-radius:9px;background:#eee;overflow:hidden;margin-top:2px}
+.meter i b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--gold),var(--eye));transition:width .2s}
+canvas{display:block;width:100%;aspect-ratio:296/500;height:auto;touch-action:none;cursor:pointer}
+.bot{display:flex;gap:8px;align-items:center;padding:6px 8px}
+.watch{flex:1;background:rgba(30,27,58,.95);color:#fff;border-radius:14px;padding:6px 9px;display:flex;gap:8px;align-items:center;font-size:12px;line-height:1.2;min-height:40px}
+.watch svg{width:24px;height:24px;flex:none}
+.pw{width:52px;height:52px;border-radius:50%;border:3px solid #fff;background:#3a3566;display:grid;place-items:center;cursor:pointer;padding:0;flex:none;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+.pw svg{width:30px;height:30px}.pw.ready{background:#fff;animation:glow 1s infinite alternate}
+@keyframes glow{to{box-shadow:0 0 16px var(--gold),0 4px 0 rgba(0,0,0,.3)}}
+@media (prefers-reduced-motion:reduce){.pw.ready{animation:none}}
+.over{position:absolute;inset:0;background:rgba(30,27,58,.9);display:none;flex-direction:column;justify-content:center;padding:22px;color:#fff;text-align:center}
+.over.on{display:flex}.over h3{font-size:32px;margin:0}
+.over .stars{font-size:34px;color:var(--gold)}
+.rank{display:grid;gap:6px;margin:10px 0}.rank div{display:flex;justify-content:space-between;background:#2c2852;border-radius:12px;padding:7px 12px;font-weight:600}
+.over p{color:#ddd8ff;font-size:14px;margin:4px 0 12px}
+/* results */
+.res{background:linear-gradient(#2EC4B6,#1E1B3A 55%);color:#fff;padding:0 16px}
+.res h2{font-size:32px;margin:30px 0 0;text-align:center}
+.res .stars{text-align:center;font-size:42px;color:var(--gold);line-height:1.1}
+.res .rank div{background:rgba(255,255,255,.12)}
+.obj{background:rgba(255,255,255,.1);border-radius:16px;padding:10px 12px;font-size:14px;display:grid;gap:4px}
+.unlock{margin-top:12px;background:#FFC93C;color:var(--ink);border-radius:16px;padding:10px 12px;display:flex;gap:10px;align-items:center;font-weight:600}
+.unlock svg{width:46px;height:46px;border-radius:10px;flex:none}
+/* balance */
+.balance h2{font-size:30px;margin:0 0 4px}.balance>p{color:#c9c4ea;margin:0 0 14px;max-width:85ch}
+.tbl{overflow-x:auto;background:#fff;color:var(--ink);border-radius:18px}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:860px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid #eee;vertical-align:top}th{background:#f4f1fb;font-weight:600}
+td.n{text-align:right;white-space:nowrap}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:16px 0 48px}
+.rules div{background:#2c2852;border-radius:16px;padding:14px}.rules b{display:block;font-size:17px;margin-bottom:3px}
+.rules span{color:#d6d1f3;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Act Natural: levels, rivals and power-ups</h1>
+  <p>Concept prototype. Screen 3 is playable: tap to walk, collect more stars than Rex and Pip before time runs out, and use the power button when you have one. Act natural: pause, sit on benches or join the juggler's crowd so the Watcher drone does not catch you. Other screens are static designs.</p>
+</header>
+
+<div class="wall">
+  <!-- 1. LEVEL MAP -->
+  <div class="shot"><div class="phone"><div class="scr map">
+    <h2>Heists</h2><p class="sub">Win a level to unlock the next one</p>
+    <div class="lv"><svg viewBox="0 0 84 84" id="t0"></svg><div><h4>1. The Park</h4><p>5★, beat Rex. 1 Watcher.</p><div class="st">★★☆</div></div></div>
+    <div class="lv"><svg viewBox="0 0 84 84" id="t1"></svg><div><h4>2. Night Market</h4><p>7★, finish 1st. Rolling carts.</p><div class="st">★☆☆</div></div></div>
+    <div class="lv lock"><svg viewBox="0 0 84 84" id="t2"></svg><div><h4>3. The Station</h4><p>8★, top 2, max 1 catch. Trains, 2 Watchers.</p><span class="lock-tag">Win Level 2 to unlock</span></div></div>
+    <div class="lv lock"><svg viewBox="0 0 84 84" id="t3"></svg><div><h4>4. The Gala</h4><p>10★, finish 1st. Searchlights, elite rivals.</p><span class="lock-tag">Win Level 3 to unlock</span></div></div>
+  </div></div><span>1. Level map and unlocks</span></div>
+
+  <!-- 2. INTRO -->
+  <div class="shot"><div class="phone"><div class="scr intro">
+    <svg class="hero" viewBox="0 0 296 200" id="introArt"></svg>
+    <div class="body">
+      <div><div class="kick">LEVEL 2</div><h2>Night Market</h2></div>
+      <div class="chips"><span class="chip">Collect 7 ★</span><span class="chip">Finish 1st</span><span class="chip">80 seconds</span><span class="chip">3 lives</span></div>
+      <div class="new"><svg viewBox="0 0 44 44"><rect x="6" y="14" width="30" height="16" rx="3" fill="#A8693B"/><circle cx="14" cy="20" r="4" fill="#FF4F79"/><circle cx="22" cy="19" r="4" fill="#FFC93C"/><circle cx="29" cy="20" r="4" fill="#7BD389"/><circle cx="12" cy="33" r="4" fill="#3B3F55"/><circle cx="30" cy="33" r="4" fill="#3B3F55"/></svg><span><b>New: rolling fruit carts.</b> Get hit and you drop a star. Rivals can grab it.</span></div>
+      <div class="rv"><div><b style="color:#ff8a93">Rex</b>Steadier now. Avoids the Watcher.</div><div><b style="color:#8fb8ff">Pip</b>Fast and greedy. Uses dash.</div></div>
+      <div class="chips"><span class="chip">Power-ups: Shield, Ghost, Dash</span></div>
+      <button class="btn" style="margin-top:auto;margin-bottom:6px">Start</button>
+    </div>
+  </div></div><span>2. Level intro: goal, new twist, rivals</span></div>
+
+  <!-- 3. LIVE -->
+  <div class="shot"><div class="phone"><div class="scr game">
+    <div class="top"><span>Lv 1 · The Park</span><span id="time">75s</span><span class="hearts" id="lives">♥♥♥</span></div>
+    <div class="row"><div class="board" id="board"></div><div class="meter">Suspicion · <span id="status">Standing</span><i><b id="sus"></b></i></div></div>
+    <canvas id="cv" aria-label="Park with crowd, rivals and stars"></canvas>
+    <div class="bot">
+      <div class="watch"><svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="16" fill="#fff"/><circle cx="17" cy="17" r="9" fill="#FF4F79"/><circle cx="17" cy="17" r="4" fill="#1E1B3A"/></svg><span id="thought">Three thieves in my park? I'll find them.</span></div>
+      <button class="pw" id="pwBtn" aria-label="Use power-up"></button>
+    </div>
+    <div class="over" id="over"><h3 id="ovT"></h3><div class="stars" id="ovS"></div><div class="rank" id="ovR"></div><p id="ovP"></p><button class="btn" id="again">Play again</button></div>
+  </div></div><span>3. Level 1 (live, tap to play)</span></div>
+
+  <!-- 4. RESULTS -->
+  <div class="shot"><div class="phone"><div class="scr res">
+    <h2>Level cleared!</h2>
+    <div class="stars">★★☆</div>
+    <div class="rank">
+      <div><span>1. You</span><span>7 ★</span></div>
+      <div style="color:#bcd4ff"><span>2. Pip</span><span>5 ★</span></div>
+      <div style="color:#ffc2c7"><span>3. Rex</span><span>3 ★</span></div>
+    </div>
+    <div class="obj">
+      <span>✓ Collect 5 stars</span><span>✓ Finish 1st</span><span>✗ Bonus: never caught (caught once)</span>
+      <span style="color:#bdb6ee;font-size:12px">Watcher: "You only rushed once. Pip was easier to read."</span>
+    </div>
+    <div class="unlock"><svg viewBox="0 0 84 84" id="t1b"></svg><span>Level 2 unlocked: Night Market. Rivals are faster now.</span></div>
+    <div style="display:flex;gap:10px;margin-top:auto;margin-bottom:20px"><button class="btn" style="flex:1;background:#fff;color:var(--ink)">Retry</button><button class="btn" style="flex:1">Next level</button></div>
+  </div></div><span>4. Results, rating and unlock</span></div>
+</div>
+
+<section class="balance">
+  <h2>Balance sheet</h2>
+  <p>One new idea per level, and the AI gets sharper on every axis. The player's speed stays fixed at 0.72, so later levels are won with smarts, not speed.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Level</th><th>Goal to unlock next</th><th class="n">Time</th><th>Rivals (speed / smarts)</th><th>Watchers</th><th class="n">Catch at</th><th>New twist</th><th>Power-ups</th><th class="n">Stars on field</th></tr></thead>
+    <tbody>
+      <tr><td>1 The Park</td><td>5★ and finish 1st</td><td class="n">75 s</td><td>Rex 0.58 / 55%, Pip 0.70 / 25%</td><td>1 drone, slow</td><td class="n">20</td><td>Pigeons scatter if you rush</td><td>Shield, Ghost, Dash</td><td class="n">6 (15% big)</td></tr>
+      <tr><td>2 Night Market</td><td>7★ and finish 1st</td><td class="n">80 s</td><td>Rex 0.62 / 65%, Pip 0.74 / 40%</td><td>1 drone, faster</td><td class="n">18</td><td>Rolling carts spill your star</td><td>+ rivals use Dash</td><td class="n">7 (15% big)</td></tr>
+      <tr><td>3 The Station</td><td>8★, top 2, max 1 catch</td><td class="n">85 s</td><td>Rex 0.66 / 75%, Pip 0.78 / 60%</td><td>2 drones</td><td class="n">17</td><td>Trains cross the tracks</td><td>+ Decoy</td><td class="n">8 (20% big)</td></tr>
+      <tr><td>4 The Gala</td><td>10★ and finish 1st</td><td class="n">90 s</td><td>Rex 0.70 / 90%, Pip 0.82 / 85%</td><td>2 drones, fast</td><td class="n">15</td><td>Sweeping searchlights</td><td>All, rivals use all</td><td class="n">8 (25% big)</td></tr>
+    </tbody>
+  </table></div>
+  <div class="rules">
+    <div><b>Risk vs reward</b><span>A big star is worth 3 but adds +18 suspicion (a normal star adds +10). Dash makes you faster but adds suspicion every second it runs.</span></div>
+    <div><b>Getting caught</b><span>You drop 2 stars on the ground and anyone can grab them. You lose a life, and rivals get dizzy for 2 seconds. Greed gets punished and comebacks stay possible.</span></div>
+    <div><b>Acting natural pays</b><span>Suspicion fades slowly while walking, faster while standing, and fastest on a bench or in the juggler's crowd. Changing direction mid-walk or never pausing adds suspicion.</span></div>
+    <div><b>Smarter rivals</b><span>Smarts sets how much a rival avoids the Watcher, skips stars you will reach first, and stops to cool down before it gets caught. Low smarts means greedy and easy to catch.</span></div>
+    <div><b>Power-up economy</b><span>Max 2 on the ground, a new one every 12 seconds, one slot each. Ghost (5 s, cannot be picked), Shield (10 s, blocks one catch), Dash (4 s, +55% speed).</span></div>
+    <div><b>Watcher pacing</b><span>The drone checks the most suspicious person every 4 to 5 seconds, with random error. Later levels mean shorter gaps, less error, a lower catch line, and a second drone.</span></div>
+  </div>
+</section>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+
+// ---------- static art ----------
+const THUMB = [
+  '<rect width="84" height="84" fill="#7CC47F"/><path d="M42 0V84M0 42H84" stroke="#EEDDB0" stroke-width="9"/><circle cx="42" cy="42" r="13" fill="#C9D0DB"/><circle cx="42" cy="42" r="9" fill="#5BB8EA"/><circle cx="16" cy="16" r="11" fill="#2F7A3E"/><circle cx="68" cy="68" r="12" fill="#2F7A3E"/><circle cx="66" cy="18" r="9" fill="#3F9450"/>',
+  '<rect width="84" height="84" fill="#B9906B"/><rect x="6" y="14" width="30" height="12" fill="#FF4F79"/><rect x="6" y="14" width="10" height="12" fill="#fff"/><rect x="26" y="14" width="10" height="12" fill="#fff"/><rect x="48" y="14" width="30" height="12" fill="#2EC4B6"/><rect x="48" y="14" width="10" height="12" fill="#fff"/><rect x="68" y="14" width="10" height="12" fill="#fff"/><path d="M0 52H84" stroke="#8c6a4e" stroke-width="12"/><rect x="30" y="45" width="22" height="12" rx="3" fill="#A8693B"/><path d="M0 6Q42 18 84 6" stroke="#FFE08A" stroke-width="2" fill="none"/>',
+  '<rect width="84" height="84" fill="#C8CDD8"/><rect y="34" width="84" height="18" fill="#6b6f7a"/><path d="M0 38H84M0 48H84" stroke="#ddd" stroke-width="2"/><rect x="18" y="33" width="70" height="20" rx="5" fill="#2B59C3"/><rect x="24" y="37" width="8" height="6" fill="#fff"/><rect x="38" y="37" width="8" height="6" fill="#fff"/><rect x="52" y="37" width="8" height="6" fill="#fff"/><path d="M0 30H84M0 56H84" stroke="#FFC93C" stroke-width="2"/><rect x="10" y="64" width="8" height="18" fill="#9AA0AE"/><rect x="66" y="64" width="8" height="18" fill="#9AA0AE"/>',
+  '<rect width="84" height="84" fill="#E6DCEF"/><path d="M0 0h12v12H0zM24 0h12v12H24zM48 0h12v12H48zM72 0h12v12H72zM12 12h12v12H12zM36 12h12v12H36zM60 12h12v12H60zM0 24h12v12H0zM24 24h12v12H24zM48 24h12v12H48zM72 24h12v12H72z" fill="#D2C3E2"/><rect x="34" width="16" height="84" fill="#B0263E"/><path d="M6 0L30 84H60Z" fill="rgba(255,240,180,.45)"/><circle cx="18" cy="56" r="10" fill="#FAF7FF"/><circle cx="66" cy="56" r="10" fill="#FAF7FF"/>'
+];
+['t0','t1','t2','t3'].forEach((id, i) => $(id).innerHTML = THUMB[i]);
+$('t1b').innerHTML = THUMB[1];
+{
+  let s = '<rect width="296" height="200" fill="#3B2A55"/><rect y="120" width="296" height="80" fill="#8c6a4e"/><path d="M0 150H296" stroke="#6f523b" stroke-width="22"/>';
+  s += '<path d="M0 30 Q148 70 296 30" stroke="#FFE08A" stroke-width="2" fill="none"/>';
+  for (let i = 0; i < 12; i++) { const x = 12 + i * 25, y = 30 + Math.sin(i / 11 * Math.PI) * 20; s += `<circle cx="${x}" cy="${y}" r="9" fill="rgba(255,210,120,.25)"/><circle cx="${x}" cy="${y}" r="3.5" fill="${['#FFC93C','#FF4F79','#2EC4B6'][i % 3]}"/>`; }
+  [[20,'#FF4F79'],[110,'#2EC4B6'],[200,'#FFC93C']].forEach(([x, c]) => { s += `<rect x="${x}" y="95" width="76" height="30" rx="4" fill="#A8693B"/>`;
+    for (let k = 0; k < 4; k++) s += `<rect x="${x - 4 + k * 21}" y="70" width="21" height="22" fill="${k % 2 ? '#fff' : c}"/>`;
+    s += `<circle cx="${x + 18}" cy="98" r="6" fill="#FF8FB1"/><circle cx="${x + 38}" cy="97" r="6" fill="#FFC93C"/><circle cx="${x + 58}" cy="98" r="6" fill="#7BD389"/>`; });
+  const bean = (x, y, h) => `<g transform="translate(${x} ${y})"><ellipse cy="15" rx="10" ry="3" fill="rgba(0,0,0,.25)"/><rect x="-9" y="-12" width="18" height="27" rx="9" fill="#FFF3DF" stroke="#22203A" stroke-width="2"/><circle cx="-3" cy="-3" r="2" fill="#22203A"/><circle cx="4" cy="-3" r="2" fill="#22203A"/>${h || ''}</g>`;
+  s += bean(60, 160) + bean(250, 170) + bean(150, 172, '<rect x="-9" y="-13" width="18" height="5" fill="#E63946"/>') + bean(200, 156, '<path d="M-9 -9a9 7 0 0 1 18 0z" fill="#3A86FF"/><rect x="0" y="-10" width="13" height="3" fill="#3A86FF"/>') + bean(105, 165);
+  s += '<g transform="translate(60 150)"><path d="M0 -9l2.6 5.4 6 .8-4.3 4.1 1 5.9L0 4.4-5.3 7.2l1-5.9L-8.6-2.8l6-.8z" fill="#FFC93C"/></g>';
+  $('introArt').innerHTML = s;
+}
+
+// ---------- live level ----------
+const W = 296, H = 500, dpr = Math.min(2, window.devicePixelRatio || 1);
+const cv = $('cv'), g = cv.getContext('2d');
+cv.width = W * dpr; cv.height = H * dpr; g.scale(dpr, dpr);
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const dist = (a, b, x, y) => Math.hypot(a - x, b - y);
+const ell = (c, x, y, rx, ry, col) => { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, Math.max(0, rx), Math.max(0, ry), 0, 0, 7); c.fill(); };
+
+// tuning knobs (Level 1)
+const LV = { time: 75, goal: 5, starMax: 6, respawn: 240, big: 0.15, pEvery: 720, catchAt: 20, cool: [230, 300], noise: 12, droneSpd: 0.04 };
+const RIVALS = [
+  { name: 'Rex', col: '#E63946', spd: 0.58, think: 60, calm: 16, smart: 0.55, hat: 'rex' },
+  { name: 'Pip', col: '#3A86FF', spd: 0.70, think: 50, calm: 26, smart: 0.25, hat: 'pip' }
+];
+const FX_TIME = { ghost: 300, dash: 240, shield: 600 };
+
+const PX = 148, FOUNT = { x: 148, y: 300, r: 26 }, PERF = { x: 232, y: 404 };
+const TREES = [[30,62],[266,56],[26,330],[272,262],[92,468],[204,92]];
+const LAMPS = [[128,232],[168,166],[128,384],[168,440]];
+const BINS = [[120,122],[178,336]];
+const BENCHES = [[60,262],[236,140],[62,420],[198,468]].map(([x, y]) => ({ x, y }));
+const SEATS = BENCHES.flatMap(b => [{ x: b.x - 8, y: b.y + 1 }, { x: b.x + 8, y: b.y + 1 }]);
+const RING = Array.from({ length: 7 }, (_, i) => { const a = Math.PI * (0.85 + i * 0.22); return { x: PERF.x + Math.cos(a) * 30, y: PERF.y + Math.sin(a) * 30 }; });
+const PIG_HOME = { x: 104, y: 236 };
+const BEDS = [[64,96,26,11],[250,470,30,12],[232,226,20,9]];
+const OBST = [[FOUNT.x, FOUNT.y, FOUNT.r + 4], [PERF.x, PERF.y, 9], ...TREES.map(([x, y]) => [x, y, 6]), ...LAMPS.map(([x, y]) => [x, y, 3]), ...BINS.map(([x, y]) => [x, y, 5])];
+
+// ground
+const bgc = document.createElement('canvas'); bgc.width = W * dpr; bgc.height = H * dpr;
+const b = bgc.getContext('2d'); b.scale(dpr, dpr);
+{
+  let s = 7; const sr = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const gr = b.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#8BD088'); gr.addColorStop(1, '#69B46E');
+  b.fillStyle = gr; b.fillRect(0, 0, W, H);
+  for (let i = 0; i < 1100; i++) { const x = sr() * W, y = sr() * H; b.strokeStyle = ['#79C27B','#62AC67','#98D693','#5BA260'][i % 4]; b.lineWidth = 1; b.beginPath(); b.moveTo(x, y); b.lineTo(x + sr() * 2 - 1, y - 2 - sr() * 2); b.stroke(); }
+  TREES.forEach(([x, y]) => ell(b, x + 9, y + 3, 28, 12, 'rgba(25,70,35,.25)'));
+  const path = (fn, w) => { b.lineCap = 'round'; b.strokeStyle = '#D5BB86'; b.lineWidth = w + 4; b.beginPath(); fn(); b.stroke(); b.strokeStyle = '#EEDDB0'; b.lineWidth = w; b.beginPath(); fn(); b.stroke(); };
+  path(() => { b.moveTo(PX, 14); b.lineTo(PX, H + 10); }, 26);
+  path(() => { b.moveTo(-10, 200); b.lineTo(W + 10, 200); }, 22);
+  path(() => { b.moveTo(FOUNT.x, FOUNT.y); b.quadraticCurveTo(220, 320, PERF.x, PERF.y); }, 18);
+  ell(b, FOUNT.x, FOUNT.y, 58, 58, '#D5BB86'); ell(b, FOUNT.x, FOUNT.y, 56, 56, '#E8D5A6');
+  b.strokeStyle = 'rgba(190,160,110,.45)'; b.lineWidth = 1; for (let r = 34; r < 56; r += 7) { b.beginPath(); b.arc(FOUNT.x, FOUNT.y, r, 0, 7); b.stroke(); }
+  ell(b, PERF.x, PERF.y, 36, 34, '#D5BB86'); ell(b, PERF.x, PERF.y, 34, 32, '#E8D5A6');
+  BEDS.forEach(([x, y, rx, ry]) => { ell(b, x, y + 2, rx + 2, ry + 2, '#5c4632'); ell(b, x, y, rx, ry, '#7a5c40');
+    for (let i = 0; i < rx * 1.6; i++) { const a = sr() * 7, r = sr(); const fx = x + Math.cos(a) * rx * r * .85, fy = y + Math.sin(a) * ry * r * .8; ell(b, fx, fy + 1, 2.4, 2, '#3f7d3f'); ell(b, fx, fy, 1.7, 1.7, ['#FF7AA2','#FFFFFF','#FFC93C','#C792EA'][i % 4]); } });
+  ell(b, FOUNT.x + 2, FOUNT.y + 4, FOUNT.r + 5, FOUNT.r + 5, 'rgba(0,0,0,.15)'); ell(b, FOUNT.x, FOUNT.y, FOUNT.r + 4, FOUNT.r + 4, '#AEB6C4'); ell(b, FOUNT.x, FOUNT.y, FOUNT.r + 1, FOUNT.r + 1, '#C9D0DB');
+  b.fillStyle = '#2f6e3a'; b.fillRect(0, 0, W, 14); for (let x = 0; x < W + 10; x += 11) { ell(b, x, 12, 8, 6, '#3d8448'); ell(b, x - 2, 9, 4, 3, '#55a05e'); }
+  [[6,150],[290,180],[4,250],[292,380],[8,430],[290,120]].forEach(([x, y]) => { ell(b, x + 3, y + 4, 12, 6, 'rgba(0,0,0,.15)'); ell(b, x, y, 12, 10, '#3d8448'); ell(b, x - 3, y - 3, 6, 4, '#55a05e'); });
+  b.fillStyle = '#9C6B43'; b.fillRect(0, H - 9, W, 3); for (let x = 4; x < W; x += 14) b.fillRect(x, H - 14, 3, 12);
+}
+
+// characters
+function mk(x, y, o = {}) {
+  return { x, y, vx: 0, vy: 0, path: [], state: 'idle', timer: rnd(30, 200), lx: 0, ly: 0.3, tlx: 0, tly: 0.3, phase: rnd(0, 6), blink: rnd(60, 300),
+    sus: 0, idleFor: 99, spd: rnd(0.55, 0.78), hold: null, then: null, react: 0, stars: 0, fx: { ghost: 0, dash: 0, shield: 0 }, power: null, stun: 0, inv: 0, ...o };
+}
+const free = (x, y) => {
+  x = clamp(x, 10, W - 10); y = clamp(y, 24, H - 20);
+  for (const [ox, oy, r] of OBST) { const d = dist(x, y, ox, oy); if (d < r + 7) { const k = (r + 7) / (d || 1); x = ox + (x - ox) * k; y = oy + (y - oy) * k; } }
+  return [x, y];
+};
+const spot = () => free(rnd(14, W - 14), rnd(30, H - 30));
+const release = a => { if (a.hold) a.hold.by = null; a.hold = null; };
+function goTo(a, x, y, then) {
+  [x, y] = free(x, y);
+  const dx = x - a.x, dy = y - a.y, d = Math.hypot(dx, dy);
+  a.path = [];
+  if (d > 50) { const off = clamp(rnd(-0.25, 0.25) * d, -22, 22); a.path.push(free(a.x + dx / 2 - dy / d * off, a.y + dy / 2 + dx / d * off)); }
+  a.path.push([x, y]); a.state = 'walk'; a.then = then;
+  if (then && then.hold) { then.hold.by = a; a.hold = then.hold; }
+}
+// players (you + rivals) pay suspicion for unnatural orders
+function command(a, x, y, then) {
+  if (a.path.length) a.sus += 9; else if (a.idleFor < 25) a.sus += 6;
+  release(a); goTo(a, x, y, then || { state: 'idle', time: 1e9 });
+}
+
+let A, me, rivals, pig, drops, ripples, pops, clouds, stars, picks, w;
+let lives, time, fr, over, hint, flash, nextPick;
+const THINK = {
+  idle: ['Three thieves in my park. I will find them.', 'Everyone looks so relaxed...', 'Nice juggling. Still watching.'],
+  sus: ['That one turned around very fast...', 'Someone keeps going for the stars...', 'Who is in such a hurry?'],
+  miss: ['Oops, just a visitor. Sorry!', 'Hmm. Not that one.', 'A real visitor. My mistake.'],
+  hit: ['Gotcha! Nobody walks like that.', 'Caught you grabbing stars!', 'Found you. I know your style now.'],
+  rex: ['The one in the red bandana looks shifty...', 'Red bandana, I see you.'],
+  pip: ['Blue cap is moving way too fast...', 'That blue cap again...'],
+  ghost: ['Wait... where did they go?!', 'They vanished!?'],
+  pigeon: ['Who scared the pigeons?']
+};
+
+function spawnStar(x, y, v) {
+  if (x === undefined) { let t = 0; do { [x, y] = spot(); } while (t++ < 20 && stars.some(s => s.alive && dist(s.x, s.y, x, y) < 40)); }
+  stars.push({ x, y, v: v || (Math.random() < LV.big ? 3 : 1), alive: true, t: 0 });
+}
+function reset() {
+  A = Array.from({ length: 11 }, () => { const [x, y] = spot(); return mk(x, y); });
+  SEATS.forEach(s => s.by = null); RING.forEach(s => s.by = null);
+  [0, 3, 5].forEach(i => { const s = SEATS[i]; const a = mk(s.x, s.y, { state: 'sit', timer: rnd(200, 600) }); s.by = a; a.hold = s; A.push(a); });
+  [0, 2, 4, 6].forEach(i => { const s = RING[i]; const a = mk(s.x, s.y, { state: 'watch', timer: rnd(300, 900) }); s.by = a; a.hold = s; A.push(a); });
+  me = mk(148, 420, { me: true, spd: 0.72, timer: 1e9 });
+  rivals = RIVALS.map((p, i) => mk(i ? 230 : 60, 460, { rival: p, spd: p.spd, timer: 1e9, tt: 0, goal: null, hat: p.hat }));
+  [me, ...rivals].forEach(a => A.splice(Math.floor(rnd(0, A.length)), 0, a));
+  pig = Array.from({ length: 6 }, () => ({ x: PIG_HOME.x + rnd(-18, 18), y: PIG_HOME.y + rnd(-10, 10), h: 0, vx: 0, vy: 0, st: 'peck', t: rnd(0, 60), dir: pick([-1, 1]) }));
+  stars = []; picks = []; drops = []; ripples = []; pops = [];
+  for (let i = 0; i < LV.starMax; i++) spawnStar();
+  clouds = [{ x: 40, y: 120, rx: 90, ry: 50 }, { x: 260, y: 380, rx: 110, ry: 60 }];
+  w = { x: 148, y: 40, tx: 148, ty: 60, look: null, cool: 260 };
+  lives = 3; time = LV.time; fr = 0; over = false; hint = 200; flash = 0; nextPick = 360;
+  $('over').classList.remove('on'); $('thought').textContent = THINK.idle[0]; powerBtn();
+}
+
+cv.addEventListener('pointerdown', e => {
+  if (over) return;
+  const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height;
+  if (me.stun) return;
+  const seat = SEATS.find(s => !s.by && dist(s.x, s.y, x, y) < 18);
+  if (seat) command(me, seat.x, seat.y, { state: 'sit', hold: seat, time: 1e9 });
+  else if (dist(x, y, PERF.x, PERF.y) < 46) {
+    const slot = RING.filter(s => !s.by).sort((p, q) => dist(p.x, p.y, x, y) - dist(q.x, q.y, x, y))[0];
+    command(me, slot ? slot.x : x, slot ? slot.y : y, slot ? { state: 'watch', hold: slot, time: 1e9 } : null);
+  } else command(me, x, y);
+  hint = 70;
+});
+
+// power-ups
+const ICON = {
+  ghost: '<svg viewBox="0 0 30 30"><path d="M7 26V13a8 8 0 0 1 16 0v13l-3-2.5-2.7 2.5-2.3-2.5-2.3 2.5L10 23.5z" fill="#9D8DF1"/><circle cx="12" cy="13" r="1.8" fill="#22203A"/><circle cx="18" cy="13" r="1.8" fill="#22203A"/></svg>',
+  dash: '<svg viewBox="0 0 30 30"><path d="M17 3L7 17h7l-2 10 11-15h-7z" fill="#FFC93C" stroke="#22203A" stroke-width="1.3"/></svg>',
+  shield: '<svg viewBox="0 0 30 30"><path d="M15 3l10 4v7c0 7-4.5 11-10 13C9.5 25 5 21 5 14V7z" fill="#4CC9F0" stroke="#22203A" stroke-width="1.3"/><path d="M10 15l3.5 3.5L20 12" stroke="#fff" stroke-width="2.4" fill="none"/></svg>'
+};
+const COL = { ghost: '#9D8DF1', dash: '#FFC93C', shield: '#4CC9F0' };
+function powerBtn() { $('pwBtn').innerHTML = me.power ? ICON[me.power] : ''; $('pwBtn').classList.toggle('ready', !!me.power); }
+function usePower(a) {
+  const k = a.power; if (!k || a.stun) return;
+  a.power = null; a.fx[k] = FX_TIME[k];
+  pop(a, { ghost: 'Ghost!', dash: 'Dash!', shield: 'Shield up!' }[k], COL[k]);
+  if (k === 'ghost' && w.look && w.look.a === a) { w.look = null; w.cool = 90; $('thought').textContent = pick(THINK.ghost); }
+  if (a.me) powerBtn();
+}
+$('pwBtn').onclick = () => { if (!over) usePower(me); };
+const pop = (a, s, c) => pops.push({ x: a.x, y: a.y - 26, s, c, t: 0 });
+
+// ---------- AI ----------
+function brain(a) {
+  if (a.me || a.rival || a.state === 'walk') return;
+  if (--a.timer > 0) return;
+  release(a);
+  const r = Math.random();
+  if (r < 0.18) { const s = pick(SEATS.filter(s => !s.by)); if (s) return goTo(a, s.x, s.y, { state: 'sit', hold: s, time: rnd(240, 520) }); }
+  if (r < 0.4) { const s = pick(RING.filter(s => !s.by)); if (s) return goTo(a, s.x, s.y, { state: 'watch', hold: s, time: rnd(400, 900) }); }
+  if (r < 0.55) { a.state = 'phone'; a.timer = rnd(150, 300); return; }
+  if (r < 0.66) { a.state = 'look'; a.timer = rnd(80, 160); return; }
+  const [x, y] = spot(); goTo(a, x, y, { state: 'idle', time: rnd(40, 160) });
+}
+const danger = (x, y) => 40 / (dist(w.x, w.y + 60, x, y) + 25);
+function rivalThink(r) {
+  const p = r.rival;
+  if (r.stun > 0) return;
+  if (--r.tt > 0 && r.goal && r.goal.alive) return;
+  r.tt = p.think;
+  const watched = w.look && w.look.a === r;
+  if (r.power === 'ghost' && watched) usePower(r);
+  if (r.power === 'shield' && (watched || r.sus > p.calm * 0.8)) usePower(r);
+  // cool down: stand still and act natural (smart rivals do this earlier)
+  if (r.sus > p.calm || (watched && Math.random() < p.smart)) { if (r.state !== 'calm') { r.path = []; r.state = 'calm'; r.goal = null; } r.tt = 30; return; }
+  if (r.state === 'calm') r.state = 'idle';
+  let best = null, bv = -1e9;
+  for (const s of stars) {
+    if (!s.alive) continue;
+    const d = dist(r.x, r.y, s.x, s.y);
+    let v = s.v * 60 / (d + 30) - p.smart * danger(s.x, s.y);
+    if (dist(me.x, me.y, s.x, s.y) / 0.72 < d / p.spd * 0.7) v -= p.smart * 1.2; // you'll get there first
+    v += rnd(0, (1 - p.smart) * 1.2);
+    if (v > bv) { bv = v; best = s; }
+  }
+  if (!r.power) for (const k of picks) { if (!k.alive) continue; const v = 1.4 * 60 / (dist(r.x, r.y, k.x, k.y) + 30) - p.smart * danger(k.x, k.y); if (v > bv) { bv = v; best = k; } }
+  if (best && best !== r.goal) {
+    command(r, best.x, best.y); r.goal = best;
+    if (r.power === 'dash' && best.v && dist(me.x, me.y, best.x, best.y) < dist(r.x, r.y, best.x, best.y) * 1.3) usePower(r);
+  }
+}
+
+function move(a) {
+  if (a.stun > 0) { a.stun--; a.vx = a.vy = 0; a.path = []; }
+  const boost = a.fx.dash > 0 ? 1.55 : 1;
+  if (a.path.length) {
+    const [tx, ty] = a.path[0], dx = tx - a.x, dy = ty - a.y, d = Math.hypot(dx, dy);
+    const last = a.path.length === 1, sp = a.spd * boost * (last ? Math.min(1, d / 12) : 1);
+    a.vx += (dx / (d || 1) * sp - a.vx) * 0.09; a.vy += (dy / (d || 1) * sp - a.vy) * 0.09;
+    if (d < (last ? 1.5 : 8)) {
+      a.path.shift();
+      if (!a.path.length) { const t = a.then || { state: 'idle', time: 100 }; a.state = t.state; a.timer = t.time; if (t.hold) { a.x = t.hold.x; a.y = t.hold.y; a.vx = a.vy = 0; } }
+    }
+  } else { a.vx *= 0.8; a.vy *= 0.8; }
+  a.x += a.vx; a.y += a.vy;
+  if (a.state !== 'sit') for (const [ox, oy, r] of OBST) { const d = dist(a.x, a.y, ox, oy); if (d < r + 6) { const k = (r + 6) / (d || 1); a.x = ox + (a.x - ox) * k; a.y = oy + (a.y - oy) * k; } }
+  a.x = clamp(a.x, 8, W - 8); a.y = clamp(a.y, 22, H - 18);
+  const sp = Math.hypot(a.vx, a.vy);
+  a.phase += sp * 0.32;
+  if (sp > 0.15) { a.idleFor = 0; a.tlx = a.vx / sp; a.tly = a.vy / sp * 0.8; }
+  else {
+    a.idleFor++;
+    if (a.state === 'watch') { a.tlx = clamp((PERF.x - a.x) / 20, -1, 1); a.tly = clamp((PERF.y - a.y) / 20, -1, 1); }
+    else if (a.state === 'phone') { a.tlx = 0; a.tly = 1; }
+    else if (a.state === 'sit') { a.tly = 0.7; if (fr % 150 === 0) a.tlx = rnd(-0.6, 0.6); }
+    else if ((a.state === 'look' || a.state === 'calm') && fr % 35 === 0 || fr % 180 === 0) { a.tlx = rnd(-1, 1); a.tly = rnd(-0.4, 0.8); }
+  }
+  a.lx += (a.tlx - a.lx) * 0.12; a.ly += (a.tly - a.ly) * 0.12;
+  if (--a.blink < 0) a.blink = rnd(120, 360);
+  if (a.react > 0) a.react--; if (a.inv > 0) a.inv--;
+  for (const k in a.fx) if (a.fx[k] > 0) a.fx[k]--;
+}
+
+function suspicion(a) {
+  const player = a.me || a.rival;
+  if (a.fx.ghost > 0) { a.sus *= 0.99; return; }
+  const moving = Math.hypot(a.vx, a.vy) > 0.15;
+  let decay = moving ? 0.997 : 0.99;
+  if (a.state === 'sit' && !a.path.length) decay = 0.982;
+  else if (a.state === 'watch' && !a.path.length) decay = 0.985;
+  else if (TREES.some(([x, y]) => dist(a.x, a.y, x, y - 18) < 24)) decay = Math.min(decay, 0.99);
+  for (const s of stars) if (s.alive && dist(s.x, s.y, a.x, a.y) < 26) a.sus += player ? 0.15 : 0.05;
+  if (a.fx.dash > 0) a.sus += 0.07;
+  if (!player && Math.random() < 0.002) a.sus += rnd(8, 18);
+  a.sus *= decay;
+}
+
+function collect(a) {
+  for (const s of stars) if (s.alive && dist(s.x, s.y, a.x, a.y) < 11) {
+    s.alive = false; a.stars += s.v; a.sus += s.v === 3 ? 18 : 10;
+    pop(a, '+' + s.v + '★', a.me ? '#FFC93C' : a.rival.col);
+  }
+  for (const k of picks) if (k.alive && !a.power && dist(k.x, k.y, a.x, a.y) < 12) { k.alive = false; a.power = k.k; if (a.me) { powerBtn(); pop(a, 'Got ' + k.k + '!', COL[k.k]); } }
+}
+
+function caught(a) {
+  if (a.fx.shield > 0) { a.fx.shield = 0; a.sus *= 0.3; pop(a, 'Shield blocked!', '#4CC9F0'); return; }
+  const drop = Math.min(2, a.stars); a.stars -= drop;
+  for (let i = 0; i < drop; i++) { const [x, y] = free(a.x + rnd(-22, 22), a.y + rnd(-18, 18)); spawnStar(x, y, 1); }
+  a.sus = 0; pop(a, drop ? `Caught! -${drop}★` : 'Caught!', '#FF4F79');
+  if (a.me) {
+    lives--; flash = 24; release(a); a.inv = 120; hint = 160;
+    const [x, y] = spot(); Object.assign(a, { x, y, path: [], state: 'idle', vx: 0, vy: 0 });
+    if (!lives) end();
+  } else { a.stun = 120; a.goal = null; a.state = 'idle'; }
+}
+
+function step() {
+  fr++;
+  A.forEach(brain); rivals.forEach(rivalThink); A.forEach(move);
+  for (let i = 0; i < A.length; i++) for (let j = i + 1; j < A.length; j++) {
+    const p = A[i], q = A[j]; if (p.state === 'sit' || q.state === 'sit') continue;
+    const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy);
+    if (d < 12 && d > 0) { const k = (12 - d) / d * 0.25; p.x -= dx * k; p.y -= dy * k; q.x += dx * k; q.y += dy * k; }
+  }
+  A.forEach(suspicion);
+  [me, ...rivals].forEach(collect);
+  stars = stars.filter(s => s.alive);
+  if (fr % LV.respawn === 0 && stars.length < LV.starMax) spawnStar();
+  if (--nextPick <= 0) { nextPick = LV.pEvery; if (picks.filter(k => k.alive).length < 2) { const [x, y] = spot(); picks.push({ x, y, k: pick(['shield', 'ghost', 'dash']), alive: true, t: 0 }); } }
+  picks = picks.filter(k => k.alive && ++k.t < 900);
+  // pigeons
+  let scaredBy = null;
+  for (const p of pig) {
+    if (p.st === 'peck') {
+      if (--p.t <= 0) { p.x += rnd(-5, 5); p.y += rnd(-3, 3); p.dir = pick([-1, 1]); p.t = rnd(30, 90); }
+      const c = A.find(c => Math.hypot(c.vx, c.vy) > 0.3 && dist(c.x, c.y, p.x, p.y) < 18);
+      if (c) for (const q of pig) if (q.st === 'peck' && dist(q.x, q.y, p.x, p.y) < 40) {
+        const d = dist(q.x, q.y, c.x, c.y) || 1; q.vx = (q.x - c.x) / d * 1.6; q.vy = (q.y - c.y) / d * 1.1 - 0.4; q.st = 'fly'; q.dir = Math.sign(q.vx) || 1; if (c.me || c.rival) scaredBy = c;
+      }
+    } else if (p.st === 'fly') { p.x += p.vx; p.y += p.vy; p.h += 1.3; if (p.h > 100) { p.st = 'gone'; p.t = rnd(300, 520); } }
+    else if (p.st === 'gone') { if (--p.t <= 0) { p.st = 'land'; p.x = PIG_HOME.x + rnd(-18, 18); p.y = PIG_HOME.y + rnd(-10, 10); p.h = 80; } }
+    else if (p.st === 'land') { p.h -= 1.2; if (p.h <= 0) { p.h = 0; p.st = 'peck'; } }
+  }
+  if (scaredBy) { scaredBy.sus += 6; $('thought').textContent = THINK.pigeon[0]; }
+  for (let i = 0; i < 2; i++) drops.push({ x: FOUNT.x + rnd(-1, 1), y: FOUNT.y - 10, vx: rnd(-0.55, 0.55), vy: rnd(-2.1, -1.5) });
+  drops = drops.filter(d => { d.x += d.vx; d.y += d.vy; d.vy += 0.08; return !(d.y > FOUNT.y - 2 && d.vy > 0); });
+  if (fr % 45 === 0) ripples.push({ x: FOUNT.x, y: FOUNT.y, r: 5 });
+  ripples = ripples.filter(r => (r.r += 0.3) < 22);
+  clouds.forEach(c => { c.x += 0.12; if (c.x - c.rx > W) c.x = -c.rx; });
+  pops = pops.filter(p => ++p.t < 60);
+  // Watcher drone
+  if (!w.look && --w.cool <= 0) {
+    const cand = A.filter(a => !a.fx.ghost && !a.inv && !a.stun).map(a => ({ a, s: a.sus + rnd(0, LV.noise) })).sort((p, q) => q.s - p.s);
+    const a = cand[0].a; w.look = { a, t: 120 };
+    $('thought').textContent = a.rival && a.sus > 15 ? pick(THINK[a.rival.hat]) : pick(a.sus > 25 ? THINK.sus : THINK.idle);
+  }
+  if (w.look) {
+    const a = w.look.a; w.tx = a.x; w.ty = a.y - 58;
+    if (--w.look.t === 0) {
+      if ((a.me || a.rival) && a.sus > LV.catchAt && !a.fx.ghost) { caught(a); $('thought').textContent = a.me ? pick(THINK.hit) : `Caught one! ${a.rival.name} drops their stars.`; }
+      else { $('thought').textContent = pick(THINK.miss); a.sus *= 0.5; if (!a.me && !a.rival) a.react = 70; }
+      w.look = null; w.cool = rnd(...LV.cool);
+    }
+  } else if (fr % 200 === 0) { w.tx = rnd(40, W - 40); w.ty = rnd(30, H - 120); }
+  w.x += (w.tx - w.x) * LV.droneSpd; w.y += (w.ty - w.y) * LV.droneSpd;
+  if (fr % 60 === 0 && (time -= 1) <= 0) return end();
+  if (hint > 0) hint--; if (flash > 0) flash--;
+  hud();
+}
+
+function standings() { return [me, ...rivals].slice().sort((p, q) => q.stars - p.stars || (p.me ? -1 : q.me ? 1 : 0)); }
+function hud() {
+  $('lives').textContent = '♥'.repeat(lives) + '♡'.repeat(3 - lives);
+  $('time').textContent = Math.max(0, Math.ceil(time)) + 's';
+  $('sus').style.width = Math.min(100, me.sus / LV.catchAt * 60) + '%';
+  const lead = standings()[0];
+  $('board').innerHTML = [me, ...rivals].map(a => `<span class="sc${a === lead && a.stars ? ' lead' : ''}" style="background:${a.me ? '#2EC4B6' : a.rival.col}">${a.me ? 'You' : a.rival.name} ${a.stars}★</span>`).join('');
+  $('status').textContent = me.stun ? 'Dizzy' : me.fx.ghost ? 'Ghost: invisible' : me.fx.shield ? 'Shielded' : me.state === 'sit' && !me.path.length ? 'Blending: bench'
+    : me.state === 'watch' && !me.path.length ? 'Blending: show' : me.sus > LV.catchAt ? 'Too suspicious!' : me.path.length ? 'Walking' : 'Standing';
+}
+function end() {
+  over = true; hud();
+  const st = standings(), rank = st.indexOf(me) + 1, pass = lives > 0 && me.stars >= LV.goal && rank === 1;
+  const rating = !pass ? 0 : 1 + (lives >= 2) + (lives === 3 && me.stars - st[1].stars >= 3);
+  $('ovT').textContent = pass ? 'Level cleared!' : lives ? 'Not this time' : 'Out of lives';
+  $('ovS').textContent = '★'.repeat(rating) + '☆'.repeat(3 - rating);
+  $('ovR').innerHTML = st.map((a, i) => `<div style="color:${a.me ? '#7ff0e4' : a.rival.col === '#E63946' ? '#ffc2c7' : '#bcd4ff'}"><span>${i + 1}. ${a.me ? 'You' : a.rival.name}</span><span>${a.stars} ★</span></div>`).join('');
+  $('ovP').textContent = pass ? 'Level 2: Night Market unlocked.' : `Goal: ${LV.goal}★ and finish 1st. You had ${me.stars}★, rank ${rank}.`;
+  $('over').classList.add('on');
+}
+$('again').onclick = reset;
+
+// ---------- drawing ----------
+function starPath(x, y, r1, r2) { g.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? r2 : r1, a = -Math.PI / 2 + i * Math.PI / 5; g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } g.closePath(); }
+function drawBean(a, perf) {
+  const sp = Math.hypot(a.vx, a.vy), moving = sp > 0.12, sit = a.state === 'sit' && !a.path.length;
+  const bob = moving ? Math.abs(Math.sin(a.phase)) * 1.6 : Math.sin(fr * 0.05 + a.phase) * 0.35;
+  if (a.me) { g.strokeStyle = 'rgba(46,196,182,.9)'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(a.x, a.y + 1, 10, 4, 0, 0, 7); g.stroke(); }
+  if (a.fx.dash > 0) for (let i = 1; i < 4; i++) ell(g, a.x - a.vx * i * 5, a.y - 8 - a.vy * i * 5, 6 - i, 8 - i * 1.5, `rgba(255,201,60,${0.3 - i * 0.08})`);
+  g.globalAlpha = a.fx.ghost > 0 ? 0.35 : a.inv > 0 && fr % 10 < 5 ? 0.5 : 1;
+  ell(g, a.x + 1.5, a.y + 1.5, 7.5, 3, 'rgba(25,45,25,.25)');
+  if (!sit) { const s = moving ? Math.sin(a.phase) * 2.4 : 0; ell(g, a.x - 3 + s * a.lx * 0.5, a.y - s * 0.4, 2.4, 1.6, '#22203A'); ell(g, a.x + 3 - s * a.lx * 0.5, a.y + s * 0.4, 2.4, 1.6, '#22203A'); }
+  else { ell(g, a.x - 3, a.y + 3, 2.2, 1.5, '#22203A'); ell(g, a.x + 3, a.y + 3, 2.2, 1.5, '#22203A'); }
+  g.save();
+  g.translate(a.x, a.y - 1 - bob + (sit ? 2 : 0));
+  g.rotate(clamp(a.vx * 0.22, -0.18, 0.18));
+  const sq = moving ? 1 + Math.sin(a.phase * 2) * 0.04 : 1 + Math.sin(fr * 0.05 + a.phase) * 0.015;
+  g.scale(sq, 1 / sq);
+  const body = perf ? '#E9D7FF' : '#FFF3DF';
+  const sw = moving ? Math.sin(a.phase) * 2.5 : 0;
+  let L = [-7.2, -7 + sw], R = [7.2, -7 - sw];
+  if (a.state === 'phone') { L = [-3, -8]; R = [3, -8]; }
+  [L, R].forEach(([x, y]) => { g.fillStyle = body; g.strokeStyle = '#22203A'; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, 2.2, 0, 7); g.fill(); g.stroke(); });
+  g.fillStyle = body; g.strokeStyle = '#22203A'; g.lineWidth = 1.4;
+  g.beginPath(); g.roundRect(-6.5, -19, 13, 19, 6.5); g.fill(); g.stroke();
+  g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.roundRect(-4.5, -17, 3, 8, 2); g.fill();
+  const ex = a.lx * 2.1, ey = -13 + a.ly * 1.6;
+  g.fillStyle = '#22203A'; g.strokeStyle = '#22203A';
+  if (a.stun > 0) { g.lineWidth = 1; [-2.3, 2.3].forEach(o => { g.beginPath(); g.moveTo(o + ex - 1.2, ey - 1.2); g.lineTo(o + ex + 1.2, ey + 1.2); g.moveTo(o + ex + 1.2, ey - 1.2); g.lineTo(o + ex - 1.2, ey + 1.2); g.stroke(); }); }
+  else if (a.blink < 6) { g.lineWidth = 1; g.beginPath(); g.moveTo(-3.6 + ex, ey); g.lineTo(-1.2 + ex, ey); g.moveTo(1.2 + ex, ey); g.lineTo(3.6 + ex, ey); g.stroke(); }
+  else { g.beginPath(); g.arc(-2.3 + ex, ey, 1.3, 0, 7); g.arc(2.3 + ex, ey, 1.3, 0, 7); g.fill(); }
+  if (a.state === 'phone') { g.fillStyle = '#22203A'; g.fillRect(-2.5, -10, 5, 4); g.fillStyle = '#7fd3ff'; g.fillRect(-1.8, -9.5, 3.6, 3); }
+  if (perf) { g.fillStyle = '#6C3FC9'; g.fillRect(-5, -23, 10, 5); g.fillRect(-7, -19.5, 14, 2); }
+  if (a.hat === 'rex') { g.fillStyle = '#E63946'; g.fillRect(-6.6, -18, 13.2, 3.4); g.beginPath(); g.moveTo(6, -17); g.lineTo(10, -19); g.lineTo(9, -14); g.fill(); }
+  if (a.hat === 'pip') { g.fillStyle = '#3A86FF'; g.beginPath(); g.ellipse(0, -17.5, 6.6, 4.5, 0, Math.PI, 0); g.fill(); g.fillRect(a.lx >= 0 ? 0 : -9, -18.5, 9, 2.2); }
+  g.restore();
+  g.globalAlpha = 1;
+  if (a.fx.shield > 0) { g.strokeStyle = `rgba(76,201,240,${0.6 + Math.sin(fr / 6) * 0.25})`; g.lineWidth = 2; g.beginPath(); g.arc(a.x, a.y - 9, 15, 0, 7); g.stroke(); }
+  if (a.stun > 0) for (let i = 0; i < 3; i++) { const t = fr * 0.12 + i * 2.1; g.fillStyle = '#FFC93C'; starPath(a.x + Math.cos(t) * 8, a.y - 24 + Math.sin(t) * 2.5, 2.6, 1.1); g.fill(); }
+  if (a.rival) { g.fillStyle = a.rival.col; g.font = '700 8px Fredoka'; g.textAlign = 'center'; g.fillText(a.rival.name + (a.power ? ' •' : ''), a.x, a.y - 25 - (a.stun ? 6 : 0)); }
+  if (a.react > 0) { g.fillStyle = '#fff'; g.beginPath(); g.roundRect(a.x + 4, a.y - 34, 11, 11, 4); g.fill(); g.fillStyle = '#22203A'; g.font = '700 9px Fredoka'; g.textAlign = 'center'; g.fillText('?', a.x + 9.5, a.y - 25.5); }
+}
+function drawPerformer() {
+  drawBean({ x: PERF.x, y: PERF.y, vx: 0, vy: 0, lx: 0, ly: 0.6, phase: 0, blink: 99, state: 'idle', path: [], react: 0, fx: {}, stun: 0, inv: 0 }, true);
+  for (let i = 0; i < 3; i++) { const t = fr * 0.07 + i * 2.09; ell(g, PERF.x + Math.cos(t) * 9, PERF.y - 26 - Math.abs(Math.sin(t)) * 16, 2.4, 2.4, ['#FF4F79', '#FFC93C', '#2EC4B6'][i]); }
+}
+function drawBench(bn) {
+  g.fillStyle = 'rgba(25,45,25,.22)'; g.fillRect(bn.x - 16, bn.y + 1, 34, 4);
+  g.fillStyle = '#7A4E2D'; g.fillRect(bn.x - 15, bn.y - 1, 2, 4); g.fillRect(bn.x + 13, bn.y - 1, 2, 4);
+  g.fillStyle = '#A8693B'; g.fillRect(bn.x - 17, bn.y - 12, 34, 4); g.fillStyle = '#B97A48'; g.fillRect(bn.x - 17, bn.y - 5, 34, 5);
+}
+const dusk = () => clamp(1 - time / LV.time, 0, 1);
+function drawLamp([x, y]) { ell(g, x + 4, y + 1, 5, 1.6, 'rgba(25,45,25,.25)'); g.fillStyle = '#3B3F55'; g.fillRect(x - 1, y - 28, 2, 28); g.beginPath(); g.roundRect(x - 4, y - 34, 8, 7, 2); g.fill(); ell(g, x, y - 30.5, 2.5, 2.2, dusk() > 0.55 ? '#FFE9A8' : '#d7dbe6'); }
+function drawBin([x, y]) { ell(g, x + 2, y + 1, 5, 2, 'rgba(25,45,25,.25)'); g.fillStyle = '#2E7D5B'; g.beginPath(); g.roundRect(x - 4, y - 10, 8, 10, 2); g.fill(); ell(g, x, y - 10, 4.5, 1.6, '#3E9C72'); }
+function drawPick(k) {
+  const y = k.y - 6 + Math.sin(fr / 12) * 2, blink = k.t > 780 && fr % 16 < 8;
+  if (blink) return;
+  ell(g, k.x, k.y + 4, 7, 2.5, 'rgba(25,45,25,.25)');
+  g.strokeStyle = COL[k.k]; g.lineWidth = 2; g.beginPath(); g.arc(k.x, y, 9 + Math.sin(fr / 8), 0, 7); g.stroke();
+  ell(g, k.x, y, 8, 8, '#fff');
+  g.fillStyle = COL[k.k];
+  if (k.k === 'dash') { g.beginPath(); g.moveTo(k.x + 1, y - 6); g.lineTo(k.x - 3.5, y + 1); g.lineTo(k.x, y + 1); g.lineTo(k.x - 1, y + 6); g.lineTo(k.x + 3.5, y - 1); g.lineTo(k.x, y - 1); g.fill(); }
+  else if (k.k === 'shield') { g.beginPath(); g.moveTo(k.x, y - 6); g.lineTo(k.x + 5, y - 4); g.lineTo(k.x + 4, y + 2); g.lineTo(k.x, y + 6); g.lineTo(k.x - 4, y + 2); g.lineTo(k.x - 5, y - 4); g.fill(); }
+  else { g.beginPath(); g.arc(k.x, y - 1, 4.5, Math.PI, 0); g.lineTo(k.x + 4.5, y + 5); g.lineTo(k.x - 4.5, y + 5); g.fill(); ell(g, k.x - 1.6, y - 1, 0.9, 0.9, '#22203A'); ell(g, k.x + 1.6, y - 1, 0.9, 0.9, '#22203A'); }
+}
+
+function draw() {
+  g.drawImage(bgc, 0, 0, W, H);
+  ell(g, FOUNT.x, FOUNT.y, FOUNT.r - 2, FOUNT.r - 2, '#5BB8EA');
+  ell(g, FOUNT.x - 5, FOUNT.y - 6, FOUNT.r - 12, FOUNT.r - 16, 'rgba(255,255,255,.18)');
+  g.lineWidth = 1; ripples.forEach(r => { g.strokeStyle = `rgba(255,255,255,${0.6 - r.r / 40})`; g.beginPath(); g.ellipse(r.x, r.y, r.r, r.r * 0.85, 0, 0, 7); g.stroke(); });
+  ell(g, FOUNT.x, FOUNT.y - 2, 5, 4, '#AEB6C4'); g.fillStyle = '#AEB6C4'; g.fillRect(FOUNT.x - 2, FOUNT.y - 10, 4, 8);
+  // stars
+  stars.forEach(s => {
+    const big = s.v === 3, r = big ? 9 : 6, y = s.y - 4 + Math.sin(fr / 14 + s.x) * 1.5;
+    const rg = g.createRadialGradient(s.x, y, 0, s.x, y, r * 2.4); rg.addColorStop(0, 'rgba(255,220,90,.55)'); rg.addColorStop(1, 'rgba(255,220,90,0)');
+    g.fillStyle = rg; g.beginPath(); g.arc(s.x, y, r * 2.4, 0, 7); g.fill();
+    ell(g, s.x, s.y + 3, r * 0.8, 2, 'rgba(25,45,25,.2)');
+    g.fillStyle = big ? '#FF9F1C' : '#FFC93C'; g.strokeStyle = '#B7791F'; g.lineWidth = 1; starPath(s.x, y, r, r * 0.45); g.fill(); g.stroke();
+    if (big) { g.fillStyle = '#fff'; g.font = '700 8px Fredoka'; g.textAlign = 'center'; g.fillText('3', s.x, y + 3); }
+  });
+  picks.forEach(drawPick);
+  if (w.look && w.look.t < 80) { const a = w.look.a, r = 16 + Math.sin(fr / 5) * 2.5; g.fillStyle = 'rgba(255,79,121,.25)'; g.beginPath(); g.ellipse(a.x, a.y, r, r * 0.6, 0, 0, 7); g.fill(); }
+  pig.forEach(p => { if (p.st !== 'peck') return; const bob = Math.sin(fr * 0.3 + p.x) > 0.6 ? 1.5 : 0;
+    ell(g, p.x + 1, p.y + 1.5, 3.5, 1.2, 'rgba(25,45,25,.25)'); ell(g, p.x, p.y - 2, 3.6, 2.6, '#8E96A8'); ell(g, p.x + p.dir * 3, p.y - 3.5 + bob, 1.8, 1.8, '#6f7789'); });
+  [...A.map(a => ({ y: a.y, d: () => drawBean(a) })), { y: PERF.y, d: drawPerformer },
+   ...BENCHES.map(bn => ({ y: bn.y - 0.5, d: () => drawBench(bn) })), ...LAMPS.map(l => ({ y: l[1], d: () => drawLamp(l) })), ...BINS.map(bi => ({ y: bi[1], d: () => drawBin(bi) })),
+   ...TREES.map(([x, y]) => ({ y, d: () => { g.fillStyle = '#7A4E2D'; g.fillRect(x - 3, y - 18, 6, 18); } }))
+  ].sort((p, q) => p.y - q.y).forEach(i => i.d());
+  drops.forEach(d => ell(g, d.x, d.y, 1.2, 1.2, 'rgba(210,240,255,.9)'));
+  TREES.forEach(([x, y], i) => {
+    const sw = Math.sin(fr * 0.02 + i) * 1.2; g.globalAlpha = dist(me.x, me.y, x, y - 18) < 26 ? 0.55 : 1;
+    ell(g, x + sw, y - 24, 27, 24, '#2F7A3E'); ell(g, x - 7 + sw, y - 30, 18, 15, '#3F9450'); ell(g, x + 8 + sw, y - 20, 13, 11, '#3A8B4A'); ell(g, x - 10 + sw, y - 34, 8, 6, '#5BB06A');
+    g.globalAlpha = 1;
+  });
+  pig.forEach(p => { if (p.st !== 'fly' && p.st !== 'land') return; const f = Math.sin(fr * 0.8) * 4;
+    g.fillStyle = '#8E96A8'; g.beginPath(); g.moveTo(p.x - 1, p.y - p.h); g.lineTo(p.x - 6, p.y - p.h - f); g.lineTo(p.x + 1, p.y - p.h + 1); g.moveTo(p.x + 1, p.y - p.h); g.lineTo(p.x + 6, p.y - p.h - f); g.lineTo(p.x - 1, p.y - p.h + 1); g.fill(); ell(g, p.x, p.y - p.h, 2.6, 2, '#7c8496'); });
+  clouds.forEach(c => { const rg = g.createRadialGradient(c.x, c.y, 0, c.x, c.y, c.rx); rg.addColorStop(0, 'rgba(20,40,60,.13)'); rg.addColorStop(1, 'rgba(20,40,60,0)'); g.fillStyle = rg; g.beginPath(); g.ellipse(c.x, c.y, c.rx, c.ry, 0, 0, 7); g.fill(); });
+  const k = dusk();
+  if (k > 0.05) { g.fillStyle = `rgba(255,120,60,${k * 0.14})`; g.fillRect(0, 0, W, H); g.fillStyle = `rgba(60,30,90,${Math.max(0, k - 0.5) * 0.25})`; g.fillRect(0, 0, W, H); }
+  if (k > 0.55) { g.globalCompositeOperation = 'lighter'; LAMPS.forEach(([x, y]) => { const rg = g.createRadialGradient(x, y - 10, 0, x, y - 10, 36); rg.addColorStop(0, `rgba(255,210,120,${(k - 0.55) * 0.6})`); rg.addColorStop(1, 'rgba(255,210,120,0)'); g.fillStyle = rg; g.beginPath(); g.arc(x, y - 10, 36, 0, 7); g.fill(); }); g.globalCompositeOperation = 'source-over'; }
+  const vg = g.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, H * 0.72); vg.addColorStop(0, 'rgba(10,10,30,0)'); vg.addColorStop(1, 'rgba(10,10,30,.3)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  // drone
+  ell(g, w.x, w.y + 62, 9, 3, 'rgba(0,0,0,.18)');
+  if (w.look && w.look.t < 80) { const a = w.look.a; g.fillStyle = 'rgba(255,79,121,.16)'; g.beginPath(); g.moveTo(w.x - 4, w.y + 4); g.lineTo(a.x - 14, a.y); g.lineTo(a.x + 14, a.y); g.lineTo(w.x + 4, w.y + 4); g.fill(); }
+  g.strokeStyle = '#3B3F55'; g.lineWidth = 1.5;
+  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx, sy]) => { const rx = w.x + sx * 11, ry = w.y + sy * 7; g.beginPath(); g.moveTo(w.x, w.y); g.lineTo(rx, ry); g.stroke(); ell(g, rx, ry - 1, 6 * Math.abs(Math.cos(fr * 0.9 + sx)), 1.4, 'rgba(59,63,85,.5)'); });
+  ell(g, w.x, w.y, 9, 8, '#fff'); ell(g, w.x, w.y + 1, 5.5, 5, '#FF4F79');
+  const tg = w.look ? w.look.a : { x: w.x, y: w.y + 60 }, ang = Math.atan2(tg.y - w.y, tg.x - w.x);
+  ell(g, w.x + Math.cos(ang) * 2, w.y + 1 + Math.sin(ang) * 2, 2.3, 2.3, '#1E1B3A');
+  pops.forEach(p => { g.globalAlpha = 1 - p.t / 60; g.fillStyle = p.c; g.font = '700 11px Fredoka'; g.textAlign = 'center'; g.fillText(p.s, p.x, p.y - p.t * 0.4); });
+  g.globalAlpha = 1;
+  if (hint > 0) { g.fillStyle = `rgba(46,196,182,${Math.min(1, hint / 40)})`; g.beginPath(); g.moveTo(me.x, me.y - 26); g.lineTo(me.x - 5, me.y - 33); g.lineTo(me.x + 5, me.y - 33); g.fill(); }
+  if (flash > 0) { g.fillStyle = `rgba(255,79,121,${flash / 60})`; g.fillRect(0, 0, W, H); }
+}
+
+window.__an = { get me() { return me; }, get stars() { return stars; } }; // test hook
+function loop() { if (!over) step(); draw(); requestAnimationFrame(loop); }
+reset(); loop();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Outguess: The Heist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#120d1c;font-family:Fredoka,system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
+#c{position:fixed;inset:0;display:block;touch-action:none}
+.panel{background:rgba(18,12,30,.8);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,209,102,.28);border-radius:16px}
+#hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;max-width:520px;margin:0 auto;padding:10px 12px;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#lvName{font-weight:700;font-size:16px}
+#lvName small{color:#ffd166;font-weight:600;font-size:12px;margin-right:6px;letter-spacing:.5px}
+#hearts svg{width:20px;height:20px;margin-left:2px;vertical-align:middle}
+.bar{height:10px;background:rgba(255,255,255,.12);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd166,#ff9f1c);transition:width .5s}
+.meta{font-size:13px;color:#d9d0ef}
+#pot{color:#ffd166;font-weight:600}
+#bubble{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 92px);left:50%;transform:translateX(-50%);width:min(92vw,440px);padding:10px 12px;display:flex;gap:10px;align-items:center;opacity:0;transition:opacity .3s;pointer-events:none}
+#bubble.on{opacity:1}
+.av{width:36px;height:36px;border-radius:50%;background:#1d3557;border:2px solid #ffd166;flex:none;display:grid;place-items:center}
+#says{font-size:15px;line-height:1.3}
+#hint{display:block;color:#ffd166;font-size:13px;margin-top:3px}
+#hint:empty{display:none}
+#tip{position:fixed;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 4px);transform:translateX(-50%);padding:9px 16px;font-size:14px;white-space:nowrap;display:none;align-items:center;gap:8px;pointer-events:none}
+#tip.on{display:flex}
+#tip svg{width:16px;height:16px}
+#read{position:fixed;left:10px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 96px);padding:8px 11px;font-size:12px;line-height:1.45;max-width:min(70vw,300px);opacity:0;transition:opacity .3s;pointer-events:none}
+#read.on{opacity:1}
+#read b{color:#ffd166;font-weight:600}
+#decide{position:fixed;left:10px;right:10px;max-width:520px;margin:0 auto;bottom:max(14px,env(safe-area-inset-bottom));padding:10px;display:none;gap:10px}
+#decide.on{display:flex}
+.btn{flex:1;border:0;border-radius:14px;padding:14px 10px;font:700 17px Fredoka,system-ui,sans-serif;color:#1b1030;background:#ffd166;box-shadow:0 4px 0 #c78f1e;cursor:pointer}
+.btn.alt{background:#ef476f;color:#fff;box-shadow:0 4px 0 #a8213f}
+.btn.ghost{background:rgba(255,255,255,.12);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.3)}
+#flash{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;font-size:clamp(44px,13vw,72px);font-weight:700;opacity:0;text-shadow:0 5px 0 rgba(0,0,0,.45)}
+#flash.good{color:#ffd166}#flash.bad{color:#ff3b5c}#flash.info{color:#fff}
+#red{position:fixed;inset:0;background:radial-gradient(circle,transparent 35%,rgba(255,0,40,.6));opacity:0;pointer-events:none}
+.screen{position:fixed;inset:0;display:none;place-items:center;padding:16px;background:rgba(10,6,20,.66);z-index:5}
+.screen.on{display:grid}
+.card{width:min(94vw,430px);padding:22px 20px;max-height:94dvh;overflow:auto;text-align:center}
+.card h1{font-size:clamp(40px,12vw,54px);color:#ffd166;line-height:1;letter-spacing:1px}
+.card h2{font-size:30px;line-height:1.1;margin:4px 0 8px}
+.card .kick{color:#ffd166;font-size:13px;letter-spacing:2px;font-weight:600}
+.card p{color:#e4dcf5;font-size:15px;line-height:1.4}
+.rules{list-style:none;text-align:left;margin:16px 0;display:grid;gap:9px}
+.rules li{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.3;color:#eee6ff}
+.rules b{flex:none;width:24px;height:24px;border-radius:50%;background:#ffd166;color:#1b1030;display:grid;place-items:center;font-size:13px}
+.btns{display:flex;gap:10px;margin-top:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0 4px}
+.chip{padding:5px 10px;border-radius:20px;background:rgba(255,209,102,.14);border:1px solid rgba(255,209,102,.35);font-size:13px;color:#ffe3a3}
+.small{font-size:12px;color:#a99cc7;margin-top:12px}
+.small a{color:#a99cc7}
+.big{font-size:40px;font-weight:700;color:#ffd166;margin:6px 0}
+.prof{text-align:left;margin-top:12px;padding:12px;border-radius:12px;background:rgba(255,255,255,.06)}
+.prof h3{font-size:16px;margin-bottom:6px}
+.prof h3 span{color:#ffd166}
+.prof li{font-size:14px;line-height:1.35;margin:4px 0 4px 18px;color:#e4dcf5}
+#loading{position:fixed;inset:0;display:grid;place-items:center;font-size:18px;color:#ffd166;z-index:9;background:#120d1c}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud" class="panel" style="display:none">
+  <div class="row"><div id="lvName"></div><div id="hearts"></div></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="row meta"><span id="banked"></span><span id="pot"></span><span id="score"></span></div>
+</div>
+<div id="bubble" class="panel"><div class="av"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5" fill="#f2c9a0"/><rect x="6" y="3" width="12" height="4" rx="1" fill="#14213d"/><path d="M4 22c0-5 4-7 8-7s8 2 8 7z" fill="#457b9d"/></svg></div><div><span id="says"></span><span id="hint"></span></div></div>
+<div id="tip" class="panel"><svg viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z" fill="#ffd166"/></svg><span>Guard has locked in. Tap a vault.</span></div>
+<div id="read" class="panel"></div>
+<div id="decide" class="panel"><button id="bankBtn" class="btn"></button><button id="keepBtn" class="btn alt"></button></div>
+<div id="red"></div>
+<div id="flash"></div>
+
+<div id="welcome" class="screen"><div class="card panel">
+  <div class="kick">MESA AI HACKATHON</div>
+  <h1>OUTGUESS</h1>
+  <h2>The Heist</h2>
+  <p>A guard who learns how you think. The only way to win is to stop being predictable.</p>
+  <ul class="rules">
+    <li><b>1</b><span>Tap a vault to rob it.</span></li>
+    <li><b>2</b><span>Before you tap, the guard secretly locks in which vault to watch. Pick that one and you are caught.</span></li>
+    <li><b>3</b><span>After a clean grab: <strong>Bank</strong> it safely, or <strong>Keep going</strong> for a bigger multiplier. Caught means unbanked loot is lost.</span></li>
+    <li><b>4</b><span>Bank the target in all 3 locations. 3 lives per location.</span></li>
+  </ul>
+  <button class="btn" id="playBtn">Start the heist</button>
+  <div class="small"><span id="best"></span> <a href="#" id="forget">Reset guard memory</a></div>
+</div></div>
+
+<div id="intro" class="screen"><div class="card panel">
+  <div class="kick" id="inLvl"></div>
+  <h2 id="inName"></h2>
+  <p id="inText"></p>
+  <div class="chips" id="inChips"></div>
+  <div class="btns"><button class="btn" id="goBtn">Enter</button></div>
+</div></div>
+
+<div id="result" class="screen"><div class="card panel" id="resCard"></div></div>
+
+<div id="loading">Loading the heist...</div>
+
+<script type="module">
+import * as THREE from 'three';
+
+// ==== LOGIC START ====
+const LEVELS = [
+  { name: 'The Museum', theme: 'museum', vaults: ['Painting', 'Diamond', 'Golden Mask'], loot: 100, watch: 1, order: 1, explore: 0.4, bluff: 0, double: false, target: 400,
+    intro: 'Three vaults, one guard. The guard is still learning how you think.' },
+  { name: 'The Bank', theme: 'bank', vaults: ['Vault A', 'Vault B', 'Vault C', 'Vault D'], loot: 100, watch: 1, order: 2, explore: 0.2, bluff: 0, double: true, target: 800,
+    intro: 'Four vaults. One holds double loot. The guard now tracks your last two moves.' },
+  { name: 'The Palace', theme: 'palace', vaults: ['Crown', 'Jewels', 'Throne', 'Scepter', 'Treasury'], loot: 150, watch: 2, order: 2, explore: 0.1, bluff: 0.5, double: false, target: 900,
+    intro: 'Five vaults and two guards. They will give you hints. Some hints are bluffs.' },
+];
+const MULT = [1, 1, 1.5, 2, 3, 4];
+const mult = k => MULT[Math.min(k, MULT.length - 1)];
+const rate = (a) => a[1] ? a[0] / a[1] : 0;
+
+function shuffle(a, rng) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+// Pattern predictor: counts of picks per context, blended across orders.
+function newBrain() { return { t: {} }; }
+function ctxKeys(lv, hist) {
+  const a = hist[hist.length - 1], b = hist[hist.length - 2];
+  const k = [lv + '|0'];
+  if (a) k.push(lv + '|1|' + a.pick + (a.caught ? 'c' : 's'));
+  if (a && b) k.push(lv + '|2|' + b.pick + a.pick + (a.caught ? 'c' : 's'));
+  return k;
+}
+function predict(brain, lv, n, hist, order) {
+  const w = [0.4, 1.2, 2.2], s = Array(n).fill(0.5);
+  ctxKeys(lv, hist).slice(0, order + 1).forEach((key, i) => { const c = brain.t[key]; if (c) c.forEach((x, v) => { s[v] += w[i] * x; }); });
+  const tot = s.reduce((a, b) => a + b, 0);
+  return s.map(x => x / tot);
+}
+function learn(brain, lv, n, hist, pick) {
+  for (const key of ctxKeys(lv, hist)) {
+    const c = brain.t[key] || (brain.t[key] = Array(n).fill(0));
+    for (let v = 0; v < n; v++) c[v] *= 0.9; // old habits fade
+    c[pick] += 1;
+  }
+}
+
+// Habits detected from this run, used for taunts, strategy and the profile.
+function habits(recs, decisions) {
+  const h = { n: recs.length, repWin: [0, 0], repLoss: [0, 0], left: 0, right: 0, dbl: [0, 0], hint: [0, 0], read: [0, 0], greed: [0, 0], chance: 0 };
+  for (const r of recs) {
+    if (r.prev != null) { const a = r.prevCaught ? h.repLoss : h.repWin; a[1]++; if (r.pick === r.prev) a[0]++; }
+    if (r.pick === 0) h.left++; else if (r.pick === r.n - 1) h.right++;
+    if (r.dbl >= 0) { h.dbl[1]++; if (r.pick === r.dbl) h.dbl[0]++; }
+    if (r.hint != null) { h.hint[1]++; if (r.pick !== r.hint) h.hint[0]++; }
+    h.read[1]++; if (r.pick === r.guess) h.read[0]++;
+    h.chance += 1 / r.n;
+  }
+  h.chance = h.n ? h.chance / h.n : 0;
+  for (const d of decisions) { h.greed[1]++; if (d === 'keep') h.greed[0]++; }
+  return h;
+}
+function habitLines(h) {
+  const L = [];
+  if (h.repLoss[1] >= 2 && rate(h.repLoss) >= 0.6) L.push('Caught, and you run straight back to the same vault.');
+  if (h.repLoss[1] >= 2 && rate(h.repLoss) <= 0.2) L.push('You always switch after I catch you.');
+  if (h.repWin[1] >= 3 && rate(h.repWin) >= 0.6) L.push('Win once and you go back to the same vault.');
+  if (h.repWin[1] >= 3 && rate(h.repWin) <= 0.15) L.push('You never stay after a win. I can work with that.');
+  if (h.n >= 4 && h.left / h.n >= 0.5) L.push('You keep drifting to the left side.');
+  if (h.n >= 4 && h.right / h.n >= 0.5) L.push('You keep drifting to the right side.');
+  if (h.dbl[1] >= 3 && rate(h.dbl) >= 0.5) L.push('Double loot pulls you in every time.');
+  if (h.hint[1] >= 3 && rate(h.hint) >= 0.75) L.push('You never trust my hints. Interesting.');
+  if (h.greed[1] >= 3 && rate(h.greed) >= 0.6) L.push('You never bank. That will cost you.');
+  if (h.greed[1] >= 3 && rate(h.greed) <= 0.2) L.push('Banking every time? Playing it safe.');
+  return L;
+}
+const GENERIC = {
+  start: ['I have already chosen. Have you?', 'Go on, pick one.', 'I know where you are going.', 'My mind is made up.'],
+  caught: ['Got you.', 'Saw that coming.', 'Too easy.', 'Predictable.'],
+  escaped: ['Lucky.', 'Enjoy it while it lasts.', 'Noted.', 'I am learning, thief.'],
+};
+function guardLine(h, event, rng) {
+  const hl = habitLines(h);
+  const pool = hl.length && rng() < 0.6 ? hl : GENERIC[event];
+  return pool[Math.floor(rng() * pool.length)];
+}
+function profile(h) {
+  const read = rate(h.read), ratio = h.chance ? read / h.chance : 0;
+  const label = ratio >= 1.6 ? 'Open Book' : ratio >= 1.15 ? 'Readable' : 'Ghost';
+  return { label, lines: ['The guard predicted your vault ' + Math.round(read * 100) + '% of the time (pure chance: ' + Math.round(h.chance * 100) + '%).', ...habitLines(h)].slice(0, 5) };
+}
+
+// Guard agent: strategy, then lock in the watched vault(s) BEFORE the player taps.
+function allowedStrats(L, s) { return ['follow', 'trap', 'bluff'].filter(x => x === 'follow' || (x === 'trap' && s.doubleAt >= 0) || (x === 'bluff' && L.bluff > 0)); }
+function localStrategy(L, s, h, rng) {
+  if (L.bluff) return rng() < (h.hint[1] >= 3 && rate(h.hint) >= 0.6 ? 0.65 : L.bluff * 0.7) ? 'bluff' : 'follow';
+  if (s.doubleAt >= 0 && h.dbl[1] >= 2 && rate(h.dbl) >= 0.4 && rng() < 0.6) return 'trap';
+  return 'follow';
+}
+function planRound(s, brain, rng) {
+  const L = LEVELS[s.lv], n = L.vaults.length, h = habits(s.recs, s.decisions);
+  const p = predict(brain, s.lv, n, s.hist, L.order);
+  const ranked = p.map((x, i) => [x + rng() * 1e-3, i]).sort((a, b) => b[0] - a[0]).map(o => o[1]);
+  let strategy, line = null;
+  if (s.agent && s.agent.left > 0 && allowedStrats(L, s).includes(s.agent.strategy)) {
+    strategy = s.agent.strategy; line = s.agent.line; s.agent.line = null; s.agent.left--;
+  } else strategy = localStrategy(L, s, h, rng);
+  let watched, hint = null;
+  if (rng() < L.explore) { strategy = 'learning'; watched = shuffle([...Array(n).keys()], rng).slice(0, L.watch); }
+  else if (strategy === 'trap') watched = [s.doubleAt, ...ranked.filter(i => i !== s.doubleAt)].slice(0, L.watch);
+  else if (strategy === 'bluff') { hint = ranked[0]; watched = ranked.slice(1, 1 + L.watch); }
+  else watched = ranked.slice(0, L.watch);
+  if (L.bluff && hint === null) hint = watched[0];
+  s.plan = { strategy, watched, hint, guess: ranked[0], conf: p[ranked[0]], line: line || guardLine(h, 'start', rng) };
+  return s.plan;
+}
+
+// Run state
+function newRun() { return { lv: 0, lives: 3, banked: 0, pot: 0, streak: 0, cleared: [], hist: [], recs: [], decisions: [], doubleAt: -1, plan: null, agent: null }; }
+function startLevel(s, lv, rng) {
+  const L = LEVELS[lv];
+  Object.assign(s, { lv, lives: 3, banked: 0, pot: 0, streak: 0, hist: [], plan: null, agent: null, doubleAt: L.double ? Math.floor(rng() * L.vaults.length) : -1 });
+  s.cleared.length = lv;
+}
+const lootOf = (s, v) => LEVELS[s.lv].loot * (v === s.doubleAt ? 2 : 1);
+function pickVault(s, brain, v) {
+  const L = LEVELS[s.lv], n = L.vaults.length, plan = s.plan;
+  const caught = plan.watched.includes(v), prev = s.hist[s.hist.length - 1];
+  s.recs.push({ lv: s.lv, n, pick: v, caught, prev: prev ? prev.pick : null, prevCaught: prev ? prev.caught : null, hint: plan.hint, dbl: s.doubleAt, guess: plan.guess });
+  learn(brain, s.lv, n, s.hist, v);
+  s.hist.push({ pick: v, caught });
+  let loot = 0;
+  if (caught) { s.lives--; s.pot = 0; s.streak = 0; }
+  else { loot = lootOf(s, v); s.pot += loot; s.streak++; }
+  return { caught, loot };
+}
+const bankValue = s => Math.round(s.pot * mult(s.streak));
+function bank(s) { const v = bankValue(s); s.banked += v; s.pot = 0; s.streak = 0; s.decisions.push('bank'); return v; }
+function keepGoing(s) { s.decisions.push('keep'); }
+function levelState(s) { return s.lives <= 0 ? 'lost' : s.banked >= LEVELS[s.lv].target ? 'cleared' : 'play'; }
+function clearLevel(s) { s.cleared[s.lv] = s.banked; s.banked = 0; }
+const score = s => s.cleared.reduce((a, b) => a + b, 0) + s.banked;
+// ==== LOGIC END ====
+
+// ---------- 3D ----------
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 120);
+const hemi = new THREE.HemisphereLight(0xffffff, 0x333344, 1.6); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff4e0, 2.2);
+sun.position.set(4, 11, 7); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 30 });
+scene.add(sun);
+const alarm = new THREE.PointLight(0xff1030, 0, 18, 1); alarm.position.set(0, 4, 0); scene.add(alarm);
+
+const CZ = 0.6, SKIN = 0xf2c9a0;
+const THEMES = {
+  museum: { bg: 0x241b33, sky: 0xfff1dc, ground: 0x3a2f4a, wall: 0x5b4a78, trim: 0xe9c46a, pillar: 0xe8e0d0, vault: 0x8d99ae, fa: '#e9dfcc', fb: '#cbbfa8' },
+  bank: { bg: 0x0f2320, sky: 0xe0fff4, ground: 0x1d3a34, wall: 0x1f4f45, trim: 0xd4af37, pillar: 0x2f6b5e, vault: 0xa8b2b9, fa: '#33463f', fb: '#263832' },
+  palace: { bg: 0x26102c, sky: 0xffe3f1, ground: 0x3b1838, wall: 0x6d1d4a, trim: 0xffd166, pillar: 0xf4e4c1, vault: 0xc9a85c, fa: '#8e1b3a', fb: '#701531' },
+};
+const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.6, metalness: 0, ...o });
+const GOLD = std(0xffc93c, { metalness: 0.85, roughness: 0.28, emissive: 0x4a3000 });
+
+function floorTex(T, theme) {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+  x.fillStyle = T.fa; x.fillRect(0, 0, 256, 256);
+  if (theme === 'palace') {
+    x.strokeStyle = 'rgba(255,209,102,.4)'; x.lineWidth = 5;
+    x.beginPath(); x.moveTo(128, 10); x.lineTo(246, 128); x.lineTo(128, 246); x.lineTo(10, 128); x.closePath(); x.stroke();
+    x.fillStyle = T.fb; x.beginPath(); x.arc(128, 128, 24, 0, 7); x.fill();
+  } else {
+    x.fillStyle = T.fb; x.fillRect(0, 0, 128, 128); x.fillRect(128, 128, 128, 128);
+    x.strokeStyle = 'rgba(0,0,0,.18)'; x.lineWidth = 2; x.strokeRect(1, 1, 254, 254); x.strokeRect(1, 1, 127, 127); x.strokeRect(128, 128, 127, 127);
+  }
+  for (let i = 0; i < 500; i++) { x.fillStyle = `rgba(255,255,255,${Math.random() * 0.06})`; x.fillRect(Math.random() * 256, Math.random() * 256, 2, 2); }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(8, 8); t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+function label(text, sub, gold) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 176; const x = c.getContext('2d');
+  x.fillStyle = gold ? 'rgba(130,85,0,.92)' : 'rgba(15,10,28,.82)';
+  x.beginPath(); x.roundRect(6, 6, 500, 164, 44); x.fill();
+  x.strokeStyle = 'rgba(255,209,102,.8)'; x.lineWidth = 6; x.stroke();
+  x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = '700 62px Fredoka, sans-serif'; x.fillText(text, 256, sub ? 84 : 108);
+  if (sub) { x.fillStyle = '#ffd166'; x.font = '600 44px Fredoka, sans-serif'; x.fillText(sub, 256, 146); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t }));
+  s.scale.set(1.9, 0.65, 1);
+  return s;
+}
+function painting() {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 96; const x = c.getContext('2d');
+  const hues = [Math.random() * 360, Math.random() * 360];
+  x.fillStyle = `hsl(${hues[0]},45%,30%)`; x.fillRect(0, 0, 128, 96);
+  for (let i = 0; i < 5; i++) { x.fillStyle = `hsla(${hues[i % 2]},70%,${45 + i * 7}%,.85)`; x.beginPath(); x.arc(Math.random() * 128, Math.random() * 96, 10 + Math.random() * 28, 0, 7); x.fill(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+const coneGeo = new THREE.ConeGeometry(0.75, 2.4, 24, 1, true); coneGeo.translate(0, -1.2, 0);
+const coneMat = new THREE.MeshBasicMaterial({ color: 0xfff3b0, transparent: true, opacity: 0.16, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+
+function person(kind) {
+  const g = new THREE.Group(), rig = new THREE.Group(); g.add(rig);
+  const col = kind === 'guard' ? 0x1d3557 : 0x2b2d42;
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.27, 0.45, 6, 14), std(col, { roughness: 0.75 }));
+  body.position.y = 0.62; body.castShadow = true; rig.add(body);
+  const head = new THREE.Group(); head.position.y = 1.2; rig.add(head);
+  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.23, 24, 18), std(SKIN)); skull.castShadow = true; head.add(skull);
+  const eyes = new THREE.Group(); head.add(eyes);
+  const eyeMat = std(kind === 'guard' ? 0x111111 : 0xffffff, { roughness: 0.3 });
+  for (const sx of [-0.08, 0.08]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 8), eyeMat); e.position.set(sx, 0.03, 0.225); eyes.add(e); }
+  const feet = [-0.11, 0.11].map(sx => { const f = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.1, 0.24), std(0x161616)); f.position.set(sx, 0.05, 0.02); f.castShadow = true; g.add(f); return f; });
+  const arms = [-1, 1].map(sd => { const a = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.3, 4, 8), std(col)); a.position.set(sd * 0.34, 0.68, 0); a.rotation.z = sd * 0.15; a.castShadow = true; rig.add(a); return a; });
+  const p = { g, rig, body, head, eyes, feet, arms };
+  if (kind === 'guard') {
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.25, 0.12, 20), std(0x14213d)); cap.position.y = 0.2; head.add(cap);
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.03, 0.16), std(0x0b132b)); visor.position.set(0, 0.15, 0.2); head.add(visor);
+    const badge = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.02, 12), GOLD); badge.rotation.x = Math.PI / 2; badge.position.set(0.1, 0.8, 0.26); rig.add(badge);
+    const torch = new THREE.Group(); torch.position.set(0.34, 0.6, 0.12); rig.add(torch);
+    const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.2, 10), std(0x222222)); tube.rotation.x = Math.PI / 2; torch.add(tube);
+    const cone = new THREE.Mesh(coneGeo, coneMat); cone.rotation.x = -1.0; cone.visible = false; torch.add(cone);
+    p.cone = cone;
+  } else {
+    const mask = new THREE.Mesh(new THREE.CylinderGeometry(0.238, 0.238, 0.1, 24, 1, true), std(0x0b0b0b, { side: THREE.DoubleSide })); mask.position.y = 0.03; head.add(mask);
+    const beanie = new THREE.Mesh(new THREE.SphereGeometry(0.248, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), std(0x9d0208)); beanie.position.y = 0.07; head.add(beanie);
+    const bag = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 12), std(0x9c6644, { roughness: 0.9 })); bag.position.set(0, 0.78, -0.3); bag.castShadow = true; rig.add(bag);
+    p.bag = bag;
+  }
+  return p;
+}
+
+function vaultMesh(T, name, sub, isDouble) {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.9, 1.0), std(T.vault, { metalness: 0.6, roughness: 0.38 }));
+  body.position.y = 0.95; body.castShadow = body.receiveShadow = true; g.add(body);
+  const base = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.12, 1.2), std(0x222230)); base.position.y = 0.06; base.receiveShadow = true; g.add(base);
+  const hole = new THREE.Mesh(new THREE.CircleGeometry(0.56, 32), std(0x0a0a10)); hole.position.set(0, 1.0, 0.503); g.add(hole);
+  for (let i = 0; i < 3; i++) { const bar = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.1, 0.05), GOLD); bar.position.set((i - 1) * 0.27, 0.86 + (i === 1 ? 0.1 : 0), 0.53); g.add(bar); }
+  if (isDouble) for (let i = 0; i < 2; i++) { const bar = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.1, 0.05), GOLD); bar.position.set((i - 0.5) * 0.27, 1.06, 0.53); g.add(bar); }
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.05, 12, 40), isDouble ? GOLD : std(T.trim, { metalness: 0.7, roughness: 0.3 })); rim.position.set(0, 1.0, 0.51); g.add(rim);
+  const pivot = new THREE.Group(); pivot.position.set(-0.58, 1.0, 0.62); g.add(pivot);
+  const door = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.58, 0.1, 36), std(T.vault, { metalness: 0.75, roughness: 0.3 }));
+  door.rotation.x = Math.PI / 2; door.position.x = 0.58; door.castShadow = true; pivot.add(door);
+  const wheel = new THREE.Group(); wheel.position.set(0.58, 0, 0.07); pivot.add(wheel);
+  wheel.add(new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.03, 8, 24), std(0x333340, { metalness: 0.8, roughness: 0.3 })));
+  for (let i = 0; i < 3; i++) { const sp = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.04, 0.04), std(0x333340, { metalness: 0.8 })); sp.rotation.z = i * Math.PI / 3; wheel.add(sp); }
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.06, 12), GOLD); hub.rotation.x = Math.PI / 2; wheel.add(hub);
+  const tag = label(name, sub, isDouble); tag.position.set(0, 2.42, 0); g.add(tag);
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(1.9, 2.9, 2.2), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+  hit.position.set(0, 1.2, 0.4); g.add(hit);
+  return { g, pivot, wheel, hit };
+}
+
+let room = new THREE.Group(); scene.add(room);
+let vaults = [], guards = [], thief = null, guardHome = [], thiefHome = new THREE.Vector3(0, 0, CZ + 0.9), arcR = 3, arcSpan = 2;
+
+function buildLevel(lv) {
+  scene.remove(room); room = new THREE.Group(); scene.add(room);
+  const L = LEVELS[lv], T = THEMES[L.theme], n = L.vaults.length;
+  scene.background = new THREE.Color(T.bg); scene.fog = new THREE.Fog(T.bg, 16, 40);
+  hemi.color.set(T.sky); hemi.groundColor.set(T.ground);
+
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(16, 64), std(0xffffff, { map: floorTex(T, L.theme), roughness: 0.55 }));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; room.add(floor);
+  const wall = new THREE.Mesh(new THREE.CylinderGeometry(8.5, 8.5, 6, 64, 1, true, Math.PI / 2, Math.PI), std(T.wall, { side: THREE.BackSide, roughness: 0.9 }));
+  wall.position.set(0, 3, CZ); room.add(wall);
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(8.42, 8.42, 0.14, 64, 1, true, Math.PI / 2, Math.PI), std(T.trim, { side: THREE.BackSide, metalness: 0.6, roughness: 0.35 }));
+  band.position.set(0, 1.3, CZ); room.add(band);
+  const onWall = (alpha, r, y, obj) => { obj.position.set(-r * Math.sin(alpha), y, CZ - r * Math.cos(alpha)); obj.rotation.y = alpha; room.add(obj); };
+  for (let i = 0; i < 7; i++) {
+    const a = (-80 + i * (160 / 6)) * Math.PI / 180;
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 6, 16), std(T.pillar, { roughness: 0.5 })); col.castShadow = true;
+    onWall(a, 8.0, 3, col);
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 10), new THREE.MeshBasicMaterial({ color: 0xffe9a8 })); onWall(a, 7.55, 3.6, lamp);
+  }
+  for (let i = 0; i < 6; i++) {
+    const a = (-80 + (i + 0.5) * (160 / 6)) * Math.PI / 180;
+    if (L.theme === 'museum') {
+      const fr = new THREE.Group();
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.15, 0.08), GOLD); fr.add(frame);
+      const art = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.95), std(0xffffff, { map: painting() })); art.position.z = 0.05; fr.add(art);
+      onWall(a, 8.3, 3.0, fr);
+    } else if (L.theme === 'palace') {
+      const ban = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 2.4), std(0x9d0208, { side: THREE.DoubleSide })); onWall(a, 8.3, 3.4, ban);
+      const crest = new THREE.Mesh(new THREE.CircleGeometry(0.25, 20), GOLD); onWall(a, 8.25, 3.6, crest);
+    } else {
+      const sign = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.5, 0.06), std(0x0c1f1b)); onWall(a, 8.3, 3.3, sign);
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.08, 0.07), new THREE.MeshBasicMaterial({ color: 0x5cffc1 })); onWall(a, 8.27, 3.3, strip);
+    }
+  }
+  const rug = new THREE.Mesh(new THREE.CircleGeometry(1.4, 40), std(T.trim, { roughness: 0.9 })); rug.rotation.x = -Math.PI / 2; rug.position.set(0, 0.01, CZ); rug.receiveShadow = true; room.add(rug);
+  const rug2 = new THREE.Mesh(new THREE.CircleGeometry(1.25, 40), std(T.wall, { roughness: 0.9 })); rug2.rotation.x = -Math.PI / 2; rug2.position.set(0, 0.015, CZ); rug2.receiveShadow = true; room.add(rug2);
+
+  arcR = { 3: 2.7, 4: 3.05, 5: 3.35 }[n]; arcSpan = { 3: 110, 4: 135, 5: 156 }[n] * Math.PI / 180;
+  vaults = L.vaults.map((name, i) => {
+    const a = -arcSpan / 2 + arcSpan * i / (n - 1);
+    const pos = new THREE.Vector3(arcR * Math.sin(a), 0, CZ - arcR * Math.cos(a));
+    const dir = new THREE.Vector3(-Math.sin(a), 0, Math.cos(a)), side = new THREE.Vector3(Math.cos(a), 0, Math.sin(a));
+    const isDouble = i === S.doubleAt;
+    const v = vaultMesh(T, name, isDouble ? 'x2 LOOT' : '#' + (i + 1), isDouble);
+    v.g.position.copy(pos); v.g.rotation.y = -a; room.add(v.g);
+    v.hit.userData.i = i;
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.55, 40), new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0, depthWrite: false }));
+    ring.rotation.x = -Math.PI / 2; ring.position.copy(pos).addScaledVector(dir, 1.25); ring.position.y = 0.03; room.add(ring);
+    return { ...v, pos, dir, ring, thiefSpot: pos.clone().addScaledVector(dir, 1.25), guardSpot: pos.clone().addScaledVector(dir, 0.95).addScaledVector(side, 0.62) };
+  });
+  guards = []; guardHome = [];
+  for (let gi = 0; gi < L.watch; gi++) {
+    const gd = person('guard'); const home = new THREE.Vector3(L.watch === 1 ? -0.95 : (gi ? 1.0 : -1.0), 0, CZ - 0.2);
+    gd.g.position.copy(home); room.add(gd.g); guards.push(gd); guardHome.push(home);
+  }
+  thief = person('thief'); thief.g.position.copy(thiefHome); thief.g.rotation.y = Math.PI; room.add(thief.g);
+  fit();
+}
+
+function fit() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w / h; camera.fov = w < h ? 55 : 42; camera.updateProjectionMatrix();
+  const halfW = arcR * Math.sin(arcSpan / 2) + 1.15;
+  const hfov = 2 * Math.atan(Math.tan(camera.fov * Math.PI / 360) * camera.aspect);
+  const dist = Math.max(halfW / Math.tan(hfov / 2) * 1.08, 8.5);
+  const target = new THREE.Vector3(0, 0.9, CZ - 1.0);
+  const d = new THREE.Vector3(0, 0.8, 1).normalize();
+  camera.position.copy(target).addScaledVector(d, dist);
+  // On tall screens, aim higher so the vaults sit below the HUD and speech bubble.
+  if (w < h) target.y += 0.6;
+  camera.lookAt(target);
+}
+
+// ---------- animation helpers ----------
+const jobs = new Set();
+const animate = (dur, fn) => new Promise(res => jobs.add({ t: 0, dur, fn, res }));
+const wait = s => animate(s, () => {});
+const ease = k => k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+function face(p, at) { const d = at.clone().sub(p.g.position); p.g.rotation.y = Math.atan2(d.x, d.z); p.head.rotation.y = 0; }
+function walkTo(p, to, dur) {
+  const from = p.g.position.clone(), d = to.clone().sub(from);
+  if (d.length() < 0.01) return Promise.resolve();
+  p.g.rotation.y = Math.atan2(d.x, d.z); p.head.rotation.y = 0;
+  return animate(dur, k => {
+    p.g.position.lerpVectors(from, to, ease(k));
+    const ph = k * dur * 15, sw = k < 1 ? Math.sin(ph) : 0;
+    p.rig.position.y = Math.abs(sw) * 0.06;
+    p.feet[0].position.z = 0.02 + sw * 0.13; p.feet[1].position.z = 0.02 - sw * 0.13;
+    p.arms[0].rotation.x = sw * 0.6; p.arms[1].rotation.x = -sw * 0.6;
+  });
+}
+function door(v, open) {
+  const a0 = v.pivot.rotation.y, a1 = open ? -1.9 : 0, w0 = v.wheel.rotation.z;
+  return animate(open ? 0.55 : 0.35, k => { v.pivot.rotation.y = a0 + (a1 - a0) * ease(k); v.wheel.rotation.z = w0 + (open ? 1 : -1) * ease(k) * 3; });
+}
+const coinGeo = new THREE.CylinderGeometry(0.09, 0.09, 0.025, 14);
+const coins = [];
+function burst(v, count) {
+  for (let i = 0; i < count; i++) {
+    const m = new THREE.Mesh(coinGeo, GOLD);
+    m.position.copy(v.pos).addScaledVector(v.dir, 0.7); m.position.y = 1.0;
+    m.userData = { v: new THREE.Vector3(v.dir.x * 2 + (Math.random() - 0.5) * 2.4, 3 + Math.random() * 2.5, v.dir.z * 2 + (Math.random() - 0.5) * 2.4), life: 1.4 + Math.random() * 0.4, spin: (Math.random() - 0.5) * 20 };
+    m.castShadow = true; scene.add(m); coins.push(m);
+  }
+}
+
+// ---------- UI ----------
+const $ = id => document.getElementById(id);
+const rnd = Math.random;
+const loadBrain = () => { try { return JSON.parse(localStorage.getItem('outguess.brain')) || newBrain(); } catch { return newBrain(); } };
+const saveBrain = () => { try { localStorage.setItem('outguess.brain', JSON.stringify(brain)); } catch {} };
+const best = () => +(localStorage.getItem('outguess.best') || 0);
+const saveBest = () => { if (score(S) > best()) try { localStorage.setItem('outguess.best', score(S)); } catch {} };
+let brain = loadBrain(), S = newRun(), state = 'welcome', rounds = 0;
+
+const HEART = '<svg viewBox="0 0 24 24"><path fill="F" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z"/></svg>';
+function hud() {
+  const L = LEVELS[S.lv];
+  $('lvName').innerHTML = `<small>LEVEL ${S.lv + 1}/3</small>${L.name}`;
+  $('hearts').innerHTML = [0, 1, 2].map(i => HEART.replace('F', i < S.lives ? '#ef476f' : 'rgba(255,255,255,.18)')).join('');
+  $('bar').style.width = Math.min(100, S.banked / L.target * 100) + '%';
+  $('banked').textContent = `Banked ${S.banked}/${L.target}`;
+  $('pot').textContent = S.pot ? `Bag ${S.pot} x${mult(S.streak)}` : '';
+  $('score').textContent = `Score ${score(S)}`;
+  if (thief) thief.bag.scale.setScalar(1 + Math.min(S.pot / 350, 1.3));
+}
+let sayT;
+function say(text, hint) {
+  $('says').textContent = text; $('hint').textContent = hint || '';
+  $('bubble').classList.add('on'); clearTimeout(sayT);
+  if (!hint) sayT = setTimeout(() => $('bubble').classList.remove('on'), 3200);
+}
+function flash(text, cls) {
+  const f = $('flash'); f.textContent = text; f.className = cls;
+  f.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.06)', offset: 0.25 }, { opacity: 1, transform: 'scale(1)', offset: 0.7 }, { opacity: 0 }], { duration: 1200, easing: 'ease-out' });
+}
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(e => e.classList.toggle('on', e.id === id));
+  $('hud').style.display = id === 'welcome' ? 'none' : '';
+}
+const PLAN = { follow: 'follow its prediction', trap: 'trap the double-loot vault', bluff: 'bluff with a fake hint', learning: 'still learning (random)' };
+function showRead(plan) {
+  const L = LEVELS[S.lv];
+  $('read').innerHTML = `<b>Guard's read:</b> ${L.vaults[plan.guess]} (${Math.round(plan.conf * 100)}%)<br><b>Plan:</b> ${PLAN[plan.strategy]}<br><b>Watched:</b> ${plan.watched.map(i => L.vaults[i]).join(' + ')}`;
+  $('read').classList.add('on');
+}
+
+function welcome() {
+  state = 'welcome'; $('best').textContent = best() ? `Best score: ${best()}.` : '';
+  showScreen('welcome');
+}
+function goLevel(lv) {
+  startLevel(S, lv, rnd); buildLevel(lv); hud();
+  state = 'intro'; const L = LEVELS[lv];
+  $('inLvl').textContent = `LEVEL ${lv + 1} OF 3`; $('inName').textContent = L.name; $('inText').textContent = L.intro;
+  $('inChips').innerHTML = [`${L.vaults.length} vaults`, `${L.watch} guard${L.watch > 1 ? 's' : ''}`, `Bank ${L.target}`, '3 lives', L.double ? 'Double-loot vault' : '', L.bluff ? 'Bluffing hints' : ''].filter(Boolean).map(c => `<span class="chip">${c}</span>`).join('');
+  showScreen('intro');
+}
+function nextRound() {
+  planRound(S, brain, rnd); rounds++;
+  const L = LEVELS[S.lv];
+  say(S.plan.line, S.plan.hint != null ? `Hint: "I'll be guarding the ${L.vaults[S.plan.hint]}." Maybe.` : '');
+  $('tip').classList.add('on'); state = 'pick'; hud();
+  if (rounds % 3 === 0) askAgent();
+}
+async function onPick(i) {
+  if (state !== 'pick') return;
+  state = 'reveal';
+  $('tip').classList.remove('on'); $('bubble').classList.remove('on');
+  vaults.forEach(v => v.ring.material.opacity = 0);
+  const plan = S.plan, res = pickVault(S, brain, i); saveBrain();
+  const v = vaults[i];
+  const moves = [walkTo(thief, v.thiefSpot, 0.75)];
+  plan.watched.forEach((w, gi) => { guards[gi].cone.visible = true; moves.push(walkTo(guards[gi], vaults[w].guardSpot, 0.9)); });
+  await Promise.all(moves);
+  face(thief, v.pos);
+  plan.watched.forEach((w, gi) => face(guards[gi], w === i ? thief.g.position : vaults[w].pos));
+  showRead(plan);
+  const h = habits(S.recs, S.decisions);
+  if (res.caught) {
+    $('red').animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 0.3 }, { opacity: 1 }, { opacity: 0 }], { duration: 1300 });
+    alarmT = 1.4; flash('CAUGHT!', 'bad'); hud();
+    say(guardLine(h, 'caught', rnd));
+    await animate(0.5, k => { thief.rig.position.y = Math.sin(k * Math.PI) * 0.45; });
+    await wait(0.8);
+    if (S.lives <= 0) return endScreen(false);
+    await resetPositions(); nextRound();
+  } else {
+    await door(v, true); burst(v, res.loot > LEVELS[S.lv].loot ? 22 : 12);
+    flash('+' + res.loot, 'good'); hud();
+    if (rnd() < 0.5) say(guardLine(h, 'escaped', rnd));
+    state = 'decide';
+    $('bankBtn').textContent = `Bank ${bankValue(S)}`;
+    $('keepBtn').textContent = `Keep going (x${mult(S.streak + 1)})`;
+    $('decide').classList.add('on');
+  }
+}
+async function resetPositions() {
+  $('read').classList.remove('on');
+  const moves = [walkTo(thief, thiefHome, 0.6), ...vaults.filter(v => v.pivot.rotation.y !== 0).map(v => door(v, false))];
+  guards.forEach((gd, gi) => { gd.cone.visible = false; moves.push(walkTo(gd, guardHome[gi], 0.7)); });
+  await Promise.all(moves);
+  thief.g.rotation.y = Math.PI; guards.forEach(gd => { gd.g.rotation.y = 0; });
+}
+$('bankBtn').onclick = async () => {
+  if (state !== 'decide') return;
+  state = 'reveal'; $('decide').classList.remove('on');
+  const v = bank(S); flash('Banked ' + v, 'info'); hud();
+  if (levelState(S) === 'cleared') { await wait(0.9); return levelCleared(); }
+  await resetPositions(); nextRound();
+};
+$('keepBtn').onclick = async () => {
+  if (state !== 'decide') return;
+  state = 'reveal'; $('decide').classList.remove('on');
+  keepGoing(S); await resetPositions(); nextRound();
+};
+
+function result(html, buttons) {
+  state = 'result'; $('tip').classList.remove('on'); $('read').classList.remove('on'); $('bubble').classList.remove('on');
+  $('resCard').innerHTML = html + '<div class="btns">' + buttons.map((b, i) => `<button class="btn ${b[2] || ''}" data-i="${i}">${b[0]}</button>`).join('') + '</div>';
+  $('resCard').querySelectorAll('button').forEach(el => { el.onclick = buttons[+el.dataset.i][1]; });
+  showScreen('result');
+}
+function profileHTML() {
+  const pr = profile(habits(S.recs, S.decisions));
+  return `<div class="prof"><h3>Thief profile: <span>${pr.label}</span></h3><ul>${pr.lines.map(l => `<li>${l}</li>`).join('')}</ul></div>`;
+}
+function levelCleared() {
+  const L = LEVELS[S.lv], got = S.banked; clearLevel(S); saveBest(); hud();
+  if (S.lv === LEVELS.length - 1) return endScreen(true);
+  result(`<div class="kick">LOCATION CLEARED</div><h2>${L.name}</h2><p>You banked ${got}. Next: ${LEVELS[S.lv + 1].name}.</p><div class="big">${score(S)}</div><p>Total score</p>${profileHTML()}`,
+    [['Next location', () => goLevel(S.lv + 1)]]);
+}
+function endScreen(win) {
+  saveBest(); const L = LEVELS[S.lv];
+  result(`<div class="kick">${win ? 'ALL 3 LOCATIONS CLEARED' : 'OUT OF LIVES'}</div><h2>${win ? 'Heist complete!' : 'Busted in ' + L.name}</h2><div class="big">${score(S)}</div><p>Score. Best: ${best()}</p>${profileHTML()}`,
+    win ? [['Play again', () => { S = newRun(); goLevel(0); }], ['Menu', welcome, 'ghost']]
+        : [['Retry ' + L.name, () => goLevel(S.lv)], ['New run', () => { S = newRun(); goLevel(0); }, 'ghost']]);
+}
+
+// Guard agent (LLM) via serverless function. Optional: the local strategy runs if this fails.
+async function askAgent() {
+  if (!location.protocol.startsWith('http')) return;
+  const L = LEVELS[S.lv], h = habits(S.recs, S.decisions);
+  try {
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 2500);
+    const r = await fetch('/api/guard', { method: 'POST', headers: { 'content-type': 'application/json' }, signal: ctl.signal,
+      body: JSON.stringify({ level: L.name, vaults: L.vaults, allowed: allowedStrats(L, S), recent: S.hist.slice(-10), habits: habitLines(h), read: h.read }) });
+    clearTimeout(to);
+    if (!r.ok) return;
+    const j = await r.json();
+    if (allowedStrats(L, S).includes(j.strategy)) S.agent = { strategy: j.strategy, line: typeof j.line === 'string' ? j.line.slice(0, 100) : null, left: 3 };
+  } catch { /* fallback: local strategy */ }
+}
+
+$('playBtn').onclick = () => { S = newRun(); goLevel(0); };
+$('goBtn').onclick = () => { if (state !== 'intro') return; showScreen(null); rounds = 0; nextRound(); };
+$('forget').onclick = e => { e.preventDefault(); brain = newBrain(); saveBrain(); $('forget').textContent = 'Guard memory cleared'; };
+
+// ---------- input ----------
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function vaultAt(e) {
+  ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hit = ray.intersectObjects(vaults.map(v => v.hit), false)[0];
+  return hit ? hit.object.userData.i : -1;
+}
+let hover = -1;
+canvas.addEventListener('pointerdown', e => { const i = vaultAt(e); if (i >= 0) onPick(i); });
+canvas.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { hover = vaultAt(e); canvas.style.cursor = hover >= 0 && state === 'pick' ? 'pointer' : ''; } });
+addEventListener('resize', fit);
+
+// ---------- loop ----------
+let last = 0, alarmT = 0;
+renderer.setAnimationLoop(now => {
+  const raw = Math.min(0.5, (now - last) / 1000 || 0), dt = Math.min(0.05, raw), t = now / 1000; last = now;
+  for (const j of jobs) { j.t += raw; const k = Math.min(1, j.t / j.dur); j.fn(k); if (k >= 1) { jobs.delete(j); j.res(); } }
+  if (state === 'pick' || state === 'intro') {
+    guards.forEach((gd, gi) => { gd.head.rotation.y = Math.sin(t * 1.3 + gi * 2.1) * 0.6; gd.eyes.position.x = Math.sin(t * 2.4 + gi) * 0.025; });
+    vaults.forEach((v, i) => { v.ring.material.opacity = state === 'pick' ? (i === hover ? 0.85 : 0.22 + Math.sin(t * 3 + i) * 0.12) : 0; });
+  }
+  if (thief) thief.body.scale.y = 1 + Math.sin(t * 3) * 0.015;
+  alarmT = Math.max(0, alarmT - dt); alarm.intensity = alarmT > 0 ? (Math.sin(t * 18) > 0 ? 40 : 6) : 0;
+  for (let i = coins.length - 1; i >= 0; i--) {
+    const m = coins[i], u = m.userData;
+    u.v.y -= 9.8 * dt; m.position.addScaledVector(u.v, dt); m.rotation.x += u.spin * dt;
+    if (m.position.y < 0.03) { m.position.y = 0.03; u.v.y *= -0.35; u.v.x *= 0.6; u.v.z *= 0.6; }
+    u.life -= dt; if (u.life < 0.3) m.scale.setScalar(Math.max(0.01, u.life / 0.3));
+    if (u.life <= 0) { scene.remove(m); coins.splice(i, 1); }
+  }
+  renderer.render(scene, camera);
+});
+
+// ---------- boot ----------
+await Promise.race([document.fonts.load('700 62px Fredoka'), new Promise(r => setTimeout(r, 1500))]);
+startLevel(S, 0, rnd); buildLevel(0);
+$('loading').remove();
+welcome();
+window.__og = { get S() { return S; }, get state() { return state; }, onPick, goLevel, endScreen }; // test hook
+</script>
+</body>
+</html>

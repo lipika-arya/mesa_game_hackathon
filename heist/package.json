@@ -1,0 +1,14 @@
+{
+  "name": "outguess-heist",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node test/brain.test.mjs && node test-api.mjs && node test/all.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0"
+  },
+  "devDependencies": {
+    "three": "^0.187.0"
+  }
+}

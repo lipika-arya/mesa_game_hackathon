@@ -1,0 +1,16 @@
+{
+  "name": "Outguess: The Gala Heist",
+  "short_name": "Outguess",
+  "description": "A 3D stealth heist where the guards learn how you play.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#120d1c",
+  "theme_color": "#120d1c",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

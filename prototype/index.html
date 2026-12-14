@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mirror Match</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* ponytail: throwaway prototype. Clone "AI" = local retrieval over your stored moves; LLM taunts are canned for now. */
+:root{--bg:#FFD166;--ink:#1d1b2f;--me:#EF476F;--cl:#118AB2;--ok:#06D6A0;--card:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Baloo 2",system-ui,sans-serif;min-height:100vh;display:flex;justify-content:center}
+main{width:min(460px,100%);padding:18px 16px 40px}
+h1{font-size:44px;line-height:1;margin:6px 0 2px;font-weight:800}
+.sub{margin:0 0 16px;font-size:18px}
+.card{background:var(--card);border-radius:22px;padding:18px;box-shadow:0 6px 0 rgba(0,0,0,.12);margin-bottom:14px}
+.rules{margin:0;padding-left:22px}.rules li{margin:4px 0}
+label{display:block;font-weight:700;margin:10px 0 4px}
+select,input{width:100%;font:inherit;font-size:17px;padding:10px 12px;border-radius:12px;border:2px solid #ddd;background:#fff;color:var(--ink)}
+.row{display:flex;gap:8px;align-items:center}
+button{font:inherit;font-weight:800;font-size:20px;border:0;border-radius:16px;padding:14px 18px;min-height:52px;cursor:pointer;background:var(--ink);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+button.alt{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+button.sm{font-size:16px;padding:8px 12px;min-height:44px}
+.wide{width:100%}
+.hud{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:20px;margin-bottom:10px}
+.hearts{letter-spacing:2px;color:var(--me)}
+.score{display:flex;gap:10px;margin-bottom:10px}
+.score div{flex:1;background:#fff;border-radius:14px;padding:6px 10px;text-align:center;font-weight:700}
+.score b{font-size:26px;display:block;line-height:1}
+.me b{color:var(--me)}.cl b{color:var(--cl)}
+.board{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;background:#fff;padding:10px;border-radius:22px;box-shadow:0 6px 0 rgba(0,0,0,.12)}
+.cell{aspect-ratio:1;border-radius:14px;background:#f1efe9;display:grid;place-items:center;cursor:pointer;transition:background .15s}
+.cell:hover{background:#e7e3d8}
+.cell.line{background:#d9fbef}
+.cell svg{width:72%;height:72%;animation:pop .2s ease-out}
+@keyframes pop{from{transform:scale(.3)}to{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.cell svg{animation:none}}
+.bubble{background:#fff;border-radius:18px;padding:12px 14px;margin:12px 0 0;position:relative;font-weight:600}
+.bubble small{display:block;color:#6b6880;font-weight:500;margin-top:2px}
+.who{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--cl)}
+.overlay{position:fixed;inset:0;background:rgba(29,27,47,.55);display:none;place-items:center;padding:16px}
+.overlay.on{display:grid}
+.overlay .card{width:min(400px,100%);text-align:center}
+.overlay h2{font-size:38px;margin:0;line-height:1.1}
+.stars{font-size:40px;color:#f4a100;margin:6px 0}
+.btns{display:flex;gap:10px;margin-top:12px}.btns button{flex:1}
+.hidden{display:none}
+.legend{display:flex;gap:14px;margin-top:8px;font-weight:700}.legend span{display:flex;align-items:center;gap:6px}
+.legend svg{width:22px;height:22px}
+</style>
+</head>
+<body>
+<main>
+  <!-- HOME -->
+  <section id="home">
+    <h1>Mirror Match</h1>
+    <p class="sub">Can you beat yourself? Your opponent is a clone that learns from how you play.</p>
+    <div class="card">
+      <ol class="rules">
+        <li>Tap a square to place your piece.</li>
+        <li>Get <b>3 in a row</b> (across, down or diagonal) to score a line.</li>
+        <li>When the board is full, whoever has more lines wins.</li>
+        <li>Beat Clone v1, v2 and v3. You have 3 hearts.</li>
+      </ol>
+      <div class="legend"><span id="lgMe"></span><span id="lgCl"></span></div>
+    </div>
+    <div class="card">
+      <label for="you">Who is playing?</label>
+      <select id="you"></select>
+      <label for="vs">Play against the clone of</label>
+      <select id="vs"></select>
+      <label for="newName">Add a family member</label>
+      <div class="row"><input id="newName" placeholder="Name, e.g. Mom" maxlength="14"><button class="sm" id="addBtn">Add</button></div>
+    </div>
+    <button class="wide" id="playBtn">Play</button>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" class="hidden">
+    <div class="hud"><span id="lvl">Clone v1</span><span class="hearts" id="hearts"></span><span id="total">0 pts</span></div>
+    <div class="score">
+      <div class="me"><span id="meName">You</span><b id="meLines">0</b></div>
+      <div class="cl"><span id="clName">Clone</span><b id="clLines">0</b></div>
+    </div>
+    <div class="board" id="board"></div>
+    <div class="bubble"><div class="who" id="who"></div><div id="say"></div><small id="why"></small></div>
+    <div class="btns"><button class="alt sm" id="quitBtn">Home</button></div>
+  </section>
+</main>
+
+<div class="overlay" id="ov"><div class="card">
+  <h2 id="ovT"></h2><div class="stars" id="ovS"></div><p id="ovP"></p>
+  <div class="btns"><button class="alt" id="ovHome">Home</button><button id="ovGo"></button></div>
+</div></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const CIRCLE = '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="none" stroke="#EF476F" stroke-width="7"/></svg>';
+const STAR = '<svg viewBox="0 0 40 40"><path d="M20 3l5 11 12 1.5-9 8.3 2.6 12L20 30l-10.6 5.8L12 23.8 3 15.5 15 14z" fill="#118AB2"/></svg>';
+$('lgMe').innerHTML = CIRCLE + ' You'; $('lgCl').innerHTML = STAR + ' Clone';
+
+// all 3-long windows on a 5x5 board
+const W = [];
+for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++)
+  for (const [dr, dc] of [[0,1],[1,0],[1,1],[1,-1]]) {
+    const r2 = r + 2*dr, c2 = c + 2*dc;
+    if (r2 >= 0 && r2 < 5 && c2 >= 0 && c2 < 5) W.push([0,1,2].map(k => (r+k*dr)*5 + c+k*dc));
+  }
+
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+let profiles = store.get('mm_profiles', ['Me']);
+const mem = name => store.get('mm_mem_' + name, []);
+
+function fillSelects() {
+  for (const id of ['you', 'vs']) {
+    const s = $(id), keep = s.value;
+    s.innerHTML = '';
+    profiles.forEach(p => { const o = document.createElement('option'); o.value = o.textContent = p; s.appendChild(o); });
+    if (profiles.includes(keep)) s.value = keep;
+  }
+}
+fillSelects();
+$('addBtn').onclick = () => {
+  const n = $('newName').value.trim();
+  if (n && !profiles.includes(n)) { profiles.push(n); store.set('mm_profiles', profiles); fillSelects(); $('vs').value = n; }
+  $('newName').value = '';
+};
+
+// game state
+let board, turn, level, hearts, total, moves, you, vs;
+const enc = me => board.map(v => v === 0 ? '.' : v === me ? 'm' : 'o').join('');
+const empty = () => board.flatMap((v, i) => v ? [] : [i]);
+const lines = p => W.filter(w => w.every(i => board[i] === p)).length;
+
+// RAG over game history: find the most similar past board states, vote on the move made there
+function recall(memory, state, legal, wonOnly) {
+  const pool = memory.filter(x => legal.includes(x.m) && (!wonOnly || x.w));
+  if (!pool.length) return null;
+  const scored = pool.map(x => { let s = 0; for (let i = 0; i < 25; i++) if (x.s[i] === state[i]) s++; return { m: x.m, s }; })
+    .sort((a, b) => b.s - a.s).slice(0, 5);
+  const votes = {};
+  scored.forEach(x => votes[x.m] = (votes[x.m] || 0) + x.s);
+  const m = +Object.keys(votes).sort((a, b) => votes[b] - votes[a])[0];
+  return { m, n: scored.length };
+}
+
+function heuristic(me) {
+  const opp = me === 1 ? 2 : 1;
+  let best = -1, bestScore = -1;
+  for (const i of empty()) {
+    let s = Math.random();
+    for (const w of W) if (w.includes(i)) {
+      const c = w.filter(j => board[j] === me).length, d = w.filter(j => board[j] === opp).length;
+      if (!d) s += [1, 4, 20][c];
+      if (!c) s += [0, 3, 15][d];
+    }
+    if (s > bestScore) { bestScore = s; best = i; }
+  }
+  return { m: best, s: bestScore };
+}
+
+const TALK = {
+  copy: ["That's exactly what you'd do!", "I learned that one from you.", "Familiar move? It's yours!"],
+  steal: ["I knew you wanted that square!", "Your favourite spot... taken!", "I can read you like a book."],
+  block: ["Nope! Not this time.", "Blocked! I saw that coming.", "Nice try!"],
+  fresh: ["Hmm, I'm still learning you...", "Teach me more!", "Let me think..."]
+};
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+function cloneMove() {
+  const legal = empty(), cm = mem(vs), state = enc(2);
+  let r = null, kind = 'fresh';
+  const h = heuristic(2);
+  if (level === 1) {
+    r = Math.random() < 0.6 ? recall(cm, state, legal, false) : null;
+    if (r) kind = 'copy';
+    else r = { m: legal[Math.floor(Math.random() * legal.length)] };
+  } else if (level === 2) {
+    r = Math.random() < 0.85 ? recall(cm, state, legal, true) : null;
+    if (r) kind = 'copy'; else { r = h; if (h.s >= 15) kind = 'block'; }
+  } else {
+    if (h.s >= 15) { r = h; kind = 'block'; }
+    else {
+      const guess = recall(mem(you), enc(1), legal, false); // predict YOUR next move and take it
+      if (guess && Math.random() < 0.5) { r = guess; kind = 'steal'; }
+      else { r = recall(cm, state, legal, true); kind = r ? 'copy' : 'fresh'; if (!r) r = h; }
+    }
+  }
+  place(r.m, 2);
+  $('say').textContent = pick(TALK[kind]);
+  $('why').textContent = r.n ? `Recalled ${r.n} similar moments from ${vs}'s past games` :
+    kind === 'block' ? 'Spotted a line about to finish' : `${vs}'s clone has little memory yet`;
+  if (!empty().length) end(); else turn = 1;
+}
+
+function place(i, p) { board[i] = p; draw(); }
+
+function draw() {
+  const hot = new Set(W.filter(w => board[w[0]] && w.every(i => board[i] === board[w[0]])).flat());
+  $('board').innerHTML = board.map((v, i) =>
+    `<div class="cell${hot.has(i) ? ' line' : ''}" data-i="${i}" role="button" aria-label="square ${i+1}">${v === 1 ? CIRCLE : v === 2 ? STAR : ''}</div>`).join('');
+  $('meLines').textContent = lines(1); $('clLines').textContent = lines(2);
+}
+
+$('board').onclick = e => {
+  const c = e.target.closest('.cell'); if (!c || turn !== 1) return;
+  const i = +c.dataset.i; if (board[i]) return;
+  moves.push({ s: enc(1), m: i });
+  place(i, 1);
+  if (!empty().length) return end();
+  turn = 2; setTimeout(cloneMove, 450);
+};
+
+function startRound() {
+  board = Array(25).fill(0); turn = 1; moves = [];
+  $('lvl').textContent = 'Clone v' + level;
+  $('hearts').textContent = '♥'.repeat(hearts) + '♡'.repeat(3 - hearts);
+  $('total').textContent = total + ' pts';
+  $('meName').textContent = you; $('clName').textContent = vs + "'s clone";
+  $('who').innerHTML = STAR + ' ' + vs + "'s clone";
+  $('who').querySelector('svg').style.cssText = 'width:22px;height:22px';
+  $('say').textContent = mem(vs).length ? "I've been studying you. Your move!" : "I'm empty! Play me and I'll learn.";
+  $('why').textContent = `Memory: ${mem(vs).length} moves stored`;
+  draw();
+}
+
+function end() {
+  turn = 0;
+  const a = lines(1), b = lines(2), won = a > b;
+  const m = mem(you).concat(moves.map(x => ({ ...x, w: won }))).slice(-400);
+  store.set('mm_mem_' + you, m);
+  let t, p, go, stars = 0;
+  if (won) {
+    stars = a - b >= 4 ? 3 : a - b >= 2 ? 2 : 1;
+    total += a * 10 + 50;
+    if (level === 3) { t = 'Champion!'; p = `You beat every version of ${vs}'s clone.`; go = 'Play again'; level = 0; }
+    else { t = 'You win!'; p = `Clone v${level + 1} will be smarter...`; go = 'Next level'; }
+    level++;
+  } else if (a === b) { t = 'Draw!'; p = 'No heart lost. Go again.'; go = 'Retry'; }
+  else {
+    hearts--;
+    if (!hearts) { t = 'Game over'; p = `Final score: ${total}. The clone wins this time.`; go = 'Start over'; }
+    else { t = 'Clone wins'; p = `${hearts} heart${hearts > 1 ? 's' : ''} left.`; go = 'Retry'; }
+  }
+  $('total').textContent = total + ' pts';
+  const best = Math.max(store.get('mm_best', 0), total); store.set('mm_best', best);
+  $('ovT').textContent = t; $('ovS').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+  $('ovP').textContent = `${p} Lines: you ${a}, clone ${b}. Best score: ${best}.`;
+  $('ovGo').textContent = go;
+  setTimeout(() => $('ov').classList.add('on'), 500);
+}
+
+$('ovGo').onclick = () => {
+  $('ov').classList.remove('on');
+  if (!hearts || level === 1 && $('ovGo').textContent === 'Play again') { hearts = 3; total = 0; level = 1; }
+  startRound();
+};
+const home = () => { $('ov').classList.remove('on'); $('game').classList.add('hidden'); $('home').classList.remove('hidden'); };
+$('ovHome').onclick = home; $('quitBtn').onclick = home;
+$('playBtn').onclick = () => {
+  you = $('you').value; vs = $('vs').value; level = 1; hearts = 3; total = 0;
+  $('home').classList.add('hidden'); $('game').classList.remove('hidden');
+  startRound();
+};
+}
+</script>
+</body>
+</html>

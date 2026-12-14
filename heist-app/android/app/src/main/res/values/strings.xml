@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Outguess</string>
+    <string name="title_activity_main">Outguess</string>
+    <string name="package_name">com.mesa.outguess</string>
+    <string name="custom_url_scheme">com.mesa.outguess</string>
+</resources>

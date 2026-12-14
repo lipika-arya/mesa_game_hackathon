@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Outguess App - Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Fredoka,system-ui,sans-serif;background:#0b0812;color:#fff;min-height:100vh;display:flex;gap:40px;justify-content:center;align-items:center;padding:24px}
+/* side panel */
+.side{width:300px;flex:none}
+.side h1{font-size:26px;color:#ffd166}
+.side .sub{color:#a99cc7;font-size:14px;margin:4px 0 16px}
+.nav{display:grid;gap:6px}
+.nav button{all:unset;cursor:pointer;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.05);font-size:15px;display:flex;gap:10px;align-items:center}
+.nav button b{width:22px;height:22px;border-radius:50%;background:rgba(255,209,102,.18);color:#ffd166;display:grid;place-items:center;font-size:12px;flex:none}
+.nav button.on{background:#ffd166;color:#1b1030}
+.nav button.on b{background:#1b1030;color:#ffd166}
+.note{margin-top:16px;padding:12px;border-radius:12px;background:rgba(255,255,255,.05);font-size:14px;line-height:1.45;color:#e4dcf5;min-height:96px}
+.note strong{color:#ffd166}
+/* phone */
+.phone{width:390px;height:844px;flex:none;border-radius:54px;background:#000;padding:12px;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 2px #2a2238;position:relative;transform-origin:center}
+.notch{position:absolute;top:22px;left:50%;transform:translateX(-50%);width:120px;height:32px;border-radius:20px;background:#000;z-index:20}
+.screen{position:relative;width:100%;height:100%;border-radius:42px;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,#2b1d45 0%,#120d1c 60%)}
+.scr{position:absolute;inset:0;display:none;flex-direction:column;padding:58px 18px 0}
+.scr.on{display:flex}
+.status{position:absolute;top:18px;left:34px;right:34px;display:flex;justify-content:space-between;font-size:14px;font-weight:600;z-index:10}
+/* shared bits */
+.gold{color:#ffd166}.muted{color:#a99cc7}
+.btn{all:unset;cursor:pointer;text-align:center;border-radius:16px;padding:15px;font-weight:700;font-size:18px;background:#ffd166;color:#1b1030;box-shadow:0 4px 0 #c78f1e}
+.btn.alt{background:#ef476f;color:#fff;box-shadow:0 4px 0 #a8213f}
+.btn.ghost{background:rgba(255,255,255,.1);color:#fff;box-shadow:none}
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,209,102,.2);border-radius:18px;padding:14px}
+.row{display:flex;align-items:center;gap:10px}
+.sp{flex:1}
+.tabs{margin-top:auto;margin-left:-18px;margin-right:-18px;padding:10px 18px 26px;display:flex;justify-content:space-around;background:rgba(10,6,20,.9);border-top:1px solid rgba(255,255,255,.08)}
+.tabs button{all:unset;cursor:pointer;display:grid;justify-items:center;gap:3px;font-size:11px;color:#a99cc7}
+.tabs button.on{color:#ffd166}
+.tabs svg{width:24px;height:24px}
+.pill{font-size:12px;padding:4px 9px;border-radius:20px;background:rgba(255,209,102,.15);color:#ffd166}
+.bar{height:8px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#ffd166,#ff9f1c)}
+h2{font-size:24px}
+/* splash */
+.logo{width:120px;height:120px;border-radius:30px;background:linear-gradient(145deg,#ffd166,#ef8f1c);display:grid;place-items:center;box-shadow:0 10px 40px rgba(255,209,102,.35)}
+/* level map */
+.lvl{display:flex;gap:12px;align-items:center;padding:12px;border-radius:18px;background:rgba(255,255,255,.06)}
+.lvl .th{width:64px;height:64px;border-radius:14px;flex:none;display:grid;place-items:center}
+.stars{display:flex;gap:2px}.stars svg{width:15px;height:15px}
+.lock{opacity:.5}
+/* toggles */
+.tg{width:46px;height:28px;border-radius:14px;background:rgba(255,255,255,.15);position:relative;cursor:pointer;flex:none}
+.tg::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
+.tg.on{background:#06d6a0}.tg.on::after{left:21px}
+.set{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:16px}
+.set small{display:block;color:#a99cc7;font-size:12px}
+/* lock screen */
+.lockbg{background:linear-gradient(170deg,#1d3557,#3d1a4f 60%,#120d1c)}
+.notif{background:rgba(255,255,255,.16);backdrop-filter:blur(12px);border-radius:20px;padding:12px;display:flex;gap:10px}
+.dots{display:flex;gap:6px;justify-content:center}.dots i{width:8px;height:8px;border-radius:4px;background:rgba(255,255,255,.25)}.dots i.on{width:22px;background:#ffd166}
+iframe{border:0;width:100%;height:100%}
+@media (max-width:820px){body{flex-direction:column}.side{width:390px}}
+</style>
+</head>
+<body>
+
+<div class="side">
+  <h1>Outguess App</h1>
+  <div class="sub">Clickable prototype. Tap inside the phone or pick a screen.</div>
+  <div class="nav" id="nav"></div>
+  <div class="note" id="note"></div>
+</div>
+
+<div class="phone"><div class="notch"></div><div class="screen">
+  <div class="status"><span>9:41</span><span>5G 87%</span></div>
+
+  <!-- 1 Splash -->
+  <section class="scr" id="splash" style="justify-content:center;align-items:center;gap:18px;padding-bottom:60px">
+    <div class="logo"><svg width="70" height="70" viewBox="0 0 24 24"><path fill="#1b1030" d="M12 2 3 6v5c0 5 3.8 9.7 9 11 5.2-1.3 9-6 9-11V6zm0 5a3 3 0 0 1 3 3c0 1.2-.7 2.2-1.7 2.7L14 17h-4l.7-4.3A3 3 0 0 1 12 7z"/></svg></div>
+    <div style="text-align:center"><div style="font-size:44px;font-weight:700;color:#ffd166;line-height:1">OUTGUESS</div><div style="font-size:20px">The Heist</div></div>
+    <div style="width:180px" class="bar"><i id="load" style="width:0"></i></div>
+    <div class="muted" style="font-size:13px">Waking up the guard...</div>
+  </section>
+
+  <!-- 2 Onboarding -->
+  <section class="scr" id="onboard" style="padding-bottom:36px">
+    <div style="text-align:right"><span class="muted" style="cursor:pointer" onclick="go('home')">Skip</span></div>
+    <div style="flex:1;display:grid;place-items:center">
+      <div style="text-align:center;padding:0 8px">
+        <div id="obArt" style="height:220px;display:grid;place-items:center"></div>
+        <h2 id="obT" style="margin:10px 0 8px"></h2>
+        <p id="obP" class="muted" style="font-size:17px;line-height:1.4"></p>
+      </div>
+    </div>
+    <div class="dots" id="obDots"><i></i><i></i><i></i></div>
+    <button class="btn" style="margin-top:18px" onclick="obNext()">Next</button>
+  </section>
+
+  <!-- 3 Home -->
+  <section class="scr" id="home">
+    <div class="row"><div><div class="muted" style="font-size:14px">Welcome back, thief</div><h2>Ready for a job?</h2></div><div class="sp"></div><span class="pill">Best 2,150</span></div>
+    <div class="card" style="margin-top:16px;background:linear-gradient(145deg,rgba(255,209,102,.22),rgba(239,71,111,.18))">
+      <div class="row"><span class="pill" style="background:#ffd166;color:#1b1030">CONTINUE</span><div class="sp"></div><span class="muted" style="font-size:13px">Level 2 of 3</span></div>
+      <div style="font-size:26px;font-weight:700;margin:8px 0 2px">The Bank</div>
+      <div class="muted" style="font-size:14px">4 vaults. One holds double loot.</div>
+      <button class="btn" style="display:block;margin-top:12px" onclick="go('game')">Play</button>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div class="row"><b style="font-size:17px">Daily Heist</b><div class="sp"></div><span class="pill">Streak 4 days</span></div>
+      <div class="muted" style="font-size:14px;margin:4px 0 10px">Same vaults for everyone today. One try.</div>
+      <div class="row"><div style="font-size:13px" class="muted">Resets in 06:12:40</div><div class="sp"></div><button class="btn ghost" style="padding:9px 16px;font-size:15px" onclick="go('game')">Play daily</button></div>
+    </div>
+    <div class="card" style="margin-top:12px;cursor:pointer" onclick="go('profile')">
+      <div class="row"><b style="font-size:17px">How well the guard knows you</b></div>
+      <div class="row" style="margin-top:10px"><div style="font-size:36px;font-weight:700" class="gold">41%</div><div class="muted" style="font-size:13px;line-height:1.3">of your picks predicted<br>(pure chance: 27%)</div><div class="sp"></div><span class="pill">Readable</span></div>
+      <div class="muted" style="font-size:13px;margin-top:6px">"You keep drifting to the left side."</div>
+    </div>
+    <nav class="tabs"></nav>
+  </section>
+
+  <!-- 4 Level map -->
+  <section class="scr" id="levels">
+    <h2>Locations</h2>
+    <div class="muted" style="font-size:14px;margin-bottom:14px">Clear a location to unlock the next.</div>
+    <div style="display:grid;gap:10px">
+      <div class="lvl"><div class="th" style="background:#5b4a78"><svg width="34" height="34" viewBox="0 0 24 24"><path fill="#e9c46a" d="M12 2 2 7v2h20V7zM4 10v8h3v-8zm6.5 0v8h3v-8zM17 10v8h3v-8zM2 20v2h20v-2z"/></svg></div>
+        <div class="sp"><b style="font-size:18px">The Museum</b><div class="muted" style="font-size:13px">3 vaults, 1 guard</div><div class="stars" data-s="3"></div></div><span class="pill">Cleared</span></div>
+      <div class="lvl" style="outline:2px solid #ffd166;cursor:pointer" onclick="go('game')"><div class="th" style="background:#1f4f45"><svg width="34" height="34" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#d4af37" stroke-width="2.5"/><circle cx="12" cy="12" r="3" fill="#d4af37"/></svg></div>
+        <div class="sp"><b style="font-size:18px">The Bank</b><div class="muted" style="font-size:13px">4 vaults, double-loot vault</div><div class="stars" data-s="1"></div></div><span class="pill" style="background:#ffd166;color:#1b1030">Play</span></div>
+      <div class="lvl lock"><div class="th" style="background:#6d1d4a"><svg width="34" height="34" viewBox="0 0 24 24"><path fill="#ffd166" d="M3 18h18l-2-10-5 4-2-6-2 6-5-4z"/></svg></div>
+        <div class="sp"><b style="font-size:18px">The Palace</b><div class="muted" style="font-size:13px">5 vaults, 2 guards, bluffs</div></div><span class="pill">Locked</span></div>
+      <div class="muted" style="font-size:13px;margin-top:6px">COMING SOON</div>
+      <div class="lvl lock"><div class="th" style="background:#2a2a40"></div><div class="sp"><b>The Casino</b><div class="muted" style="font-size:13px">Guard reads your bets</div></div></div>
+      <div class="lvl lock"><div class="th" style="background:#2a2a40"></div><div class="sp"><b>The Night Train</b><div class="muted" style="font-size:13px">Vaults move between rounds</div></div></div>
+    </div>
+    <nav class="tabs"></nav>
+  </section>
+
+  <!-- 5 Gameplay (real 3D build) -->
+  <section class="scr" id="game" style="padding:50px 0 0;background:#120d1c">
+    <iframe id="gameFrame" title="Outguess 3D game"></iframe>
+    <button class="btn ghost" style="position:absolute;bottom:76px;right:14px;padding:7px 11px;font-size:12px;background:rgba(0,0,0,.55)" onclick="go('result')">Skip to result</button>
+  </section>
+
+  <!-- 6 Result -->
+  <section class="scr" id="result" style="padding-bottom:30px">
+    <div style="text-align:center;margin-top:20px"><div class="gold" style="font-size:13px;letter-spacing:2px;font-weight:600">ALL 3 LOCATIONS CLEARED</div><h2 style="font-size:32px">Heist complete!</h2>
+      <div class="gold" style="font-size:52px;font-weight:700;line-height:1.1">1,850</div><div class="muted">Score. New best!</div></div>
+    <div class="card" style="margin-top:18px">
+      <div class="row"><b>Thief profile</b><div class="sp"></div><span class="pill">Readable</span></div>
+      <ul style="margin:8px 0 0 18px;font-size:14px;line-height:1.5;color:#e4dcf5">
+        <li>The guard predicted your vault 38% of the time (pure chance: 27%).</li>
+        <li>You always switch after I catch you.</li>
+        <li>Double loot pulls you in every time.</li>
+      </ul>
+    </div>
+    <div class="card" style="margin-top:12px;display:flex;gap:12px;align-items:center">
+      <div style="width:64px;height:84px;border-radius:10px;background:linear-gradient(160deg,#ffd166,#ef476f);display:grid;place-items:center;color:#1b1030;font-weight:700;flex:none">1,850</div>
+      <div class="sp" style="font-size:14px"><b>Share card</b><div class="muted">"The guard read me 38%. Can you beat it?"</div></div>
+    </div>
+    <div class="row" style="margin-top:auto;gap:10px"><button class="btn ghost sp" onclick="go('home')">Home</button><button class="btn sp" onclick="go('game')">Play again</button></div>
+  </section>
+
+  <!-- 7 Profile -->
+  <section class="scr" id="profile">
+    <h2>Your thief profile</h2>
+    <div class="row" style="margin:12px 0;gap:8px">
+      <div class="card sp" style="text-align:center;padding:10px"><div class="gold" style="font-size:22px;font-weight:700">12</div><div class="muted" style="font-size:12px">Runs</div></div>
+      <div class="card sp" style="text-align:center;padding:10px"><div class="gold" style="font-size:22px;font-weight:700">2,150</div><div class="muted" style="font-size:12px">Best</div></div>
+      <div class="card sp" style="text-align:center;padding:10px"><div class="gold" style="font-size:22px;font-weight:700">41%</div><div class="muted" style="font-size:12px">Guard read</div></div>
+    </div>
+    <div class="card">
+      <div class="row"><b style="font-size:15px">Guard accuracy per run</b><div class="sp"></div><span class="muted" style="font-size:12px">lower is better</span></div>
+      <svg viewBox="0 0 300 90" style="width:100%;height:90px;margin-top:6px">
+        <line x1="0" y1="62" x2="300" y2="62" stroke="rgba(255,255,255,.25)" stroke-dasharray="4 4"/><text x="250" y="76" fill="#a99cc7" font-size="10">chance</text>
+        <polyline fill="none" stroke="#ffd166" stroke-width="3" stroke-linejoin="round" points="0,20 27,14 54,26 81,22 108,34 135,30 162,40 189,36 216,48 243,44 270,52 300,50"/>
+      </svg>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <b style="font-size:15px">Your habits</b>
+      <div style="display:grid;gap:9px;margin-top:10px;font-size:14px" id="habits"></div>
+    </div>
+    <div class="card" style="margin-top:12px;font-size:14px"><b>What the guard has learned</b><div class="muted" style="margin-top:4px">"You always switch after I catch you." "You keep drifting to the left side."</div></div>
+    <nav class="tabs"></nav>
+  </section>
+
+  <!-- 8 Settings -->
+  <section class="scr" id="settings">
+    <h2>Settings</h2>
+    <div style="margin-top:10px">
+      <div class="set"><div class="sp">Sound</div><div class="tg on"></div></div>
+      <div class="set"><div class="sp">Vibration<small>Buzz when you are caught</small></div><div class="tg on"></div></div>
+      <div class="set"><div class="sp">AI guard voice<small>Live taunts and strategy. Needs internet.</small></div><div class="tg on"></div></div>
+      <div class="set"><div class="sp">Daily Heist reminder<small>One notification a day</small></div><div class="tg on"></div></div>
+      <div class="set"><div class="sp">Reset guard memory<small>The guard forgets everything about you</small></div><button class="btn alt" style="padding:8px 12px;font-size:14px">Reset</button></div>
+    </div>
+    <div class="card" style="margin-top:16px;font-size:13px;line-height:1.45"><b>Privacy.</b> <span class="muted">Your play history stays on this phone. Only a short habit summary (for example "switches after a loss") is sent to the AI guard.</span></div>
+    <nav class="tabs"></nav>
+  </section>
+
+  <!-- 9 Lock screen notification -->
+  <section class="scr lockbg" id="notify" style="align-items:center">
+    <div style="font-size:72px;font-weight:600;margin-top:40px;line-height:1">9:41</div>
+    <div style="font-size:17px;opacity:.85">Monday, 14 December</div>
+    <div class="notif" style="margin-top:auto;margin-bottom:120px;width:100%;cursor:pointer" onclick="go('home')">
+      <div style="width:40px;height:40px;border-radius:10px;background:linear-gradient(145deg,#ffd166,#ef8f1c);flex:none"></div>
+      <div class="sp"><div class="row"><b style="font-size:14px">OUTGUESS</b><div class="sp"></div><span style="font-size:12px;opacity:.7">now</span></div>
+        <div style="font-size:15px;font-weight:600">Today's Daily Heist is ready</div>
+        <div style="font-size:14px;opacity:.85">The guard remembers you went left last time.</div></div>
+    </div>
+  </section>
+</div></div>
+
+<script>
+const SCREENS = [
+  ['splash', 'Splash', 'Shown while the 3D scene loads. <strong>App feature:</strong> full screen, own home-screen icon.'],
+  ['onboard', 'Onboarding', 'Three cards explain the game in under 20 seconds. Skippable. Shown only on first launch.'],
+  ['home', 'Home', 'Continue your run, play the <strong>Daily Heist</strong>, and see how well the guard knows you. That card makes the AI visible before you even play.'],
+  ['levels', 'Level map', 'Three locations, stars per level, locked levels. "Coming soon" locations show the game can grow: each new location is just data.'],
+  ['game', 'Gameplay (live)', 'This is the <strong>real 3D build</strong> running inside the phone. Tap a vault. <strong>App feature:</strong> vibration when caught.'],
+  ['result', 'Result', 'Score, thief profile and a share card. The share line ("the guard read me 38%") brings new players in.'],
+  ['profile', 'Thief profile', 'Your habits and guard accuracy over time. If the line falls toward chance, you are learning to be unpredictable. This is the replay reason.'],
+  ['settings', 'Settings', 'Sound, vibration, AI voice (online), daily reminder, reset guard memory, and a clear privacy note.'],
+  ['notify', 'Notification', '<strong>App feature:</strong> one daily local notification. It uses your habits, so even the reminder feels personal.'],
+];
+const ICONS = {
+  home: '<path fill="currentColor" d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z"/>',
+  levels: '<path fill="currentColor" d="m15 4-6 2-6-2v16l6 2 6-2 6 2V6zm-1 14-4 1.3V6.7L14 5.4z"/>',
+  profile: '<path fill="currentColor" d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-5 0-9 2.5-9 6v2h18v-2c0-3.5-4-6-9-6z"/>',
+  settings: '<path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2.7a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1L11 21h4l.4-2.7c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/>',
+};
+const STAR = (on) => `<svg viewBox="0 0 24 24"><path fill="${on ? '#ffd166' : 'rgba(255,255,255,.2)'}" d="m12 2 3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"/></svg>`;
+const $ = (s, r = document) => r.querySelector(s);
+
+// tab bars
+document.querySelectorAll('.tabs').forEach(t => {
+  const here = t.closest('.scr').id;
+  t.innerHTML = Object.keys(ICONS).map(k => `<button class="${k === here ? 'on' : ''}" onclick="go('${k}')"><svg viewBox="0 0 24 24">${ICONS[k]}</svg>${k[0].toUpperCase() + k.slice(1)}</button>`).join('');
+});
+document.querySelectorAll('.stars').forEach(s => { s.innerHTML = [0, 1, 2].map(i => STAR(i < +s.dataset.s)).join(''); });
+document.querySelectorAll('.tg').forEach(t => t.onclick = () => t.classList.toggle('on'));
+$('#habits').innerHTML = [['Switch after being caught', 85], ['Pick the left side', 58], ['Go for double loot', 64], ['Keep going instead of banking', 30], ['Trust the guard\'s hints', 20]]
+  .map(([k, v]) => `<div><div class="row"><span class="sp">${k}</span><b class="gold">${v}%</b></div><div class="bar" style="margin-top:4px"><i style="width:${v}%"></i></div></div>`).join('');
+
+// onboarding
+const OB = [
+  ['The guard learns you', 'Every pick you make teaches the AI guard a little more about how you think.', '<svg width="150" height="150" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5" fill="#f2c9a0"/><rect x="6.5" y="3" width="11" height="3.5" rx="1" fill="#14213d"/><circle cx="10" cy="9.5" r=".8"/><circle cx="14" cy="9.5" r=".8"/><path d="M3 22c0-5 4-7.5 9-7.5s9 2.5 9 7.5z" fill="#1d3557"/></svg>'],
+  ['Bank it or push your luck', 'After a clean grab, bank the loot or keep going for a bigger multiplier. Get caught and it is gone.', '<svg width="150" height="150" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="2" fill="#8d99ae"/><circle cx="12" cy="12.5" r="5" fill="none" stroke="#ffd166" stroke-width="1.5"/><path d="M12 9v7M8.5 12.5h7" stroke="#333" stroke-width="1"/></svg>'],
+  ['Stop being predictable', 'The only way to beat the guard is to surprise it. Ready?', '<svg width="150" height="150" viewBox="0 0 24 24"><path fill="#ef476f" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-2h2zm1.6-6.2-.9.9c-.7.7-1.2 1.3-1.2 2.8h-1.9v-.5c0-1.1.5-2.1 1.2-2.8l1.2-1.3a1.9 1.9 0 1 0-3.3-1.3H7.8a4 4 0 1 1 6.8 2.2z"/></svg>'],
+];
+let ob = 0;
+function showOb() { const [t, p, art] = OB[ob]; $('#obT').textContent = t; $('#obP').textContent = p; $('#obArt').innerHTML = art; $('#obDots').querySelectorAll('i').forEach((d, i) => d.classList.toggle('on', i === ob)); }
+function obNext() { if (ob < 2) { ob++; showOb(); } else go('home'); }
+
+// navigation
+$('#nav').innerHTML = SCREENS.map(([id, name], i) => `<button data-id="${id}" onclick="go('${id}')"><b>${i + 1}</b>${name}</button>`).join('');
+function go(id) {
+  document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id));
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.id === id));
+  $('#note').innerHTML = SCREENS.find(s => s[0] === id)[2];
+  const f = $('#gameFrame');
+  if (id === 'game' && !f.src) f.src = '../outguess-3d/index.html';
+  if (id !== 'game' && f.src) f.removeAttribute('src'); // stop WebGL when leaving
+  if (id === 'onboard') { ob = 0; showOb(); }
+  if (id === 'splash') { const l = $('#load'); l.style.transition = 'none'; l.style.width = '0'; requestAnimationFrame(() => { l.style.transition = 'width 1.6s ease'; l.style.width = '100%'; }); clearTimeout(go.t); go.t = setTimeout(() => $('#splash').classList.contains('on') && go('onboard'), 1900); }
+}
+const fitPhone = () => { document.querySelector('.phone').style.zoom = Math.min(1, (innerHeight - 40) / 870); };
+addEventListener('resize', fitPhone); fitPhone();
+go('splash');
+</script>
+</body>
+</html>
