@@ -69,11 +69,13 @@ There is no build step and no linter. The game runs by opening `heist/index.html
 - **Static merge:** `mergeStatic()` runs once before people exist and merges every static mesh by material. Anything that moves, hides or changes per object must be listed in its `keep` set (interactable parts, `lasers`, camera parts), or it gets frozen into a merged mesh.
 - **Quality:** `settings.quality` auto/high/low; `setQuality('low')` drops bloom and pixel ratio and makes the shadow map static. Call `shadowDirty()` when scenery changes (doors, thefts).
 - **Audio:** `AU` is procedural Web Audio (no files). `AU.play(name)` for effects (rate-limited per name), `AU.setMode` and `AU.mood` for the music layers, `AU.tick()` schedules music from `frame()`. It starts on the first pointer or key event. `AU.amb(near)` sets the crowd ambience each frame; per-level ambient events come from `theme.amb` ('glass' or 'typing').
+- **Clues and tutorial:** reading a clue sets `G.state = 'read'` (`openNote`), which freezes `frame()` like pause until `closeNote()`; the harness closes it automatically. `notes()` builds the always-visible Notes line. Levels with `tutorial: true` run `TUT` steps (built lazily by `tutSteps()`, since the world is set up after the UI code) once, until `heist.tut` is saved.
+- **Animation cost:** `animate()` runs once per drawn frame in `frame()`, not per simulation substep.
 - **Camera:** `follow()` eases `camZoom` toward `camZoomT` (0.5 to 1.3, saved as `settings.zoom` via `setZoom`) and multiplies by 0.78 during actions, keypads and hands-up. Pinch, wheel and +/- keys call `setZoom`.
 
 ### LLM planner + RAG (wired in)
 - **Brain:** pure functions in `index.html` between `// <brain>` and `// </brain>`: `normalizeMem`, `zoneOf`, `logMoment`, `favouriteZone`, `detectHabits`, `matchTactics`, `retrieveMoments` (the RAG step). They live in the page because browsers block module imports from file://. `test/brain.test.mjs` extracts and tests them.
-- **Client:** `askPlanner()` posts `plannerRequest()` every 20 s and 1.5 s after each event; `applyPlan()` gives each guard a walkable ring around its zone and queues the radio line. `API` is null from file:// and inside Capacitor (no server there); localStorage `heist.api` overrides it.
+- **Client:** `askPlanner()` posts `plannerRequest()` every 20 s and 1.5 s after each event; `applyPlan()` gives each guard a walkable ring around its zone and queues the radio line. `API` is null from file://; inside Capacitor it is `APP_API` (the deployed Vercel URL); localStorage `heist.api` overrides it.
 - **`heist/api/guard.mjs`:** a Vercel function, `POST /api/guard`.
   - It calls `claude-haiku-5-5` with a JSON-schema output whose enums are the request's guard and zone names.
   - It sanitises input and output, uses a 2.3 s timeout with no retries, and has a per-instance rate limit.
@@ -87,3 +89,5 @@ There is no build step and no linter. The game runs by opening `heist/index.html
   - iOS deployment target raised to 16.4, the minimum for import maps.
   - `copy-web.mjs` copies `heist/assets/` and only the three.js files the game imports (postprocessing, shaders, environments, utils, `loaders/GLTFLoader.js`). Add a folder there when adding an import from a new one.
   - Haptics use `navigator.vibrate`, so there are none on iOS.
+  - **APK build:** `.github/workflows/android.yml` builds a debug APK on GitHub Actions on every push to `main` (artifact `outguess-android`); this PC has no Android SDK.
+  - **Claude in the apps:** the apps call the deployed Vercel function at `APP_API` in `index.html` (empty until deployed, so local rules run). `api/guard.mjs` allows CORS only from the Capacitor origins `https://localhost` (Android) and `capacitor://localhost` (iOS).

@@ -39,7 +39,20 @@ html,body{height:100%;overflow:hidden;background:#efe8dc;font-family:Manrope,sys
 #radio .av{width:32px;height:32px;border-radius:50%;background:#fff7e6;border:2px solid var(--goldl);flex:none;display:grid;place-items:center}
 #radio b{display:block;font-size:11px;color:var(--gold);letter-spacing:.8px}
 #radio span{font-size:14px;line-height:1.25;color:var(--ink)}
-#hint{position:fixed;left:10px;right:150px;bottom:max(14px,env(safe-area-inset-bottom));font-size:13px;line-height:1.35;padding:9px 12px;display:none;pointer-events:none;max-width:440px;color:var(--ink2)}
+#hint{position:fixed;left:10px;right:150px;bottom:max(14px,env(safe-area-inset-bottom));font-size:15px;line-height:1.4;padding:10px 14px;display:none;pointer-events:none;max-width:460px;color:var(--ink)}
+#hint b{display:block;font:800 10px Manrope,sans-serif;letter-spacing:1.6px;color:var(--gold);margin-bottom:2px}
+#hint button{pointer-events:auto;float:right;margin:-2px -4px 0 8px;padding:3px 9px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--gold);font:800 10px Manrope,sans-serif;letter-spacing:1px;display:none}
+#hint.tut button{display:block}
+#hint.tut{border-color:var(--goldl);box-shadow:0 0 0 2px rgba(226,195,116,.45),0 14px 36px rgba(48,34,12,.2)}
+#hintN{display:none;margin-top:7px;padding:6px 9px;border-radius:9px;background:rgba(226,195,116,.22);border:1px solid var(--line);font-weight:700;font-size:14px}
+#hintN.on{display:block}
+#note{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90vw,380px);padding:20px 20px 16px;display:none;text-align:center;z-index:7}
+#note.on{display:block}
+#note small{font:800 10px Manrope,sans-serif;letter-spacing:1.8px;color:var(--gold)}
+#noteTitle{font:700 26px 'Cormorant Garamond',serif;margin:2px 0 10px;color:var(--ink)}
+#noteText{font-size:18px;line-height:1.45;color:var(--ink);margin:0 0 12px;padding:12px;border-radius:12px;background:#fff;border:1px solid var(--line)}
+#noteMeans{font-size:14px;line-height:1.4;color:var(--ink2);margin:0 0 14px}
+#noteOk{width:100%}
 #hint.on{display:block}
 #pad{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:228px;padding:12px;display:none;text-align:center;z-index:6}
 #pad.on{display:block}
@@ -142,7 +155,8 @@ html,body{height:100%;overflow:hidden;background:#efe8dc;font-family:Manrope,sys
   <div class="susrow"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#d4af5f" d="M12 5C6 5 2 12 2 12s4 7 10 7 10-7 10-7-4-7-10-7zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8z"/></svg><div class="sbar"><i id="sus"></i></div><span id="susLbl">Calm</span></div>
 </div>
 <div id="radio" class="panel"><div class="av"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#d4af5f" d="M7 4h2v4h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2zm2 8v2h6v-2zm0 4v2h6v-2z"/></svg></div><div><b id="rName"></b><span id="rText"></span></div></div>
-<div id="hint" class="panel"></div>
+<div id="hint" class="panel"><button id="tutSkip">SKIP</button><b id="hintL">NEXT STEP</b><span id="hintT"></span><div id="hintN"></div></div>
+<div id="note" class="panel" role="dialog" aria-label="Clue"><small>CLUE FOUND</small><div id="noteTitle"></div><p id="noteText"></p><p id="noteMeans"></p><button id="noteOk" class="btn">Got it</button></div>
 <div id="pad" class="panel" role="dialog" aria-label="Keypad"><div id="padTitle"></div><div id="padShow"></div><div id="padKeys"></div></div>
 <button id="actBtn"></button>
 <button id="runBtn">RUN<i><b id="stam"></b></i></button>
@@ -215,7 +229,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 // What changes: theme, props, treasures, security, guards and the new mechanic.
 const LEVELS = [
   {
-    id: 1, name: 'Museum Gala', diff: 'Easy', time: 240, guardRange: 6.5, susMul: 1,
+    id: 1, name: 'Museum Gala', diff: 'Easy', time: 240, guardRange: 6.5, susMul: 1, tutorial: true,
     story: 'A charity gala at the city museum. Three famous gems and the Crown are on show tonight.',
     mission: ['Steal the 3 gems from their glass cases', 'Read the 3 painting plaques to piece together the vault code', 'Type the code on the vault keypad to open the gate', 'Cut the power at the fuse box and take the Crown', 'Walk out through the exit'],
     tip: '<b>Learn the basics:</b> stand near other guests to hide. Guards only get suspicious when you act strange in their view. Reading a plaque looks innocent; a wrong code does not.',
@@ -434,13 +448,15 @@ const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 const ENV_I = 0.5; scene.environmentIntensity = ENV_I;
 const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
-const HEMI_I = 0.85, SUN_I = 1.5;
+const HEMI_I = 0.95, SUN_I = 1.5, FILL_I = 0.45;
 const hemi = new THREE.HemisphereLight(T.sky, T.ground, HEMI_I); scene.add(hemi);
 const sun = new THREE.DirectionalLight(T.sun, SUN_I);
 sun.position.set(6, 16, 8); sun.target.position.set(0, 0, -2);
 sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0005;
 Object.assign(sun.shadow.camera, { left: -15, right: 15, top: 15, bottom: -15, near: 1, far: 40 });
 scene.add(sun, sun.target);
+// soft light from the camera so people's fronts and faces read from the high view instead of turning into silhouettes
+const fill = new THREE.DirectionalLight(0xfff4e6, FILL_I); camera.add(fill, fill.target); fill.position.set(0, 2, 0); fill.target.position.set(0, 0, -1); scene.add(camera);
 const emergency = new THREE.PointLight(0xff2030, 0, 30, 1); emergency.position.set(0, 5, -2); scene.add(emergency);
 
 const composer = new EffectComposer(renderer);
@@ -1278,10 +1294,18 @@ function sync(a) { a.h.g.position.set(a.x, 0, a.z); a.h.g.rotation.y = a.yaw; }
 const lerpAng = (a, b, k) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return a + d * k; };
 function goTo(a, x, z) { a.path = findPath(a.x, a.z, x, z); return a.path.length > 0; }
 function stepAgent(a, dt) {
-  if (!a.path.length) { a.curSpeed = 0; return true; }
+  if (!a.path.length) { a.curSpeed = 0; a.pv = 0; return true; }
+  // stuck (wedged in a crowd or a corner): replan once, then give up so the AI picks its next move
+  if (a.kind !== 'player' && (a.stk = (a.stk || 0) + dt) > 1.2) {
+    const still = a.skx != null && Math.hypot(a.x - a.skx, a.z - a.skz) < 0.25; a.stk = 0; a.skx = a.x; a.skz = a.z;
+    if (still) { a.stuck = (a.stuck || 0) + 1; if (a.stuck > 1) { a.stuck = 0; a.path = []; a.curSpeed = 0; return true; } const e = a.path[a.path.length - 1]; a.path = findPath(a.x, a.z, e[0], e[1]); if (!a.path.length) { a.curSpeed = 0; return true; } }
+    else a.stuck = 0;
+  }
   const [tx, tz] = a.path[0], dx = tx - a.x, dz = tz - a.z, d = Math.hypot(dx, dz);
   if (d < 0.06) { a.path.shift(); if (a.path.length) return false; a.curSpeed = 0; return true; }
-  const sp = a.speed * (a.run ? 2.1 : 1), st = Math.min(d, sp * dt);
+  let sp = a.speed * (a.run ? 2.1 : 1);
+  if (a.kind === 'player') { a.pv = Math.min(sp, Math.max(a.pv || 0, a.curSpeed || 0) + sp * 8 * dt); sp = a.pv; } // ease in on tap-to-walk
+  const st = Math.min(d, sp * dt);
   a.x += dx / d * st; a.z += dz / d * st; a.curSpeed = sp;
   a.yaw = lerpAng(a.yaw, Math.atan2(dx, dz), 1 - Math.exp(-14 * dt));
   return false;
@@ -1452,8 +1476,11 @@ function startSearch(a) {
   if (!a.search.length || !goTo(a, ...a.search.shift())) { a.state = 'pause'; a.t = 2; }
 }
 function guardThink(a, dt) {
-  if (a.state === 'chase' || a.state === 'investigate') {
-    a.speed = (a.state === 'chase' ? 2.3 : 1.6) * a.trait.speed;
+  if (a.state === 'chase') { // follows the thief while in sight; once lost, checks the last place it saw them
+    a.speed = 2.3 * a.trait.speed; a.t -= dt; stepAgent(a, dt);
+    if (a.t <= 0) { sendGuard(a, a.lx ?? a.x, a.lz ?? a.z, 6); radio(a.name, pick(['Lost them. Checking where I last saw them.', 'Where did they go? Searching.', 'They slipped away. Sweeping the area.'])); }
+  } else if (a.state === 'investigate') {
+    a.speed = 1.6 * a.trait.speed;
     a.t -= dt;
     if (stepAgent(a, dt) || a.t <= 0) {
       if (a.state === 'investigate' && a.t > 0) startSearch(a);
@@ -1687,9 +1714,55 @@ function hint() {
   else if (door) t = `Use the ${needName(door.needs)} to open the ${door.name.toLowerCase()}.`;
   else if (vault) t = lasersOn() ? (G.powerUses > 0 ? `Lasers guard the ${vault.name}. Cut the power at the ${P.name.toLowerCase()}${P.uses < 9 ? ` (${G.powerUses} use${G.powerUses > 1 ? 's' : ''} left)` : ''}.` : `The ${P.name.toLowerCase()} is burnt out. Lasers stay on.`) : `Lasers are off. Grab the ${vault.name} now!`;
   else t = G.lockT != null ? 'LOCKDOWN! Get to the exit now!' : 'You have it all. Walk calmly to the exit.';
-  $('hint').textContent = t;
+  const ts = tut && tutSteps()[tut.i];
+  $('hint').classList.toggle('tut', !!ts);
+  $('hintL').textContent = ts ? `TUTORIAL ${tut.i + 1} OF ${tutSteps().length}: ${ts[0].toUpperCase()}` : 'NEXT STEP';
+  $('hintT').textContent = ts ? ts[1] : t;
+  const n = notes(); $('hintN').textContent = n; $('hintN').classList.toggle('on', !!n);
 }
-function flash(text, cls, sub) { const f = $('flash'); f.innerHTML = text + (sub ? `<small>${sub}</small>` : ''); f.className = cls; f.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.05)', offset: 0.2 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: sub ? 2000 : 1300, easing: 'ease-out' }); }
+// first-time tutorial on levels marked tutorial: each step moves on once the player has done it
+let TUT = null; // built on first use: the world (and its clues) is set up after this code runs
+const tutSteps = () => TUT || (TUT = (() => { const TCLUE = interact.find(i => i.type === 'clue'), TPAD = interact.find(i => i.type === 'keypad' || i.type === 'switch'); return [
+  ['Move', 'Drag anywhere to move (WASD or arrow keys on a keyboard). You can also tap the floor to walk there.', () => tut.moved > 2],
+  ['Stay unseen', 'Guards notice you only inside their yellow vision cone. Walking is fine; running and stealing fill the suspicion bar at the top.', () => tut.t > 8],
+  ['Hide', 'Walk next to a potted plant and press HIDE to duck out of sight. Any move leaves the hiding spot.', () => player.hidden || tut.t > 25],
+  ['Steal', 'Walk up to a glowing treasure and press STEAL (or E) when no guard is watching. Standing near other guests hides you.', () => interact.some(i => i.type === 'loot' && i.done)],
+  ...(TCLUE && TPAD ? [
+    ['Find the clue', `The ${TPAD.name.toLowerCase()} needs a ${TPAD.type === 'keypad' ? 'code' : 'sequence'}. Read the ${TCLUE.name.toLowerCase()}s ${TCLUE.where}; each one tells you part of it.`, () => interact.some(i => i.type === 'clue' && i.done)],
+    ['Use your notes', `Everything you learn stays in your notes below. Find the rest, then use the ${TPAD.name.toLowerCase()}.`, () => G.items[TPAD.item]],
+  ] : []),
+  ['Escape', 'Take every treasure, then walk out through the entrance where you came in.', () => tut.t > 10],
+]; })());
+let tut = L.tutorial && !load('heist.tut', 0) ? { i: 0, t: 0, moved: 0 } : null;
+const endTut = () => { tut = null; save('heist.tut', 1); hint(); };
+$('tutSkip').onclick = endTut;
+function tutTick(dt) {
+  if (!tut) return;
+  tut.t += dt; tut.moved += player.curSpeed * dt;
+  if (!tutSteps()[tut.i][2]()) return;
+  tut.i++; tut.t = 0; AU.play('click');
+  if (tut.i >= tutSteps().length) endTut(); else hint();
+}
+// what the player has learned from clues for puzzles still unsolved, always visible under the next step
+function notes() {
+  const out = [];
+  for (const d of interact) {
+    if ((d.type !== 'keypad' && d.type !== 'switch') || G.items[d.item] || out.some(o => o.item === d.item)) continue;
+    const read = interact.filter(c => c.type === 'clue' && c.for === d.item && c.done); if (!read.length) continue;
+    out.push({ item: d.item, t: d.type === 'keypad' ? `${d.name}: ${knownCode(d.item)}` : `${d.name} order: ${orderFor[d.item].map(id => byId(id).label).join(', ')}` });
+  }
+  return out.length ? 'Notes: ' + out.map(o => o.t).join(' | ') : '';
+}
+// reading a clue pauses the game on a card that stays until the player closes it
+function openNote(it) {
+  G.state = 'read'; endStick(); keys.clear();
+  $('noteTitle').textContent = it.name; $('noteText').textContent = clueText(it);
+  $('noteMeans').textContent = puzzleHint() || ''; $('note').classList.add('on'); hint();
+}
+function closeNote() { if (G.state !== 'read') return; $('note').classList.remove('on'); G.state = 'play'; AU.play('click'); }
+$('noteOk').onclick = closeNote;
+addEventListener('keydown', e => { if (G.state === 'read' && /^(e| |enter|escape)$/i.test(e.key)) { e.preventDefault && e.preventDefault(); e.stopImmediatePropagation && e.stopImmediatePropagation(); if (!e.repeat) closeNote(); } }, true);
+function flash(text, cls, sub) { const f = $('flash'); f.innerHTML = text + (sub ? `<small>${sub}</small>` : ''); f.className = cls; f.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.05)', offset: 0.2 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: sub ? Math.min(5500, 2200 + sub.length * 35) : 1300, easing: 'ease-out' }); }
 function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
   const play = !id; ['hud', 'hint', 'runBtn', 'throwBtn'].forEach(k => $(k).classList.toggle('on', play));
@@ -1764,10 +1837,22 @@ function moveInput() {
 // move the player directly, sliding along walls
 function directMove(a, mv, dt) {
   a.run = !G.tired && (runHeld || mv.mag > 0.92); a.sneak = !a.run && !!mv.sneak;
-  const sp = a.speed * (a.run ? 2.1 : a.sneak ? 0.45 : Math.min(1, 0.3 + mv.mag)), st = sp * dt;
-  const can = (x, z) => ok(...toCell(x, z)), nx = a.x + mv.x * st, nz = a.z + mv.z * st;
+  const sp = a.speed * (a.run ? 2.1 : a.sneak ? 0.45 : Math.min(1, 0.3 + mv.mag));
+  // velocity eases toward the stick (about 0.1 s to full speed or to a stop), so moves feel weighty, not twitchy
+  const k = 1 - Math.exp(-12 * dt); a.vx = (a.vx || 0) + (mv.x * sp - (a.vx || 0)) * k; a.vz = (a.vz || 0) + (mv.z * sp - (a.vz || 0)) * k;
+  slide(a, a.vx * dt, a.vz * dt); a.curSpeed = Math.hypot(a.vx, a.vz);
+  a.yaw = lerpAng(a.yaw, Math.atan2(mv.x, mv.z), 1 - Math.exp(-14 * dt));
+}
+// move with wall sliding: try the full step, then each axis alone
+function slide(a, dx, dz) {
+  const can = (x, z) => ok(...toCell(x, z)), nx = a.x + dx, nz = a.z + dz;
   if (can(nx, nz)) { a.x = nx; a.z = nz; } else if (can(nx, a.z)) a.x = nx; else if (can(a.x, nz)) a.z = nz;
-  a.curSpeed = sp; a.yaw = lerpAng(a.yaw, Math.atan2(mv.x, mv.z), 1 - Math.exp(-14 * dt));
+}
+// stick released: glide to a stop instead of freezing mid-stride
+function coast(a, dt) {
+  const k = Math.exp(-14 * dt); a.vx *= k; a.vz *= k; a.curSpeed = Math.hypot(a.vx, a.vz);
+  if (a.curSpeed < 0.08) { a.vx = a.vz = a.curSpeed = 0; return; }
+  slide(a, a.vx * dt, a.vz * dt);
 }
 const buzz = p => { try { settings.vibe && navigator.vibrate && navigator.vibrate(p); } catch {} };
 function tapAt(cx, cy) {
@@ -1822,8 +1907,10 @@ addEventListener('keydown', e => { if (padFor && /^[0-9]$/.test(e.key)) return p
 // Local rules run every frame. Every 20 s, and soon after each theft or catch, the game asks /api/guard for each guard's
 // next patrol zone and one radio line. The request carries the habits detected for this player, the past moments most like now
 // (retrieval) and matching counter-tactics. The game never waits: 2.5 s abort, and after 2 failures in a row it stops asking.
-// the endpoint: same site on the web; none in the native apps (no server there) or from file://. localStorage 'heist.api' overrides.
-const API = (() => { const o = load('heist.api', null); if (o) return o; return /^https?:$/.test(location.protocol) && !window.Capacitor ? new URL('api/guard', location.href).href : null; })();
+// the endpoint: same site on the web; the native apps call the deployed Vercel function (APP_API); none from file://.
+// localStorage 'heist.api' overrides.
+const APP_API = ''; // set to https://<your-project>.vercel.app/api/guard once deployed
+const API = (() => { const o = load('heist.api', null); if (o) return o; if (window.Capacitor) return APP_API || null; return /^https?:$/.test(location.protocol) ? new URL('api/guard', location.href).href : null; })();
 const planner = { t: 12, busy: false, fails: 0, last: '' };
 function moment(ev, what) { logMoment(memFor(), { ev, what, zone: zoneOf(L.zones, player.x, player.z), left: targets().filter(i => !i.done).length, alert: G.alert, power: G.power }); }
 const nameOf = id => { const it = byId(id); return it ? it.name.toLowerCase() : id; };
@@ -1870,27 +1957,33 @@ const AU = (() => {
   function init() {
     if (ctx) { if (ctx.state === 'suspended' && !document.hidden) ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    ctx = new AC(); master = ctx.createGain(); master.connect(ctx.destination);
+    ctx = new AC(); master = ctx.createGain();
+    // limiter as a safety net: stacked sounds can't clip (clipping crackles)
+    const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -6; lim.knee.value = 4; lim.ratio.value = 12; lim.attack.value = 0.003; lim.release.value = 0.25;
+    master.connect(lim); lim.connect(ctx.destination);
     sfx = ctx.createGain(); sfx.connect(master);
     const mus = ctx.createGain(); mus.connect(master); lay.mus = mus;
     for (const k of ['pad', 'piano', 'bass', 'tick', 'chase']) { lay[k] = ctx.createGain(); lay[k].gain.value = 0; lay[k].connect(mus); }
     NB = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = NB.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    // ambience: crowd murmur (band-passed noise wobbling at speech rate) and a low room tone, under the effects volume
+    // ambience: a soft crowd murmur and a low room tone, under the effects volume. Slow, shallow swells only:
+    // a fast wobble on noise reads as flicker. Own 4 s buffer so the loop doesn't repeat audibly every second.
     lay.amb = ctx.createGain(); lay.amb.gain.value = 0; lay.amb.connect(sfx);
-    for (const [f, rate, v] of [[420, 4.3, 0.5], [1050, 6.7, 0.22], [150, 0.15, 0.5]]) {
+    const AB = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate), ad = AB.getChannelData(0); let br = 0;
+    for (let i = 0; i < ad.length; i++) { br = br * 0.97 + (Math.random() * 2 - 1) * 0.03; ad[i] = br * 3; } // smoothed noise, no hiss
+    for (const [f, rate, v] of [[380, 0.17, 0.35], [900, 0.11, 0.12], [140, 0.07, 0.4]]) {
       const src = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
-      src.buffer = NB; src.loop = true; src.playbackRate.value = 0.9 + Math.random() * 0.2;
-      fl.type = f < 200 ? 'lowpass' : 'bandpass'; fl.frequency.value = f; fl.Q.value = 0.9;
-      g.gain.value = v; lfo.frequency.value = rate; lg.gain.value = v * 0.6; lfo.connect(lg); lg.connect(g.gain);
+      src.buffer = AB; src.loop = true; src.playbackRate.value = 0.9 + Math.random() * 0.2;
+      fl.type = f < 200 ? 'lowpass' : 'bandpass'; fl.frequency.value = f; fl.Q.value = 0.7;
+      g.gain.value = v; lfo.frequency.value = rate; lg.gain.value = v * 0.2; lfo.connect(lg); lg.connect(g.gain);
       src.connect(fl); fl.connect(g); g.connect(lay.amb); src.start(); lfo.start();
     }
     nextT = ctx.currentTime + 0.1; apply(); setMode(mode, true);
   }
-  function apply() { if (!ctx) return; master.gain.value = settings.mute ? 0 : 1; lay.mus.gain.value = settings.music * 0.5; sfx.gain.value = settings.sfx; }
+  function apply() { if (!ctx) return; master.gain.value = settings.mute ? 0 : 1; lay.mus.gain.value = settings.music ** 2; sfx.gain.value = settings.sfx ** 2 * 1.25; } // squared so sliders feel even; the defaults (0.5, 0.8) sound as before
   const env = (g, t, v, a, dur) => { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); };
   function tone(f, dur, o = {}) {
     const t = o.when ?? ctx.currentTime, osc = ctx.createOscillator(), g = ctx.createGain();
-    osc.type = o.type || 'sine'; osc.frequency.setValueAtTime(f, t); if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + dur);
+    osc.type = o.type || 'sine'; osc.frequency.setValueAtTime(f, t); if (!o.bus) osc.detune.value = (Math.random() - 0.5) * 100; // effects vary up to a semitone so repeats don't sound robotic if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + dur);
     let n = osc; if (o.lp) { const fl = ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = o.lp; osc.connect(fl); n = fl; }
     env(g, t, o.vol ?? 0.2, o.a ?? 0.005, dur); n.connect(g); g.connect(o.bus || sfx); osc.start(t); osc.stop(t + dur + 0.05);
   }
@@ -1945,7 +2038,7 @@ const AU = (() => {
   }
   function fade(k, v) { lay[k].gain.setTargetAtTime(v, ctx.currentTime, 0.4); }
   // murmur grows with the number of people around you
-  function amb(near) { if (!ctx) return; const v = mode === 'play' ? 0.45 + Math.min(1, near / 4) * 0.75 : mode === 'menu' ? 0.35 : 0.12, k = Math.round(v * 20); if (k === ambK) return; ambK = k; lay.amb.gain.setTargetAtTime(v, ctx.currentTime, 0.8); }
+  function amb(near) { if (!ctx) return; const v = mode === 'play' ? 0.3 + Math.min(1, near / 4) * 0.4 : mode === 'menu' ? 0.25 : 0.08, k = Math.round(v * 20); if (k === ambK) return; ambK = k; lay.amb.gain.setTargetAtTime(v, ctx.currentTime, 0.8); }
   // background details per level (theme.amb): glasses at the gala and the ball, typing at the bank
   const AMB = {
     glass: () => { const f = 2300 + Math.random() * 1500, t = ctx.currentTime; tone(f, 0.3, { type: 'triangle', vol: 0.03, bus: lay.amb }); if (Math.random() < 0.5) tone(f * 1.26, 0.25, { type: 'triangle', vol: 0.022, when: t + 0.07 + Math.random() * 0.1, bus: lay.amb }); },
@@ -2023,7 +2116,7 @@ function finishAction(it) {
   if (it.type === 'power') cutPower();
   else if (it.type === 'distract') makeNoise(it);
   else if (it.type === 'door') { openDoor(it); flash('Unlocked!', 'good'); }
-  else if (it.type === 'clue') { it.done = true; it.glow.visible = false; AU.play('paper'); const t = clueText(it); flash(it.name, 'info', t); radio('You', t); }
+  else if (it.type === 'clue') { it.done = true; it.glow.visible = false; AU.play('paper'); openNote(it); }
   else if (it.type === 'keypad') openPad(it);
   else if (it.type === 'switch') flipSwitch(it);
   else if (it.type === 'hide') { const sp = it.spots.reduce((b, q) => Math.hypot(q[0] - player.x, q[1] - player.z) < Math.hypot(b[0] - player.x, b[1] - player.z) ? q : b); player.hidden = it; player.x = sp[0]; player.z = sp[1]; player.yaw = Math.atan2(it.x - sp[0], it.z - sp[1]) + Math.PI; G.hid[it.id] = true; G.hidN = (G.hidN || 0) + 1; AU.play('rustle'); flash('Hidden', 'info', 'Guards only spot you up close'); }
@@ -2056,7 +2149,7 @@ function caught(reason, by) {
   G.lives--; G.caughtN++; moment('caught'); planner.t = Math.min(planner.t, 1.5);
   const m = memFor();
   m.caught.push([+player.x.toFixed(1), +player.z.toFixed(1)]); m.caught = m.caught.slice(-20); save('heist.mem2', mem);
-  cancelAction(); closePad(); endStick(); buzz(300); if (reason === 'laser') AU.play('laser'); AU.play('caught');
+  cancelAction(); closePad(); endStick(); buzz(300); shake(0.6); if (reason === 'laser') AU.play('laser'); AU.play('caught');
   const why = reason === 'laser' ? 'You walked into a laser' : by ? `${by} saw you ${ACT_TEXT[G.lastAct] || 'acting strange'}` : 'Security spotted you';
   flash(reason === 'laser' ? 'Laser alarm!' : 'Caught!', 'bad', `${why}. ${G.lives > 0 ? `${G.lives} ${G.lives > 1 ? 'lives' : 'life'} left` : ''}`);
   $('red').animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 0.3 }, { opacity: 1 }, { opacity: 0 }], { duration: 1300 });
@@ -2145,11 +2238,15 @@ const v3 = new THREE.Vector3();
 function frame(now) {
   const raw = Math.min(0.1, (now - last) / 1000 || 0); last = now; lastRaw = raw;
   AU.tick();
-  if (G.state !== 'paused') { const n = Math.ceil(raw / 0.034) || 1; for (let i = 0; i < n; i++) { clock += raw / n; simulate(raw / n, clock); } }
+  if (G.state !== 'paused' && G.state !== 'read') {
+    const n = Math.ceil(raw / 0.034) || 1; for (let i = 0; i < n; i++) { clock += raw / n; simulate(raw / n, clock); }
+    for (const a of agents) animate(a, raw); // poses once per drawn frame, not per physics step: the biggest cost on slow phones
+  }
   follow(raw); draw();
 }
 function simulate(dt, t) {
   const playing = G.state === 'play';
+  if (playing) tutTick(dt);
 
   // dancers
   for (const gr of groups) {
@@ -2180,22 +2277,23 @@ function simulate(dt, t) {
       const mv = moveInput();
       if (!mv) player.sneak = false;
       if (mv) { unhide(); player.path = []; player.pending = null; directMove(player, mv, dt); }
+      else if (player.vx || player.vz) { if (player.path.length || player.pending) player.vx = player.vz = 0; else coast(player, dt); }
       else if (stepAgent(player, dt) && player.pending) {
         const it = player.pending; player.pending = null;
         if (reach(it) < 0.9) startAction(it); else flash('No way through', 'info', `You cannot reach the ${it.name.toLowerCase()} from here yet`);
       }
-    }
+    } else if (a.kind === 'player') a.vx = a.vz = 0;
   }
   // keep people from overlapping (fixed people push others but do not move)
   for (let i = 0; i < agents.length; i++) for (let j = i + 1; j < agents.length; j++) {
     const a = agents[i], b = agents[j]; if (a.sit || b.sit || (a.fixed && b.fixed)) continue;
     const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz), min = 0.46;
     if (d > 0.001 && d < min) {
-      const push = min - d, ux = dx / d, uz = dz / d, ka = a.fixed ? 0 : b.fixed ? 1 : 0.5;
+      const push = min - d, ux = dx / d, uz = dz / d, gw = (a.kind === 'guard') - (b.kind === 'guard'), ka = a.fixed ? 0 : b.fixed ? 1 : 0.5 - gw * 0.35; // guards wade through crowds
       for (const [o, s, k] of [[a, -1, ka], [b, 1, 1 - ka]]) { if (!k) continue; const nx = o.x + ux * push * k * s, nz = o.z + uz * push * k * s; if (ok(...toCell(nx, nz))) { o.x = nx; o.z = nz; } }
     }
   }
-  for (const a of agents) { sync(a); animate(a, dt); }
+  for (const a of agents) sync(a);
 
   // ambient animation
   for (const it of interact) {
@@ -2237,7 +2335,7 @@ function simulate(dt, t) {
     G.fuseCool = Math.max(0, G.fuseCool - dt);
     const dark = !G.power, k = Math.min(1, dt * 4);
     hemi.intensity += ((dark ? HEMI_I * 0.4 : HEMI_I) - hemi.intensity) * k;
-    sun.intensity += ((dark ? SUN_I * 0.45 : SUN_I) - sun.intensity) * k;
+    sun.intensity += ((dark ? SUN_I * 0.45 : SUN_I) - sun.intensity) * k; fill.intensity += ((dark ? FILL_I * 0.4 : FILL_I) - fill.intensity) * k;
     scene.environmentIntensity = dark ? ENV_I * 0.3 : ENV_I;
     emergency.intensity = dark ? (Math.sin(t * 5) > 0 ? 25 : 5) : 0;
     powerLed.material.color.setRGB(dark ? 2.5 : 0.3, dark ? 0.2 : 2.5, dark ? 0.1 : 0.6);
@@ -2274,7 +2372,9 @@ function simulate(dt, t) {
     const camSees = G.power && !player.hidden && cams.some(c => sees(c.x, c.z, c.yaw, c.range, c.half, player.x, player.z));
     G.safeT = Math.max(0, G.safeT - dt);
     player.h.g.visible = !G.safeT || G.respawnT > 0 || Math.sin(t * 25) > 0;
-    if ((seenBy || camSees) && !G.safeT) { G.sus += RATE[act] * cover * L.susMul * dt; if (RATE[act]) { G.lastAct = act; G.lastBy = seenBy ? seenBy.name : 'The camera'; const s = `${ACT_TEXT[act]} in the ${zoneOf(L.zones, player.x, player.z)}`; if (G.seen[G.seen.length - 1] !== s) { G.seen.push(s); if (G.seen.length > 6) G.seen.shift(); } } }
+    // awareness fills faster up close (x1.5 next to a guard, x0.6 at the edge of sight); cameras count as mid-range
+    const prox = seenBy ? 1.5 - 0.9 * Math.min(1, Math.hypot(seenBy.x - player.x, seenBy.z - player.z) / seenBy.range) : 1;
+    if ((seenBy || camSees) && !G.safeT) { G.sus += RATE[act] * cover * prox * L.susMul * dt; if (RATE[act]) { G.lastAct = act; G.lastBy = seenBy ? seenBy.name : 'The camera'; const s = `${ACT_TEXT[act]} in the ${zoneOf(L.zones, player.x, player.z)}`; if (G.seen[G.seen.length - 1] !== s) { G.seen.push(s); if (G.seen.length > 6) G.seen.shift(); } } }
     else G.sus -= (player.hidden ? 30 : 14) * dt;
     G.sus = Math.max(0, Math.min(100, G.sus));
     if (G.sus < 25) G.alarmOn = false;
@@ -2283,15 +2383,23 @@ function simulate(dt, t) {
       g.mark.visible = g.seeing && G.sus > 15;
       if (g.mark.visible) g.mark.material.map = alarmed ? EXCL : QUES;
       g.cone.userData.mesh.material.color.set(alarmed ? 0xff3b5c : g.seeing && G.sus > 15 ? 0xffb703 : 0xfff3b0);
-      if (alarmed && !G.alarmOn) { AU.play('alarm'); G.alarmOn = true; G.spotted++; G.alerted = true; buzz([60, 40, 60]); }
+      if (alarmed && !G.alarmOn) { AU.play('alarm'); shake(0.3); G.alarmOn = true; G.spotted++; G.alerted = true; buzz([60, 40, 60]); }
+      if (g.seeing) { g.lx = player.x; g.lz = player.z; if (g.state === 'chase') g.t = Math.max(g.t, 4); }
       if (alarmed && g.state !== 'chase') { g.state = 'chase'; g.t = 6; radio(g.name, pick(['Hey! You there!', 'Stop right there!', 'I see you!'])); markHot(player.x, player.z); callBackup(g); }
-      if (g.state === 'chase') { g.chaseRe = (g.chaseRe || 0) - dt; if (g.chaseRe <= 0) { g.chaseRe = 0.5; goTo(g, player.x, player.z); } if (Math.hypot(g.x - player.x, g.z - player.z) < 0.9 && !G.safeT) { caught('guard', g.name); if (G.state !== 'play') return; } }
+      if (g.state === 'chase') { g.chaseRe = (g.chaseRe || 0) - dt; if (g.chaseRe <= 0) { g.chaseRe = 0.4; goTo(g, g.seeing ? player.x : g.lx ?? player.x, g.seeing ? player.z : g.lz ?? player.z); } if (Math.hypot(g.x - player.x, g.z - player.z) < 0.9 && !G.safeT) { caught('guard', g.name); if (G.state !== 'play') return; } }
       else if (g.seeing && G.sus > 20 && (g.state === 'patrol' || g.state === 'pause')) { sendGuard(g, player.x, player.z, 5); markHot(player.x, player.z); }
     }
     if (camSees) AU.play('camBeep');
     AU.mood(G.sus / 100, guards.some(g => g.state === 'chase')); AU.amb(near);
     if (camSees && act !== 'walk' && act !== 'idle' && Math.random() < dt * 0.5) radio('Control room', 'Camera picked up something odd. Check it out.');
-    if (G.sus >= 100) { caught('guard', G.lastBy); if (G.state !== 'play') return; }
+    // a full bar only catches you if the guard watching is close; otherwise it raises the alarm and guards come running
+    if (G.sus >= 100) {
+      if (seenBy && Math.hypot(seenBy.x - player.x, seenBy.z - player.z) < 5) { caught('guard', G.lastBy); if (G.state !== 'play') return; }
+      else if (!G.alarmAll) { G.alarmAll = true; AU.play('alarm'); radio('Control room', 'All units, intruder spotted! Converging now.'); for (const g of guards) if (g.state !== 'chase' && Math.hypot(g.x - player.x, g.z - player.z) < 14) { sendGuard(g, player.x, player.z, 8); markHot(player.x, player.z); } }
+    }
+    if (G.sus < 60) G.alarmAll = false;
+    if (G.sus > 60 && !G.warned) { G.warned = true; flash('They are onto you!', 'bad', 'Break line of sight: hide behind a plant, slip into a crowd, or get out of their cone.'); buzz([40, 30, 40]); }
+    if (G.sus < 20) G.warned = false;
     if (padFor && reach(padFor) > 1.3) closePad();
     // action button
     let nearIt = null, nd = 1;
@@ -2330,6 +2438,8 @@ function draw() {
 const clampZ = z => Math.max(0.5, Math.min(1.3, z));
 let camZoomT = clampZ(settings.zoom || 1), camZoom = camZoomT;
 const setZoom = z => { camZoomT = clampZ(z); settings.zoom = +camZoomT.toFixed(3); save('heist.settings', settings); };
+let trauma = 0; const calmMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const shake = v => { if (!calmMotion) trauma = Math.min(1, trauma + v); };
 function follow(raw) {
   const focus = player && (player.act || padFor || player.handsUp) ? 0.78 : 1;
   camZoom += (camZoomT * focus - camZoom) * (1 - Math.exp(-5 * raw));
@@ -2338,6 +2448,8 @@ function follow(raw) {
   const off = (innerWidth < innerHeight ? [0, 15, 9.5] : [0, 12.5, 9.5]).map(v => v * camZoom);
   camPos.lerp(v3.set(cx + off[0], off[1], cz + off[2]), 1 - Math.exp(-3 * raw));
   camera.position.copy(camPos);
+  // trauma shake: amount = trauma^2, smooth summed sines (random per frame buzzes), decays on real time; off for reduced motion
+  if (trauma > 0) { const s = trauma * trauma * 0.35, w = performance.now() / 1000; camera.position.x += s * (Math.sin(w * 37) + Math.sin(w * 23.7) * 0.5); camera.position.y += s * Math.sin(w * 29.3) * 0.6; trauma = Math.max(0, trauma - raw * 1.6); }
   camLook.lerp(v3.set(cx, Math.max(0, (1 - camZoom) * 1.4), cz - 1.2), 1 - Math.exp(-3 * raw)); // look at people, not their feet, up close
   camera.lookAt(camLook);
 }
@@ -2348,6 +2460,7 @@ CHAR = await loadChars();
 setupWorld();
 if (settings.quality === 'low') setQuality('low');
 fit();
+if (renderer.compile) renderer.compile(scene, camera); // build every shader now, so effects don't stutter the first time they appear
 renderer.setAnimationLoop(frame);
 $('loading').remove();
 
@@ -2401,7 +2514,7 @@ function awards(won) {
   if (fresh.length) save('heist.achv', achv);
   return fresh.map(([, name, how]) => `<div class="toast"><b>Achievement unlocked: ${name}</b><br>${how}</div>`).join('');
 }
-const aiLine = () => `<div class="ai">${!API ? 'Guards ran on local rules (the Claude planner works in the web version).' : G.aiPlans ? `Claude re-planned the guard patrols ${G.aiPlans} time${G.aiPlans > 1 ? 's' : ''} this heist.` : planner.fails >= 2 ? 'The Claude planner could not be reached. Local guard rules took over.' : 'Local guard rules ran this heist.'}</div>`;
+const aiLine = () => `<div class="ai">${!API ? 'Guards ran on local rules (the Claude planner needs its server address).' : G.aiPlans ? `Claude re-planned the guard patrols ${G.aiPlans} time${G.aiPlans > 1 ? 's' : ''} this heist.` : planner.fails >= 2 ? 'The Claude planner could not be reached. Local guard rules took over.' : 'Local guard rules ran this heist.'}</div>`;
 function renderWelcome() {
   renderOutfits();
   $('achv').innerHTML = ACHV.map(([id, name, how]) => `<span class="${achv[id] ? 'got' : ''}" title="${how}">${name}</span>`).join('');
@@ -2430,7 +2543,7 @@ if (Q.get('go')) startPlay(); else if (Q.get('brief')) show('brief'); else show(
 // installable web app: offline cache (web only; the Android app bundles its own files)
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !window.Capacitor) navigator.serviceWorker.register('sw.js').catch(() => {});
 
-window.__heist = { chars: () => CHAR, human, zoom: z => { camZoom = camZoomT = z; }, setZoom, get camZoom() { return camZoomT; }, camera, codeFor, orderFor, padKey, pad: () => padFor, lasersOn, puzzleHint, pressAction, reach, awards, dressPlayer, openSettings, AU, agents, setQuality, get lowQ() { return lowQ; }, settings, sees, lineSight, throwCoin, unhide, flying, planner, askPlanner, applyPlan, plannerRequest, G, L, LEVELS, get player() { return player; }, guards: () => guards, groups, interact, startAction, finishAction, caught, win, lose, startPlay, analyse, mem: () => mem, prog: () => prog, frame, ok, toCell, findPath };
+window.__heist = { closeNote, notes, get tut() { return tut; }, tutSteps, chars: () => CHAR, human, zoom: z => { camZoom = camZoomT = z; }, setZoom, get camZoom() { return camZoomT; }, camera, codeFor, orderFor, padKey, pad: () => padFor, lasersOn, puzzleHint, pressAction, reach, awards, dressPlayer, openSettings, AU, agents, setQuality, get lowQ() { return lowQ; }, settings, sees, lineSight, throwCoin, unhide, flying, planner, askPlanner, applyPlan, plannerRequest, G, L, LEVELS, get player() { return player; }, guards: () => guards, groups, interact, startAction, finishAction, caught, win, lose, startPlay, analyse, mem: () => mem, prog: () => prog, frame, ok, toCell, findPath };
 </script>
 </body>
 </html>

@@ -41,15 +41,21 @@ function limited(ip) {
   return t.length > 30;
 }
 
+// the Android and iOS apps load the game from these origins (Capacitor defaults) and call this function cross-origin
+const APP_ORIGINS = new Set(['https://localhost', 'capacitor://localhost']);
+const cors = request => { const o = request.headers.get('origin'); return APP_ORIGINS.has(o) ? { 'access-control-allow-origin': o, 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400', vary: 'origin' } : {}; };
+export function OPTIONS(request) { return new Response(null, { status: 204, headers: cors(request) }); }
+
 let client;
 export async function POST(request) {
+  const json = (data, status = 200) => Response.json(data, { status, headers: cors(request) });
   const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'local';
-  if (limited(ip)) return Response.json({ error: 'too many requests' }, { status: 429 });
+  if (limited(ip)) return json({ error: 'too many requests' }, 429);
   let body;
   try { const text = await request.text(); if (text.length > MAX_BODY) throw 0; body = JSON.parse(text); }
-  catch { return Response.json({ error: 'invalid JSON body' }, { status: 400 }); }
+  catch { return json({ error: 'invalid JSON body' }, 400); }
   const s = sanitizeInput(body);
-  if (!s.ok) return Response.json({ error: s.error }, { status: 400 });
+  if (!s.ok) return json({ error: s.error }, 400);
   const req = s.req;
 
   const schema = {
@@ -69,12 +75,12 @@ export async function POST(request) {
       system: SYSTEM,
       messages: [{ role: 'user', content: `Game state and memory:\n${JSON.stringify(req)}` }],
     }, { timeout: 2300, maxRetries: 0 });
-    if (res.stop_reason !== 'end_turn') return Response.json({ error: `stopped: ${res.stop_reason}` }, { status: 502 });
+    if (res.stop_reason !== 'end_turn') return json({ error: `stopped: ${res.stop_reason}` }, 502);
     const text = res.content.find(b => b.type === 'text');
-    return Response.json(sanitizeOutput(JSON.parse(text ? text.text : '{}'), req));
+    return json(sanitizeOutput(JSON.parse(text ? text.text : '{}'), req));
   } catch (e) {
     const status = e instanceof Anthropic.APIError ? e.status : undefined;
     console.error('guard planner failed', status, e && e.message);
-    return Response.json({ error: 'planner unavailable' }, { status: 502 });
+    return json({ error: 'planner unavailable' }, 502);
   }
 }

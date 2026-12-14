@@ -56,7 +56,8 @@ await import(pathToFileURL(out).href);
 const H = globalThis.__heist, G = H.G;
 H.AU.init(); if (!H.AU.ctx) { console.log('FAIL: audio did not start'); process.exit(1); }
 let now = 0;
-const frame = (ms = 1000 / 60) => { now += ms; H.frame(now); };
+// a read clue pauses on a card: log it and close it like a player pressing Got it
+const frame = (ms = 1000 / 60) => { now += ms; H.frame(now); if (G.state === 'read') { log.push('[note] ' + document.getElementById('noteTitle').textContent + ': ' + document.getElementById('noteText').textContent); H.closeNote(); } };
 const step = sec => { for (let i = 0; i < sec * 60; i++) frame(); };
 const it = id => H.interact.find(i => i.id === id);
 const fail = m => { console.log('FAIL:', m); console.log(log.slice(-12).join('\n')); process.exit(1); };
@@ -89,7 +90,7 @@ function useIt(id, cond, maxT = 40) {
 function puzzles() {
   const pz = L.puzzle || [];
   for (const d of pz) if (d.type === 'clue') { doIt(d.id); if (!log.some(l => l.includes(d.name))) fail('clue text not shown for ' + d.id); }
-  const hint = document.getElementById('hint').textContent;
+  const hint = document.getElementById('hintT').textContent + ' ' + document.getElementById('hintN').textContent;
   for (const d of pz.filter(d => d.type === 'keypad')) {
     const code = H.codeFor[d.item]; if (!hint.includes(code.split('').join(' ')) && !H.puzzleHint().includes(code.split('').join(' '))) fail('hint does not show the code ' + code + ': ' + hint);
     const door = L.doors.find(x => x.needs === d.item);
@@ -137,6 +138,7 @@ const S = {
     doIt('power'); if (G.power) fail('power not cut');
     doIt(L.loot.find(d => d.vault).id);
     if (L.lockdown && G.lockT == null) fail('lockdown did not start');
+    if (L.tutorial && H.tut && H.tut.i < H.tutSteps().length - 1) fail('tutorial stuck at step ' + (H.tut.i + 1) + ': ' + H.tutSteps()[H.tut.i][0]);
     walk(0, 8.7);
     if (G.state !== 'over' || !log.some(l => l.startsWith('[resCard]') && /COMPLETE/.test(l))) fail('did not win; state=' + G.state);
     const prog = JSON.parse(store['heist.prog']), mem = JSON.parse(store['heist.mem2']);

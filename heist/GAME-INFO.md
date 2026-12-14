@@ -49,11 +49,13 @@ There are two ways to move, and you can mix them freely.
 | Throw a coin | The round THROW button left of RUN (it shows how many coins you hold). | Q |
 | Use something | Tap it, or press the large ACTION button that appears when you are next to it. Works from any side of the object. | E or Space |
 | Type on a keypad | Tap the digits on the keypad panel (CLEAR, EXIT). Walking away closes it. | Number keys, Backspace clears, Esc closes |
+| Close a clue card | Got it | E, Space, Enter or Esc |
 | Cancel an action | Start moving, or tap anywhere else. | Start moving |
 | Pause | Pause button at the top left. The game also pauses itself if you switch apps. | Esc or P |
 | Zoom the camera | Pinch with two fingers. | Mouse wheel, or + and - |
 
 - **Joystick speed:** a light push (under 45% of the stick's reach) sneaks, a bigger push walks at full speed, and the last 8% of the reach runs.
+- **Feel:** the thief speeds up and slows down over about a tenth of a second instead of starting and stopping dead, and glides to a stop when you let go. Tap-to-walk eases in the same way.
 - **Stamina:** the bar along the bottom of the RUN button. Running drains it in 5 s; it refills in 4 s when you are not running. When it empties the thief is out of breath ("Out of breath. I need a moment.") and can only walk until it is back to 35%. The button dims meanwhile.
 - **Coin throw:** costs one collected coin and has a 3 s cooldown. The coin flies up to 5 m in the direction you face (shorter if a wall is in the way). The nearest guard within 9 m who is not chasing walks over to check it.
 - **Walls:** with the joystick or keys the thief slides along walls and furniture instead of stopping dead.
@@ -95,7 +97,8 @@ If you tap something you cannot reach yet (for example the console behind a lock
   - in the Bank, the 40 s lockdown closes before you are out
 
 ### Ways to get caught
-- Suspicion reaches 100%.
+- Suspicion reaches 100% while the guard watching you is within 5 m. From further away, or when only a camera sees you, a full bar raises the alarm instead: "All units, intruder spotted!" and every guard within 14 m runs to your spot.
+- The first time suspicion passes 60% a warning pops up: "They are onto you! Break line of sight: hide behind a plant, slip into a crowd, or get out of their cone."
 - A chasing guard reaches you.
 - You cross a laser while it is on. Power cuts turn lasers off in the Museum and the Bank; the Palace treasury lasers have a backup battery and only the seal levers turn them off.
 
@@ -116,6 +119,7 @@ The bar at the top shows how suspicious you look. **It only rises while a guard 
 | Sneaking | 0 |
 | Standing still | 0 |
 
+- **Distance:** the closer the guard, the faster it fills: x1.5 right next to them, down to x0.6 at the edge of their sight (cameras x1).
 - **Level multiplier:** the rate is multiplied by 1.0 (Museum), 1.1 (Bank), 1.2 (Palace).
 - **Crowd cover:**
 
@@ -208,8 +212,9 @@ The bar at the top shows how suspicious you look. **It only rises while a guard 
 - **Patrol:** each guard walks a route, pausing at each stop and turning their head to scan.
 - **Investigate:** a guard who sees you with suspicion over 20 walks to where you are. A yellow "?" appears over their head and the torch comes up.
 - **Search:** if you are gone when they get there, they sweep 2 or 3 points around the spot, scanning, before going back to patrol.
+- **Never stuck:** a guard who barely moves for over a second (wedged in a crowd or a corner) plans a new path, and gives up on that target if still stuck. Guards push through crowds; guests step aside for them.
 - **Hot spots:** places where you were seen in the last 45 s. A guard finishing a pause has a 30% chance to go back and check one within 12 m.
-- **Chase:** a guard who sees you with suspicion over 45 shouts on the radio and runs after you at 2.3 m/s. A red "!" appears.
+- **Chase:** a guard who sees you with suspicion over 45 shouts on the radio and runs after you at 2.3 m/s. A red "!" appears. They follow you while you stay in sight; once they lose you for 4 s they say so on the radio, go to the last place they saw you and search there. They do not know where you are when they cannot see you.
 - **Backup:** when a chase starts, the nearest free guard within 15 m radios that they are covering the exit and moves between you and it (at most every 8 s).
 - **Personalities:**
 
@@ -406,22 +411,22 @@ People push gently apart so they never overlap. Dancers and tellers hold their p
 - **Radio bubble:**
   - **Who talks:** guards, the control room, or you.
   - **Timing:** each message shows for about 3.6 s, queued in order.
-- **Hint panel (bottom left):** always shows the next step, including how many power cuts are left. For puzzles it says which clue to read next ("Read the painting plaques (1/3) under the paintings"), then what you learned ("Type the vault code on the vault keypad: 4 _ 7" or "Pull the breakers in order: B, C, A").
+- **Clue card:** reading a clue pauses the game and opens a card in the centre: CLUE FOUND, the clue's name, its text in large type, what to do next, and a Got it button. Nothing moves until you close it.
+- **Hint panel (bottom left):** a NEXT STEP label over the next step in larger text. Under it, a gold Notes line keeps everything you have learned for unsolved puzzles ("Notes: Vault keypad: 4 _ 7", "Breaker order: B, C, A") so it never disappears. It always shows the next step, including how many power cuts are left. For puzzles it says which clue to read next ("Read the painting plaques (1/3) under the paintings"), then what you learned ("Type the vault code on the vault keypad: 4 _ 7" or "Pull the breakers in order: B, C, A").
 - **Keypad panel:** a light keypad in the centre with a dark display, white keys for digits 0 to 9, and gold CLEAR and EXIT. It closes when you walk away, are caught or pause.
 - **ACTION button (bottom right, above RUN):** appears when you are next to something usable (including HIDE / LEAVE at plants).
 - **RUN button:** toggles running; a stamina bar runs along its bottom (green, orange when out of breath).
 - **THROW button (left of RUN):** shows coins held; dims while empty or cooling down.
 - **Joystick:** appears only while you drag. A 120 px translucent circle with a gold knob; the knob turns blue when sneaking and pink when running.
-- **Pop-up text in the centre:** big word plus a line of detail, for example:
+- **Pop-up text in the centre:** big word plus a line of detail, shown for 2 to 5.5 s depending on its length, for example:
   - "Emerald! +300"
   - "Lights out! 12 seconds. Move!"
   - "Bang! Officer Kim heard it"
   - "Caught! Officer Vega saw you running. 2 lives left"
   - "Locked. You need the Access card"
-  - "Painting plaque" with the clue text on a white pill
   - "Wrong code! Officer Kim heard the buzzer"
   - "Lasers down! +150"
-- **Red screen flash** when you are caught.
+- **Red screen flash** when you are caught, with a short camera shake (a lighter one when a guard raises the alarm). The shake is off if the device asks for reduced motion.
 - **Pause screen:** Resume, Restart level, Main menu, Settings.
 - **Settings screen:** music volume, sound effects volume, mute, vibration on/off, graphics (Auto, High, Low). Saved on the device, along with the camera zoom.
 - **Loading screen:** the gold OUTGUESS wordmark, a status line ("Setting up the heist...", then "Dressing the guests..." while the characters load) and a thin moving gold bar on ivory.
@@ -440,7 +445,8 @@ People push gently apart so they never overlap. Dancers and tellers hold their p
 
 ### Lighting
 - **Sun:** from above and to the side, intensity 1.5, with soft shadows from a 2048 x 2048 shadow map.
-- **Hemisphere fill light:** intensity 0.85, sky and ground colours per level (warm for Museum and Palace, cool white for the Bank).
+- **Camera fill light:** a soft warm light from the camera (0.45, no shadows) so people's fronts and faces read from the high view.
+- **Hemisphere fill light:** intensity 0.95, sky and ground colours per level (warm for Museum and Palace, cool white for the Bank).
 - **Reflections:** a built-in studio-style environment gives gold, steel, glass and floors soft reflections (strength 0.5).
 - **Sunlight through windows:** each window throws a soft warm patch on the floor inside.
 - **Light pools:** faint round glows on the floor under treasures and chandeliers.
@@ -562,7 +568,8 @@ People push gently apart so they never overlap. Dancers and tellers hold their p
 - **No sound files:** everything is made live with Web Audio, so nothing extra downloads.
 - **Music:** one loop in A minor (chords A minor, F, C, G at 92 bpm) in layers: a soft pad and a piano line always; a bass line while you play; a hi-hat tick that rises with suspicion; a driving square-wave arpeggio and kick drum while a guard is chasing. Quieter on menus and pause, short stingers on win and loss.
 - **Effects:** footsteps that sound different on checker, marble and slate floors (louder when running, quiet when sneaking), nearby guard footsteps, coin pickup, treasure chime (bigger for the vault), doors, power down and back up, bangs and crashes for distractions, rustle when hiding, throw and clink, alarm, camera beep, laser zap, caught buzzer, radio blips, button clicks, paper rustle when reading a clue, lever clunk, a two-tone buzzer for a wrong code or lever, and a rising chime when a puzzle is solved.
-- **Ambience:** a soft crowd murmur and room tone under everything, louder when guests are near you and quiet on menus. Each level adds its own small events every few seconds: clinking glasses at the Museum and the Palace, keyboard clicks at the Bank.
+- **Ambience:** a soft crowd murmur and room tone under everything (smoothed noise with slow, shallow swells, so it never flutters), louder when guests are near you and quiet on menus. Each level adds its own small events every few seconds: clinking glasses at the Museum and the Palace, keyboard clicks at the Bank.
+- **Mix:** a limiter on the master output stops stacked sounds from clipping. Volume sliders are squared so they feel even across their range (the defaults sound as before). One-off effects vary in pitch by up to a semitone so repeats don't sound robotic.
 - **Rules:** sound starts on the first touch or key (browsers require this), pauses when the app is hidden, and each effect has a minimum gap so it never spams.
 
 ### Performance (for phones)
@@ -570,7 +577,7 @@ People push gently apart so they never overlap. Dancers and tellers hold their p
 - **Shadows:** one shadow-casting light. Each person casts one skinned shadow (none on Low quality).
 - **Merged scenery:** at load, every static mesh sharing a material is merged into one, leaving 114 to 148 scenery meshes per level (the test fails above 150). Invisible tap targets are not drawn.
 - **Quality setting:** Auto, High or Low. Low turns off bloom, renders at pixel ratio 1, and redraws the shadow map only when scenery changes (doors, thefts), with people casting none. Auto switches to Low after 4 s of frames slower than 24 ms.
-- **Fixed-step simulation:** the game logic runs in steps of at most 34 ms, so slow phones play at the same speed (the clock and movement match at 10 and 60 fps).
+- **Fixed-step simulation:** the game logic runs in steps of at most 34 ms, so slow phones play at the same speed (the clock and movement match at 10 and 60 fps). Character poses are worked out once per drawn frame, not once per step, which saves the most on slow phones.
 - **Characters:** one skinned mesh per person plus a few small extras; all share one shader program. Level 3 has 26 people, about 440k triangles in total. The model files are about 2.3 MB and load once at start.
 - **Pathfinding:** about 0.2 ms per path.
 
@@ -585,6 +592,7 @@ People push gently apart so they never overlap. Dancers and tellers hold their p
 | `heist.settings` | Music and effects volume, mute, vibration, graphics quality, camera zoom |
 | `heist.outfit` | Chosen disguise |
 | `heist.achv` | Achievements earned |
+| `heist.tut` | Set once the Museum tutorial is finished or skipped |
 
 The address can open a level directly: `index.html?lvl=2` (menu), `?lvl=2&brief=1` (briefing), `?lvl=2&go=1` (straight into play). Locked levels cannot be opened this way.
 
@@ -598,7 +606,7 @@ The game is one codebase (`heist/index.html`) shipped three ways.
 |---|---|---|
 | Web (any phone or computer) | Open the Vercel link | Needs a connection on first load. |
 | Installed web app | On the Vercel link, "Add to Home screen" (Android Chrome) or Share > "Add to Home Screen" (iPhone Safari) | Opens full screen with the Outguess icon. A service worker caches the game, three.js and the font, so it works offline after the first visit. Files: `manifest.webmanifest`, `sw.js`, `icon-192.png`, `icon-512.png`. |
-| Android app | APK built from `heist-app/android` in Android Studio | Android 8.0 or newer. three.js is bundled, so it runs offline. Permissions: internet, vibration. |
+| Android app | APK built automatically by GitHub Actions on every push (download the `outguess-android` artifact), or from `heist-app/android` in Android Studio | Android 8.0 or newer. three.js is bundled, so it runs offline. Permissions: internet, vibration. |
 | iOS app | Built from `heist-app/ios` in Xcode on a Mac | iOS 16.4 or newer (needed for the way the game loads three.js). three.js is bundled. No vibration on iOS. |
 
 - **App id (both stores):** `com.mesa.outguess`, name "Outguess".
@@ -624,10 +632,10 @@ The game is one codebase (`heist/index.html`) shipped three ways.
 | Pause, ACTION button, no page scroll | Built |
 | Light UI, loading screen, camera zoom and close-up, ambience | Built; screens, zoom and close-up checked in headless Chrome |
 | Installable web app (offline) | Built, not yet tried on a phone |
-| Android project | Built and synced; APK not built yet (needs Android Studio) |
+| Android project | Built and synced; APK built by GitHub Actions (`.github/workflows/android.yml`) |
 | iOS project | Built and synced; app not built yet (needs a Mac with Xcode) |
-| Claude guard planner and RAG | Wired in and tested headless with a fake server (success, failures, timeouts). Live call needs the deployed key. |
-| Interactive tutorial | Not started (the hint panel guides each step) |
+| Claude guard planner and RAG | Wired in and tested headless with a fake server (success, failures, timeouts). Live call needs the deployed key. The apps call the Vercel function once `APP_API` holds its address; the function accepts the apps' origins (CORS). |
+| Interactive tutorial | Built: first Museum run, 7 steps in the hint panel (move, stay unseen, hide, steal, find the clue, use your notes, escape), Skip button; tested headless |
 | Sound and music | Built (procedural); code paths tested headless, not yet heard on a device |
 | Tested on a real phone | Not yet |
 | Deployed on Vercel | Not yet |
