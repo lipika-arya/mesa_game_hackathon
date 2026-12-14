@@ -23,7 +23,7 @@ node test/game.mjs 2 play   # one scenario on one level; MEM='{"heist.mem2":"...
 node test/all.mjs abilities # chosen scenarios on all 3 levels
 node test-api.mjs --live    # adds one real Claude call (needs ANTHROPIC_API_KEY)
 
-node tools/build-chars.mjs  # rebuild heist/assets/*.glb from the Quaternius packs in ../chracter (only needed to change clips or hair)
+node tools/build-chars.mjs  # rebuild heist/assets/ (glb + skins.dat) from the Kenney pack in ../kenney (only needed to change clips, heads or outfit regions)
 NOCHARS=1 node test/game.mjs 1 play   # same run with the procedural people fallback
 
 # heist-app/ (Capacitor 9.2.0)
@@ -61,10 +61,11 @@ There is no build step and no linter. The game runs by opening `heist/index.html
   - **Walkable routes:** `ringRoute` drops points `findPath` can't reach. Every counter-route must stay walkable so the level stays beatable.
 - **Test hook:** `window.__heist` exposes `G`, `L`, `LEVELS`, the player, guards, actions, `win`/`lose`, `analyse`, `findPath`, the planner, `AU` and others for automated play-throughs.
   - `test/game.mjs` extracts the inline module, swaps in a fake renderer, composer, DOM, localStorage, fetch and AudioContext, and runs one scenario. It fails loudly if the strings it replaces (`new THREE.WebGLRenderer(`, `new EffectComposer(renderer)`, `window.__heist = { `) change.
-- **Characters:** `loadChars()` (top-level await before `setupWorld()`) fetches `heist/assets/*.glb`; on any failure `CHAR` stays null and `human()` builds procedural people.
-  - `charTemplate(sex, hairs, build)` merges body, eyes, brows and hair into one skinned geometry with a `region` attribute (colour region from the dominant bone; `clothe()` smooths clothed areas and adds the body type's bulk from `BODIES`). `human()` picks a random body type and height unless the look sets `body` (player and named guards do). `palMat()` colours by region through a per-person uniform palette, one shared program.
+- **Characters:** `loadChars()` (top-level await before `setupWorld()`) fetches the Kenney bodies `heist/assets/body_{m,f,l,s}.glb`, `anims.glb` (Idle, Walk, Run, Crouch) and `skins.dat` (gzipped, unpacked with `DecompressionStream`); on any failure `CHAR` stays null and `human()` builds procedural people.
+  - `skins.dat` holds one 512x512 RG recolour map per head (short hair, moustache, long hair): R is shading (x2), G the palette slot. `palMat(pal, skin)` reads the slot with `texelFetch` and multiplies `uPal[10]`, one shared program. Outfit regions (shirt-front V, ties, waistline) are drawn in 3D space by `tools/build-chars.mjs`, so change them there.
+  - `charTemplate(model)` measures each body once (head, torso and hips boxes, the eyes found through the face texture's UV). `skinnedBody()` picks the body (children `body_s`, women `body_f`, heavy/broad men `body_l`, else `body_m`), scales it to `MODEL_H` and maps procedural-coordinate accessories onto it with scaled frames. `human()` picks a random body type and height unless the look sets `body` (player and named guards do).
   - The rig's rest pose is not its bind pose: anything fixed to a bone must be placed through `boneInverses`/`bindMatrix` (see `anchor()` in `skinnedBody`), not `bone.attach()`.
-  - `human()` returns frames shared by both rigs: `chest`, `hips`, `head` (procedural coordinates) and `grip[0|1]` (right/left hand) for props. `animate()` picks a clip per state (`animSkinned`); held poses come from `armPose()` and are applied by aiming arm bones after the mixer. Guards set `headYaw`, not the head rotation.
+  - `human()` returns frames shared by both rigs: `chest`, `hips`, `head` (procedural coordinates) and `grip[0|1]` (right/left hand) for props. `animate()` picks idle, walk or run (`animSkinned`) with the additive `CrouchAdd` clip weighted by `a.crouch`; there are no sit, talk or dance clips, so seated legs and held poses (`armPose()`) are applied by aiming bones after the mixer. Guards set `headYaw`, not the head rotation.
   - The harness serves `/assets/` from disk, so tests run the skinned path; `perf` fails if anyone is not skinned.
 - **Static merge:** `mergeStatic()` runs once before people exist and merges every static mesh by material. Anything that moves, hides or changes per object must be listed in its `keep` set (interactable parts, `lasers`, camera parts), or it gets frozen into a merged mesh.
 - **Quality:** `settings.quality` auto/high/low; `setQuality('low')` drops bloom and pixel ratio and makes the shadow map static. Call `shadowDirty()` when scenery changes (doors, thefts).
@@ -83,7 +84,7 @@ There is no build step and no linter. The game runs by opening `heist/index.html
 - **Contract:** abort after 2.5 s, stop after 2 failures in a row. The local rules must keep the game fully playable without the API (the `apifail` scenario checks this).
 
 ### Distribution
-- **PWA:** `heist/manifest.webmanifest`, `heist/sw.js` (cache name `outguess-v3`; bump it when shipped files change) and icons. The service worker registers only over http(s) and not inside Capacitor.
+- **PWA:** `heist/manifest.webmanifest`, `heist/sw.js` (cache name `outguess-v4`; bump it when shipped files change) and icons. The service worker registers only over http(s) and not inside Capacitor.
 - **Native apps:** `heist-app/` wraps the same `index.html`. Never edit these, because `npm run sync` overwrites them: `www/`, `android/app/src/main/assets/public/`, `ios/App/App/public/`.
   - Android min SDK 26 with the VIBRATE permission.
   - iOS deployment target raised to 16.4, the minimum for import maps.

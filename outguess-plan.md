@@ -170,7 +170,7 @@ Response:
   - soft shadows
   - bloom (threshold 1.6) only on emissive items: gems, lasers, exit, chandelier bulbs, screens
   - floors drawn in code: marble, slate tiles or a checker pattern
-- **People:** rigged Quaternius bodies (CC0) with clothes painted on by bone region, skeletal clips for idle, chat, walk, jog, sprint, crouch, sit, dance and push, and held poses for photos, trays, flags, stealing, torches and hands up. Built from capsules and spheres when the model files can't load.
+- **People:** rigged toy-style Kenney bodies (CC0) with painted faces and outfits recoloured per person through a recolour map; Kenney clips for idle, walk and run, crouch layered on top, seated legs and held poses for photos, trays, flags, stealing, torches, dancing and hands up. Built from capsules and spheres when the model files can't load.
 - **Movement:** 0.5 m grid with A* pathfinding and path smoothing. Doors unblock the grid when opened.
 - **Mobile:** pixel ratio capped at 1.75, one shadow-casting light, shared geometry and materials.
 - **Controls:**

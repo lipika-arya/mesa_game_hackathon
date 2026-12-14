@@ -512,21 +512,21 @@ People push gently apart so they never overlap. Dancers and tellers hold their p
 - **Vault gate (Museum):** wooden, like the treasury door, opened by the keypad.
 
 ### Characters
-- **Bodies:** rigged, skinned 3D people from the Quaternius Universal Base Characters pack (CC0), a male and a female body with 5 hair meshes (short, buzzed, long, buns, beard), animated with clips from the Quaternius Universal Animation Library (CC0). Credits are in `heist/assets/LICENSE.txt`.
-  - **Clothes:** the bodies come bare, so clothes are painted on: every vertex gets a colour region (skin, top, sleeves, trousers, shoes, hair, eyes, shirt front) from the bone that moves it most. Where clothes go, the muscle detail is smoothed away and the surface pushed out about 1 cm, so jackets and trousers read as cloth. Dinner jackets get a painted white shirt front.
-  - **Extras on top:** bow ties and long ties, skirts and gowns (which tilt over the lap when seated), eye masks (black or gold), glasses, caps with visors and badges, epaulettes, earpieces and berets are small shapes fixed to the chest, hips and head bones. Torches, trays, flags and the mop are held in the hands.
-  - **One draw call each:** body, eyes, brows and hair are merged into one skinned mesh per body and hair combination, about 14k to 18k triangles. Each person has their own colour palette but all share one shader.
+- **Bodies:** rigged, skinned toy-style people from Kenney's Animated Characters Protagonists pack (CC0): big heads with painted faces. Four bodies: medium (most men), large (heavy and broad men), feminine (all women) and small (children). Credits are in `heist/assets/LICENSE.txt`.
+  - **Faces and hair:** three painted heads from the pack's skins: short hair, short hair with a moustache (Officer Novak), and long hair with a fringe (women). Hair takes the person's hair colour; bald people get skin-coloured hair.
+  - **Clothes:** painted on through a recolour map (`assets/skins.dat`, built by `tools/build-chars.mjs`): each texel names a colour slot (skin, top, sleeves, trousers, shoes, hair, shirt front, tie) and a shading amount. Dinner jackets get a white shirt-front V with a long tie or a bow tie in the tie colour; the waistline is straight.
+  - **Extras on top:** skirts and gowns (which tilt over the lap when seated), eye masks (black or gold), glasses, caps with visors and badges, epaulettes, earpieces, berets and hair buns are small shapes fixed to the chest, hips and head bones, sized to each body and placed by its painted eyes. Torches, trays, flags and the mop are held in the hands.
+  - **One draw call each:** one skinned mesh of about 1,600 to 1,800 triangles per person. Each person has their own colour palette, but all share one shader.
   - **Fallback:** if the model files can't load (opening `index.html` straight from disk, or offline before the first visit), people are built from rounded shapes instead: capsule torso, legs and arms, sphere head and hands. Everything else plays the same.
 - **Variety:**
   - 6 skin tones, 12 shirt colours, 6 trouser colours, 6 hair colours
   - hairstyles: short, long, bun, bald, cap (long and bun use the female body)
-  - body types: men are slim, average, heavy or broad-shouldered, women slim, average, curvy or heavy (average twice as likely), and guests vary in height by up to 8% either way. Each type reshapes the clothed areas (belly, hips, thighs, chest, shoulders, arms) and adjusts width. You and the guards keep a fixed build: Kim average, Vega slim, Diaz heavy, Novak broad.
+  - body types: men are slim, average, heavy or broad-shouldered, women slim, average, curvy or heavy (average twice as likely), and guests vary in height by up to 8% either way. Heavy and broad men use the large body; each type also sets the width. You and the guards keep a fixed build: Kim average, Vega slim, Diaz heavy, Novak broad.
   - about 30% wear dresses (half of the dancers); 55% of the other guests wear dark suits
-- **Animation (one clip per state, cross-faded over 0.25 s):**
-  - idle, or chatting with hand gestures for 40% of guests; walking (formal walk for guests and guards), jogging and sprinting, matched to the real speed so the feet don't slide
-  - crouched walk and crouched idle when sneaking or hiding
-  - sitting, quietly or chatting, on benches
-  - dancing; the cleaner pushes the mop, also while mopping in place
+- **Animation (Kenney's idle, walk and run clips, cross-faded over 0.25 s and sped up or slowed to match the real speed):**
+  - crouching is the pack's crouch clip layered on top of idle or walk at 70%, eased in and out, when sneaking or hiding
+  - sitting on benches: thighs forward and shins down, set on the bones after the clip
+  - dancers sway with both arms raised; the cleaner swings the mop while mopping in place
   - held arm poses on top of the clips: phone raised for a photo with a white flash, the guide's flag, the waiter's tray, both arms reaching forward while stealing, hands up when caught, guards raising the torch while investigating or searching
   - guards turn their heads while scanning
   - crowds start their clips at random points, so they don't move in step
@@ -578,7 +578,7 @@ People push gently apart so they never overlap. Dancers and tellers hold their p
 - **Merged scenery:** at load, every static mesh sharing a material is merged into one, leaving 114 to 148 scenery meshes per level (the test fails above 150). Invisible tap targets are not drawn.
 - **Quality setting:** Auto, High or Low. Low turns off bloom, renders at pixel ratio 1, and redraws the shadow map only when scenery changes (doors, thefts), with people casting none. Auto switches to Low after 4 s of frames slower than 24 ms.
 - **Fixed-step simulation:** the game logic runs in steps of at most 34 ms, so slow phones play at the same speed (the clock and movement match at 10 and 60 fps). Character poses are worked out once per drawn frame, not once per step, which saves the most on slow phones.
-- **Characters:** one skinned mesh per person plus a few small extras; all share one shader program. Level 3 has 26 people, about 440k triangles in total. The model files are about 2.3 MB and load once at start.
+- **Characters:** one skinned mesh per person plus a few small extras; all share one shader program. Level 3 has 26 people, about 45k triangles in total. The character files are about 0.45 MB and load once at start.
 - **Pathfinding:** about 0.2 ms per path.
 
 ---

@@ -41,7 +41,7 @@ globalThis.location = { search: `?lvl=${lvlArg}&go=1`, pathname: '/', protocol: 
 const calls = [];
 // character models come from disk (NOCHARS=1 tests the procedural fallback); the planner API is faked
 globalThis.fetch = (url, opt) => {
-  const m = String(url).match(/\/assets\/([\w.-]+\.glb)$/);
+  const m = String(url).match(/\/assets\/([\w.-]+\.(glb|dat))$/);
   if (m) { if (process.env.NOCHARS) return Promise.reject(new Error('offline')); const b = fs.readFileSync(path.join(here, '..', 'assets', m[1])); return Promise.resolve({ ok: true, status: 200, arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) }); }
   if (!api) return Promise.reject(new Error('offline'));
   calls.push({ url, body: JSON.parse(opt.body) }); return globalThis.fakeFetch(url, opt);

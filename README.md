@@ -165,9 +165,9 @@ All four run the same `heist/index.html`. Build steps: [heist-app/README.md](hei
 ## 6. Tech
 
 - **3D:** three.js 0.187.0.
-  - The game is one HTML file with no build step. Scenery is drawn in code; people are rigged, skinned Quaternius models (CC0) with Quaternius animation clips, loaded from `heist/assets/` (about 2.3 MB). Opened straight from disk, the game falls back to people drawn in code.
+  - The game is one HTML file with no build step. Scenery is drawn in code; people are rigged, skinned toy-style Kenney characters (CC0) with Kenney animation clips, loaded from `heist/assets/` (about 0.45 MB). Opened straight from disk, the game falls back to people drawn in code.
   - Rendering uses ACES tone mapping, soft shadows and selective bloom.
-  - Static scenery is merged by material at load (114 to 148 scenery meshes per level afterwards, about 30 of them casting shadows), and the invisible tap targets are not drawn. People are the largest cost: one skinned mesh of 14k to 18k triangles each, all sharing one shader.
+  - Static scenery is merged by material at load (114 to 148 scenery meshes per level afterwards, about 30 of them casting shadows), and the invisible tap targets are not drawn. Each person is one skinned mesh of about 1,700 triangles, all sharing one shader.
   - Graphics quality: Auto, High or Low. Low renders at pixel ratio 1 without bloom and redraws shadows only when the scenery changes. Auto switches to Low after 4 s of frames slower than 24 ms.
 - **Sound:** procedural Web Audio, no sound files. Music is an A-minor loop in layers (pad, piano, bass, a ticking layer that rises with suspicion, a driving layer during chases) plus about 20 effects (footsteps per floor type, guard steps, doors, thefts, power, alarms, camera beeps, radio, coins) and a crowd-murmur ambience with clinking glasses or keyboard clicks per level.
 - **UI and camera:** light ivory and gold panels; the camera zooms with pinch, mouse wheel or + and - (saved), and eases in during steals, keypads and catches.

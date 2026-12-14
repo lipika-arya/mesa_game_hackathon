@@ -1,1 +1,1 @@
-Characters, hairstyles and animations: Universal Base Characters and Universal Animation Library by Quaternius (quaternius.com), CC0 1.0 Universal (public domain). Textures removed and files repacked by tools/build-chars.mjs.
+Characters and animations: Animated Characters Protagonists by Kenney (kenney.nl), CC0 1.0 Universal (public domain). Repacked, and the skins turned into a recolour map, by tools/build-chars.mjs.

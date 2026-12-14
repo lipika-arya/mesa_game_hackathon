@@ -1,6 +1,7 @@
 node_modules/
-# Quaternius source packs (326 MB, one zip over GitHub's 100 MB limit). The game uses heist/assets/*.glb built from them.
+# character source packs. The game uses heist/assets/ built from kenney/ by heist/tools/build-chars.mjs.
 chracter/
+kenney/
 .claude/settings.local.json
 *.log
 .vercel
