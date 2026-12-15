@@ -675,6 +675,9 @@ The game is one codebase (`heist/index.html`) shipped three ways.
 | Touch controls: fixed joystick, SNEAK, JUMP, contextual ACTION, layout settings | Built; tested headless and in a phone-sized browser (portrait 375 x 812, landscape 812 x 375, left-handed, large buttons). Not yet tried on a real phone. |
 | Sitting, searching, kiosk, notebook, camera lock-on and alarm, jump detection | Built and tested headless on all 3 levels (`phase2` scenario) |
 | Guest conversations and reactions | Built; checked in a browser |
+| Android app | Built in CI (debug APK). Installed and launched on an Android 14 emulator: reaches the ready line and draws frames with no script errors, shows the welcome screen with bundled fonts, comes back after going to the home screen, stays running after Back. The emulator has no GPU (software rendering), so its frame rate says nothing about phones. Not yet tried on a real phone. |
+| iOS app | Built in CI for the iPhone simulator (unsigned). Installed and launched on a simulated iPhone: reaches the ready line with no script errors and shows the welcome screen. Not yet signed or tried on a real iPhone (needs Xcode and an Apple ID). |
+| Edge cases from the code review (two thumbs, joystick after a clue, shadows on Low) | Fixed and tested headless on all 3 levels (`edge` scenario) |
 | Sneak, stamina, hiding, coin throw, caught pose | Built and tested headless |
 | Guard personalities, search, backup, hot spots | Built |
 | Settings, disguises, achievements, new visual style | Built; settings and disguise tested headless |
