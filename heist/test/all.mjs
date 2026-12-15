@@ -12,7 +12,7 @@ const MEMS = {
   2: [{ first: { cashA: 2 } }, { powerFirst: 2 }, { distract: { vending: 2 } }],
   3: [{ first: { tiara: 2 } }, { powerFirst: 2 }, { caught: [[0, 2], [0.5, 2]] }],
 };
-const ALL = ['play', 'laser', 'idle', 'caught', 'controls', 'memory', 'fps', 'anim', 'api', 'apifail', 'abilities', 'perf', 'ui', 'sides', 'phase2', 'edge'];
+const ALL = ['play', 'laser', 'idle', 'caught', 'controls', 'memory', 'fps', 'anim', 'api', 'apifail', 'abilities', 'perf', 'ui', 'sides', 'phase2', 'edge', 'pacing'];
 const only = process.argv.slice(2);
 let failed = 0, ran = 0;
 for (const sc of only.length ? only : ALL) for (const lvl of [1, 2, 3]) {

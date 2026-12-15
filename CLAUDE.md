@@ -18,7 +18,7 @@ Not a git repository yet. Active code is in `heist/` and `heist-app/` only. Thes
 ```
 # heist/ (Node, ESM)
 npm install                 # @anthropic-ai/sdk (api/guard.mjs) + dev three@0.187.0 (test harness)
-npm test                    # test/brain.test.mjs, test-api.mjs, then test/all.mjs (54 headless game runs, ~8 min, no key)
+npm test                    # test/brain.test.mjs, test-api.mjs, then test/all.mjs (57 headless game runs, ~9 min, no key)
 node test/game.mjs 2 play   # one scenario on one level; MEM='{"heist.mem2":"..."}' seeds localStorage
 node test/all.mjs abilities # chosen scenarios on all 3 levels
 node test-api.mjs --live    # adds one real Claude call (needs ANTHROPIC_API_KEY)
@@ -85,7 +85,7 @@ There is no build step and no linter. The game runs by opening `heist/index.html
 - **Contract:** abort after 2.5 s, stop after 2 failures in a row. The local rules must keep the game fully playable without the API (the `apifail` scenario checks this).
 
 ### Distribution
-- **PWA:** `heist/manifest.webmanifest`, `heist/sw.js` (cache name `outguess-v7`; bump it when shipped files change) and icons. The service worker registers only over http(s) and not inside Capacitor.
+- **PWA:** `heist/manifest.webmanifest`, `heist/sw.js` (cache name `outguess-v9`; bump it when shipped files change) and icons. The service worker registers only over http(s) and not inside Capacitor.
 - **Native apps:** `heist-app/` wraps the same `index.html`. Never edit these, because `npm run sync` overwrites them: `www/`, `android/app/src/main/assets/public/`, `ios/App/App/public/`.
   - Android min SDK 26 with the VIBRATE permission.
   - iOS deployment target raised to 16.4, the minimum for import maps.

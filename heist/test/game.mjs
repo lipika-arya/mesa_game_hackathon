@@ -145,7 +145,9 @@ const S = {
     if (!(prog.best[L.id] > 0) || !mem[L.id] || mem[L.id].runs !== 1) fail('progress or memory not saved');
     console.log('  win, time left', G.time.toFixed(1), 'score', G.score);
     const achv = JSON.parse(store['heist.achv'] || '{}'); if (!achv.ghost || !achv.untouched) fail('achievements not awarded: ' + Object.keys(achv));
-    if (!/guard rules|Claude/.test(document.getElementById('resCard').innerHTML)) fail('no planner status on the result');
+    const res = document.getElementById('resCard').innerHTML;
+    if (/planner|Claude|local guard rules/i.test(res)) fail('technical planner wording shown to the player when the AI did not re-plan');
+    if (!/What the guards learned/.test(res)) fail('no guard-memory summary on the result');
   },
   laser() {
     if (!L.lasers) return;
@@ -294,12 +296,14 @@ const S = {
     }
     // a jump lifts the body and is noticed by a guard who sees it
     P().x = 0; P().z = 2; P().prevZ = 2; P().path = []; P().act = null; P().yaw = 0; step(0.2);
-    const g = H.guards()[0]; g.x = 0; g.z = -1; g.yaw = 0; g.scan = 0; g.state = 'pause'; g.t = 99; g.path = [];
-    G.safeT = 0; G.sus = 0; H.jump(); step(0.25);
+    const g = H.guards()[0]; g.x = 0; g.z = -1; g.yaw = 0; g.scan = 0; g.state = 'pause'; g.t = 99; g.path = []; g.half = 1.4; // wide view so his head scan cannot hide the jumps
+    G.safeT = 0; G.sus = 0; G.spotT = 0; H.jump(); step(0.25);
     if (!(P().jumpT > 0) || !(P().h.rig.position.y > 0.05)) fail('jump did not lift the player');
-    if (!(G.sus > 0)) fail('a guard watching did not notice the jump');
+    const livesJ = G.lives; let seenJ = false;
+    for (let k = 0; k < 4; k++) { step(0.7); H.jump(); seenJ ||= G.sus > 0 || g.state === 'chase' || G.lives < livesJ; } // one hop is shorter than the reaction delay; jumping about in view is not
+    if (!seenJ) fail('a guard watching did not notice repeated jumping');
     step(1); if (P().jumpT !== 0 || Math.abs(P().h.rig.position.y) > 0.01) fail('did not land');
-    stealth(); g.x = 8; g.z = 8;
+    stealth(); g.x = 8; g.z = 8; g.state = 'patrol'; step(2); P().handsUp = false; G.respawnT = 0; // jumping about in view may have got the thief caught: let the respawn finish
     // the notebook: reading a clue saves it, only what was found is shown
     const clue = H.interact.find(i => i.type === 'clue' && !i.done);
     if (clue) {
@@ -318,7 +322,7 @@ const S = {
     P().prevZ = P().z; P().path = []; G.safeT = 0; G.power = true; let locked = false;
     for (let i = 0; i < 12 * 60 && !locked; i++) { G.sus = 50; G.safeT = 0; for (const q of H.guards()) { q.x = 11; q.z = 8; q.path = []; q.state = 'pause'; q.t = 99; } frame(); locked = c.lockT > 0; }
     if (!locked) fail('camera never locked on');
-    G.sus = 80; frame(); frame();
+    G.sus = 90; frame(); frame();
     if (!(G.camAlarmT > 0) || !(G.strobeT > 0)) fail('camera did not raise the alarm');
     console.log('  sat, searched', (H.L.search || []).length, 'things, jumped, notebook ok, camera locked on and alarmed');
   },
@@ -341,6 +345,25 @@ const S = {
     H.setQuality('low'); H.arriveGuest(); const g = H.agents[H.agents.length - 1]; let cast = false; g.h.g.traverse(o => { if (o.isMesh && o.castShadow) cast = true; });
     if (cast) fail('a guest arriving on Low casts a shadow');
     H.setQuality('high');
+  },
+  // detection pacing: a short glance costs nothing, a brief steal in view warns ("?") but does not start a chase,
+  // and only staying in view while stealing gets you chased
+  pacing() {
+    const g = H.guards()[0], others = H.guards().slice(1); g.half = 1.4; // wide view: the guard's normal head scan must not hide the thief in this test
+    let spot = null; for (const [x, z] of [[0, 3], [-3, 3], [3, 3], [0, 5], [-6, 4], [6, 4]]) if (H.ok(...H.toCell(x, z)) && H.ok(...H.toCell(x, z - 3)) && H.lineSight(x, z - 3, x, z)) { spot = [x, z]; break; }
+    if (!spot) fail('no open spot for the pacing test');
+    const park = () => { for (const q of others) { q.x = 11; q.z = 8; q.path = []; q.state = 'pause'; q.t = 99; } for (const c of H.cams) c.lockT = 0; G.power = false; G.powerT = 99; }; // only this guard watches
+    const place = () => { P().x = spot[0]; P().z = spot[1]; P().prevZ = P().z; P().path = []; P().act = null; P().stealing = false; g.x = spot[0]; g.z = spot[1] - 3; g.yaw = 0; g.scan = 0; g.state = 'pause'; g.t = 99; g.path = []; park(); };
+    G.safeT = 0; G.sus = 0; G.spotT = 0; place();
+    for (let i = 0; i < 30; i++) { place(); frame(); } // half a second in view, standing still
+    if (G.sus > 0) fail('a half-second glance raised suspicion: ' + G.sus.toFixed(1));
+    G.sus = 0; G.spotT = 0; const loot = H.interact.find(i => i.type === 'loot' && !i.done);
+    const steal = sec => { for (let i = 0; i < sec * 60; i++) { place(); P().act = { it: loot, t: 0 }; P().stealing = true; frame(); P().act = null; } };
+    steal(1.5);     if (g.state === 'chase' || G.sus >= 65) fail('1.5 s of stealing in view already started a chase (suspicion ' + G.sus.toFixed(0) + ')');
+    if (!(G.sus > 0)) fail('stealing in plain view did not raise suspicion at all');
+    const lives0 = G.lives; let chased = false; for (let k = 0; k < 5 && !chased; k++) { steal(1); chased = g.state === 'chase' || G.lives < lives0 || G.state !== 'play'; }
+    if (!chased) fail('6.5 s of stealing in plain view never started a chase (suspicion ' + G.sus.toFixed(0) + ')'); // crowd cover can slow it, never stop it
+    console.log('  glance ok, 1.5 s steal warns, longer steal gets chased');
   },
   // every treasure can be used from any walkable side, not just its one stand point
   sides() {

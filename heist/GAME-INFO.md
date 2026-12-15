@@ -20,6 +20,9 @@ Each place is full of life: guests admire exhibits or queue at the counter, staf
 
 ---
 
+### The story thread
+Each level hides one **secret** in a piece of furniture (Museum: the staff cupboard; Bank: the filing cabinet; Palace: the study drawer). Searching it opens a card and files the secret in the notebook. Together they reveal that Victor Halden, owner of Meridian National Bank, insured the Crown, staged the thefts for the payout, and planned to sell the Sceptre. Every level ends with an epilogue on the win screen; finishing the Palace with all three secrets adds the true ending (Halden arrested at the airport). Each briefing says whether that level's secret has been found. Finding all three earns the **Snoop** achievement.
+
 ## 3. How a level flows
 
 1. **Welcome screen:** rules, level select (locked levels greyed out, best score and stars on each card), Play button.
@@ -42,7 +45,7 @@ There are two ways to move, and you can mix them freely.
 | Action | Touch / mouse | Keyboard |
 |---|---|---|
 | Move (joystick) | On touch screens a joystick sits at the bottom left (bottom right in left-handed mode): put your thumb on its pad and push. You can also press anywhere else and drag: a joystick appears under your finger and follows it past its edge. Lift your finger to stop. Settings can switch the fixed joystick off. | WASD or arrow keys |
-| Walk to a spot | Quick tap on the floor. The thief finds a path around obstacles. | - |
+| Walk to a spot | Quick tap on the floor. The thief finds a path around obstacles. A tap within about 48 px of something usable counts as tapping it. Tapping a spot inside a staff-only area (from outside it) only warns the first time ("Staff only: tap again to go in"); tap again within 2.5 s to go. | - |
 | Sneak | The round SNEAK button toggles a crouch that stays on (also when walking to a tapped spot) until you press it again or switch on RUN. Or push the joystick less than about halfway (the knob turns blue). Slow (45% of walking speed) but silent: guards build no suspicion from it. | Hold C while moving |
 | Run | Push the joystick all the way out (the knob turns pink), double-tap a spot, or switch on the round RUN button. Uses stamina. | Hold Shift |
 | Jump | The round JUMP button: a quick hop with a squat before and after. A guard or camera that sees it treats it like running. | J |
@@ -115,7 +118,7 @@ Searching takes 1.3 s and looks like stealing to anyone watching (rate 55). Each
   - **When caught:** a message says who saw you and what you were doing, for example "Officer Kim saw you stealing".
   - **Hands up:** the thief freezes with both hands raised for 1.1 s.
   - **Respawn:** then back at the entrance, blinking for about 2.5 s while nobody can catch you.
-- **Timer:** 4:00 on every level. It turns red under 30 seconds.
+- **Timer:** 5:30 (Museum), 5:30 (Bank), 6:30 (Palace). It turns red under 30 seconds.
 - **Win:** every treasure taken, then walk out of the exit.
 - **Lose:**
   - no lives left
@@ -123,7 +126,7 @@ Searching takes 1.3 s and looks like stealing to anyone watching (rate 55). Each
   - in the Bank, the 40 s lockdown closes before you are out
 
 ### Ways to get caught
-- Suspicion reaches 100% while the guard watching you is within 5 m. From further away, or when only a camera sees you, a full bar raises the alarm instead: "All units, intruder spotted!" and every guard within 14 m runs to your spot.
+- Suspicion reaches 100% while the guard watching you is within 4 m. From further away, or when only a camera sees you, a full bar raises the alarm instead: "All units, intruder spotted!" and every guard within 14 m runs to your spot.
 - The first time suspicion passes 60% a warning pops up: "They are onto you! Break line of sight: hide behind a plant, slip into a crowd, or get out of their cone."
 - A chasing guard reaches you.
 - You cross a laser while it is on. Power cuts turn lasers off in the Museum and the Bank; the Palace treasury lasers have a backup battery and only the seal levers turn them off.
@@ -132,22 +135,22 @@ Searching takes 1.3 s and looks like stealing to anyone watching (rate 55). Each
 
 ## 6. The suspicion system
 
-The bar at the top shows how suspicious you look. **It only rises while a guard or a camera can see you.**
+The bar at the top shows how suspicious you look. **It only rises while a guard or a camera can see you, and only after they have watched you for a moment:** 0.7 s for a guard, 1 s for a camera on its own. The guard's "?" and an orange cone show that they have started to notice you, so a glance as you pass costs nothing and stepping out of view in time is free.
 
 | You are | Suspicion per second |
 |---|---|
-| Stealing or using an object (levers and keypads too) | 75 |
-| Searching a cupboard, drawer or cabinet | 55 |
+| Stealing or using an object (levers and keypads too) | 50 |
+| Searching a cupboard, drawer or cabinet | 38 |
 | Reading a clue, checking the visitor kiosk, sitting down | 0 (it looks like what guests do) |
-| Hiding behind a plant, when a guard is within 1.6 m | 60 |
-| In a staff-only area | 55 (28 while sneaking) |
-| Running or jumping | 45 |
-| Walking | 3 |
+| Hiding behind a plant, when a guard is within 1.6 m | 40 |
+| In a staff-only area (red diagonal stripes on the floor) | 32 (12 while sneaking) |
+| Running or jumping | 30 |
+| Walking | 2 |
 | Sneaking | 0 |
 | Standing still, or seated on a bench | 0 |
 
 - **Distance:** the closer the guard, the faster it fills: x1.5 right next to them, down to x0.6 at the edge of their sight (cameras x1).
-- **Level multiplier:** the rate is multiplied by 1.0 (Museum), 1.1 (Bank), 1.2 (Palace).
+- **Level multiplier:** the rate is multiplied by 1.0 (Museum), 1.0 (Bank), 1.1 (Palace).
 - **Crowd cover:**
 
   | Situation | Rate |
@@ -157,7 +160,7 @@ The bar at the top shows how suspicious you look. **It only rises while a guard 
   | Inside a dancing group (Palace), not running or stealing | 10% |
 
   Guards and bank tellers do not count as cover.
-- **Out of sight:** suspicion drops by 14 per second (30 while hidden).
+- **Out of sight:** suspicion drops by 18 per second (30 while hidden).
 - **Hiding:** behind a plant, guards only see you from 1.6 m or closer (2.6 m once they have learned you hide there) and cameras do not see you. You cannot start hiding while a guard is chasing you or watching you with suspicion over 15.
 
 | Level | Label | Colour |
@@ -197,7 +200,7 @@ The bar at the top shows how suspicious you look. **It only rises while a guard 
   5. Shut the system down at the console, take the vault documents.
   6. Get out within 40 seconds.
 - **Security:**
-  - Officers Kim, Vega and Diaz
+  - Officers Kim, Vega and Diaz (Vega patrols only the right half behind the counter)
   - 2 cameras watching the teller area
   - lasers on the vault
   - staff-only areas: everything behind the counter, and the security room
@@ -237,11 +240,11 @@ The bar at the top shows how suspicious you look. **It only rises while a guard 
 
 ### What they do
 - **Patrol:** each guard walks a route, pausing at each stop and turning their head to scan.
-- **Investigate:** a guard who sees you with suspicion over 20 walks to where you are. A yellow "?" appears over their head and the torch comes up.
+- **Investigate:** a guard who sees you with suspicion over 25 walks to where you are. A yellow "?" appears over their head and the torch comes up.
 - **Search:** if you are gone when they get there, they sweep 2 or 3 points around the spot, scanning, before going back to patrol.
 - **Never stuck:** a guard who barely moves for over a second (wedged in a crowd or a corner) plans a new path, and gives up on that target if still stuck. Guards push through crowds; guests step aside for them.
 - **Hot spots:** places where you were seen in the last 45 s. A guard finishing a pause has a 30% chance to go back and check one within 12 m.
-- **Chase:** a guard who sees you with suspicion over 45 shouts on the radio and runs after you at 2.3 m/s. A red "!" appears. They follow you while you stay in sight; once they lose you for 4 s they say so on the radio, go to the last place they saw you and search there. They do not know where you are when they cannot see you.
+- **Chase:** a guard who sees you with suspicion over 65 shouts on the radio and runs after you at 2.3 m/s. A red "!" appears. They follow you while you stay in sight; once they lose you for 4 s they say so on the radio, go to the last place they saw you and search there. They do not know where you are when they cannot see you.
 - **Backup:** when a chase starts, the nearest free guard within 15 m radios that they are covering the exit and moves between you and it (at most every 8 s).
 - **Personalities:**
 
@@ -263,12 +266,12 @@ The bar at the top shows how suspicious you look. **It only rises while a guard 
 - **Vision cone:** 6.5 m (Museum), 6.8 m (Bank), 7.2 m (Palace), about 70 degrees wide, drawn on the floor.
 - **Blocked by:** walls, pillars, statues and closed doors.
 - **Power cut:** guards see only 60% as far.
-- **Cone colour:** pale yellow (calm), amber (noticed you), red (alarmed).
+- **Cones:** a tinted fill that fades towards its far end plus a crisp outline, drawn with normal blending so it reads on the bright floors. Guards: warm yellow (calm), orange (noticed you), red (alarmed). Cameras: red, orange while tracking you, deep red once suspicion passes 45.
 
 ### Security cameras
 - High on the walls, sweeping back and forth, 8 m range in a narrow red cone.
 - **Lock-on:** a camera that sees you do anything odd (or sees you while suspicion is over 25) stops sweeping and turns to follow you for 3 s, as far as its mount allows (about 55 degrees either side). Its tally light stays on and its cone turns amber, then red once suspicion passes 45.
-- **Camera alarm:** a camera locked on to you while suspicion is 70 or more rings the alarm (bell, strobes, shake), counts as an alarm for stars and sends the nearest guard to your spot. Once every 15 s at most.
+- **Camera alarm:** a camera locked on to you while suspicion is 85 or more rings the alarm (bell, strobes, shake), counts as an alarm for stars and sends the nearest guard to your spot. Once every 15 s at most.
 - **Lasers:** walking through a live beam trips them: the beams flicker, the alarm strobes flash, and you are caught. Moves that teleport you (respawn, sitting, hiding) never count as crossing a beam.
 - **Alarm bells:** the strobes flash while any alarm or lockdown is on.
 - Switch off during a power cut.
@@ -332,7 +335,7 @@ Next time you play that level, the game finds your strongest habit and one guard
 
 **Disguises:** stars across all levels unlock outfits on the welcome screen: Black tie (start), Evening gown (3 stars), Ivory jacket (6), Golden mask (9). Picking one dresses the thief straight away.
 
-**Achievements (8):** Ghost (no alarm), Untouchable (no life lost), Magpie (every coin), Quick hands (over 60 s left), Wallflower (hide 3 times in one heist), Sleight of hand (lure a guard with a coin), Outsmarted (win after the guards changed plans), Grand finale (beat the Palace Ball). New ones appear on the result screen; all 8 show on the welcome screen.
+**Achievements (9):** Ghost (no alarm), Untouchable (no life lost), Magpie (every coin), Quick hands (over 60 s left), Wallflower (hide 3 times in one heist), Sleight of hand (lure a guard with a coin), Outsmarted (win after the guards changed plans), Grand finale (beat the Palace Ball), Snoop (find all 3 secrets). New ones appear on the result screen; all 9 show on the welcome screen.
 
 The result screen shows the score breakdown, times spotted, lives left and your previous best. Best score and stars are saved per level.
 
@@ -543,7 +546,9 @@ People push gently apart so they never overlap. Dancers and tellers hold their p
 - **Puzzle props:**
   - **Painting plaques (Museum):** brass plates under paintings.
   - **Sticky note (Bank), royal letter with a red wax seal (Palace):** lying on the desks.
-  - **Clues glint gold** until read.
+  - **Markers:** a gold "?" bobs over every unread clue and a green "!" over a keypad or lever set once you know its code or order. They keep the same size on screen and show through walls, so clues can be found by looking.
+- **Staff-only floors:** red diagonal stripes mark every staff-only area.
+- **Power cut countdown:** the NEXT STEP panel counts the seconds down; 3 s before the power returns a warning flashes ("Power back in 3") with a beep each second.
   - **Keypad:** dark wall box with a green screen, brass keys and a red light that turns green.
   - **Levers:** grey wall plates with a brass handle and red knob, a gold label (A to C, I to IV) above, and a light that turns amber when pulled in the right order and green when the sequence is done.
 - **Walls:** plaster above a panelled dado (raised panel frames every ~1.3 m), a chair rail and a dark skirting board.
@@ -689,7 +694,7 @@ The game is one codebase (`heist/index.html`) shipped three ways.
 | Android project | Built and synced; APK built by GitHub Actions (`.github/workflows/android.yml`) |
 | iOS project | Built and synced; app not built yet (needs a Mac with Xcode) |
 | Claude guard planner and RAG | Wired in and tested headless with a fake server (success, failures, timeouts). Live call needs the deployed key. The apps call the Vercel function once `APP_API` holds its address; the function accepts the apps' origins (CORS). |
-| Interactive tutorial | Built: first Museum run, 7 steps in the hint panel (move, stay unseen, hide, steal, find the clue, use your notes, escape), Skip button; tested headless |
+| Interactive tutorial | Built: first Museum run, 6 steps in the hint panel (move, stay unseen, hide, steal, find the clue, use your notes), then the NEXT STEP panel takes over; Skip button; played through by hand |
 | Sound and music | Built (procedural); code paths tested headless, not yet heard on a device |
 | Tested on a real phone | Not yet |
 | Deployed on Vercel | Not yet |

@@ -39,7 +39,7 @@ html,body{height:100%;overflow:hidden;background:#efe8dc;font-family:Manrope,sys
 #radio .av{width:32px;height:32px;border-radius:50%;background:#fff7e6;border:2px solid var(--goldl);flex:none;display:grid;place-items:center}
 #radio b{display:block;font-size:11px;color:var(--gold);letter-spacing:.8px}
 #radio span{font-size:14px;line-height:1.25;color:var(--ink)}
-#hint{position:fixed;left:max(10px,env(safe-area-inset-left));right:calc(max(12px,env(safe-area-inset-right)) + 76px);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 150px);font-size:15px;line-height:1.4;padding:10px 14px;display:none;pointer-events:none;max-width:460px;color:var(--ink)}
+#hint{position:fixed;left:max(10px,env(safe-area-inset-left));right:calc(max(12px,env(safe-area-inset-right)) + 76px);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 150px);font-size:14px;line-height:1.4;padding:8px 12px;display:none;pointer-events:none;max-width:400px;color:var(--ink)}
 #hint b{display:block;font:800 10px Manrope,sans-serif;letter-spacing:1.6px;color:var(--gold);margin-bottom:2px}
 #hint button{pointer-events:auto;float:right;margin:-2px -4px 0 8px;padding:3px 9px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--gold);font:800 10px Manrope,sans-serif;letter-spacing:1px;display:none}
 #hint.tut button{display:block}
@@ -123,6 +123,7 @@ html,body{height:100%;overflow:hidden;background:#efe8dc;font-family:Manrope,sys
 .rules{list-style:none;text-align:left;margin:14px 0;display:grid;gap:9px}
 .rules li{display:flex;gap:10px;font-size:14.5px;line-height:1.35;color:var(--ink2)}
 .rules strong{color:var(--ink)}
+.rules small.keys{display:block;margin-top:3px;font-size:12px;color:var(--mute)}@media (pointer:coarse){.rules small.keys{display:none}}
 .rules b{flex:none;width:23px;height:23px;border-radius:50%;background:linear-gradient(180deg,#efd590,#c99d48);color:#24190a;display:grid;place-items:center;font-size:12px}
 .btn{border:0;border-radius:13px;padding:14px 18px;font:800 15px Manrope,sans-serif;letter-spacing:.6px;color:#24190a;background:linear-gradient(180deg,#efd590,#c99d48);box-shadow:0 4px 0 #8a6d2f,0 10px 20px rgba(48,34,12,.18);cursor:pointer;width:100%}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #8a6d2f}
@@ -138,6 +139,7 @@ html,body{height:100%;overflow:hidden;background:#efe8dc;font-family:Manrope,sys
 .best{font-size:13px;color:var(--mute)}.best.new{color:var(--ok);font-weight:700}
 .tbl{width:100%;font-size:14px;margin:10px 0;border-collapse:collapse}.tbl td{padding:4px 0;color:var(--ink2);border-bottom:1px solid rgba(34,28,46,.06)}.tbl td:last-child{text-align:right;color:var(--ink);font-weight:700}
 .tbl tr.bonus td{color:var(--ok)}
+.story{text-align:left;margin:10px 0;padding:12px 14px;border-radius:12px;background:#1d1830;color:#efe6d2;font:500 14px/1.5 Manrope,sans-serif}.story small{color:#c9b98f}.story b{color:#ffd166;font-weight:700}
 .learn{text-align:left;margin-top:10px;padding:11px 12px;border-radius:12px;background:rgba(168,130,47,.07);border:1px solid var(--line);font-size:14px;line-height:1.45;color:var(--ink2)}
 .learn b{color:var(--gold)}
 .tip{text-align:left;margin:10px 0;padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.4;color:var(--ink2);background:rgba(17,138,178,.07);border:1px solid rgba(17,138,178,.28)}
@@ -181,7 +183,7 @@ html,body{height:100%;overflow:hidden;background:#efe8dc;font-family:Manrope,sys
 </div>
 <div id="radio" class="panel"><div class="av"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#d4af5f" d="M7 4h2v4h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2zm2 8v2h6v-2zm0 4v2h6v-2z"/></svg></div><div><b id="rName"></b><span id="rText"></span></div></div>
 <div id="hint" class="panel"><button id="tutSkip">SKIP</button><b id="hintL">NEXT STEP</b><span id="hintT"></span><div id="hintN"></div></div>
-<div id="note" class="panel" role="dialog" aria-label="Clue"><small>CLUE FOUND</small><div id="noteTitle"></div><p id="noteText"></p><p id="noteMeans"></p><button id="noteOk" class="btn">Got it</button></div>
+<div id="note" class="panel" role="dialog" aria-label="Clue"><small id="noteKick">CLUE FOUND</small><div id="noteTitle"></div><p id="noteText"></p><p id="noteMeans"></p><button id="noteOk" class="btn">Got it</button></div>
 <div id="pad" class="panel" role="dialog" aria-label="Keypad"><div id="padTitle"></div><div id="padShow"></div><div id="padKeys"></div></div>
 <div id="ctl">
 <button id="actBtn"></button>
@@ -202,8 +204,8 @@ html,body{height:100%;overflow:hidden;background:#efe8dc;font-family:Manrope,sys
   <h2>The Gala Heist</h2>
   <p>You are a thief dressed as a guest. Pull off three heists. The guards remember how you play and change their plans.</p>
   <ul class="rules">
-    <li><b>1</b><span>Move with the <strong>joystick</strong> (bottom left, or drag anywhere), or <strong>tap</strong> a spot to walk there. <strong>SNEAK</strong> crouches, <strong>JUMP</strong> hops (guards notice). Push the stick a little to <strong>sneak</strong> (silent but slow), all the way or switch on RUN to run. Running is loud and uses stamina. Hide behind <strong>potted plants</strong>, and <strong>THROW</strong> a coin you picked up to pull a guard away. Pinch or scroll to zoom. (Keyboard: WASD or arrows, Shift run, C sneak, J jump, E act, Q throw, N notebook, + and - zoom.)</span></li>
-    <li><b>2</b><span>Tap a treasure, or press the action button next to it, to steal it. Do it when guards look away, or hide in a crowd.</span></li>
+    <li><b>1</b><span>Move with the <strong>joystick</strong> or <strong>tap</strong> where to go. <strong>SNEAK</strong> is silent, <strong>RUN</strong> is fast but loud. Stay out of the guards' <strong>yellow cones</strong> and the cameras' <strong>red</strong> ones.<small class="keys">Keyboard: WASD to move, Shift run, C sneak, J jump, E act, Q throw a coin, N notebook.</small></span></li>
+    <li><b>2</b><span>Tap a treasure to steal it. Do it when no cone is on you, or from inside a crowd. Hide behind <strong>plants</strong>, throw <strong>coins</strong> to lure guards, read the gold <strong>?</strong> clues to crack the locks.</span></li>
     <li><b>3</b><span>Every level adds a new trick: power cuts, keycards and distractions, dancers and locked doors.</span></li>
     <li><b>4</b><span>3 lives per level. Take everything, then escape before the time runs out.</span></li>
   </ul>
@@ -268,7 +270,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 // What changes: theme, props, treasures, security, guards and the new mechanic.
 const LEVELS = [
   {
-    id: 1, name: 'Museum Gala', diff: 'Easy', time: 240, guardRange: 6.5, susMul: 1, tutorial: true,
+    id: 1, name: 'Museum Gala', diff: 'Easy', time: 330, guardRange: 6.5, susMul: 1, tutorial: true,
     story: 'A charity gala at the city museum. Three famous gems and the Crown are on show tonight.',
     mission: ['Steal the 3 gems from their glass cases', 'Read the 3 painting plaques to piece together the vault code', 'Type the code on the vault keypad to open the gate', 'Cut the power at the fuse box and take the Crown', 'Walk out through the exit'],
     tip: '<b>Learn the basics:</b> stand near other guests to hide. Guards only get suspicious when you act strange in their view. Reading a plaque looks innocent; a wrong code does not.',
@@ -295,7 +297,9 @@ const LEVELS = [
     ],
     power: { model: 'fuse', name: 'Fuse box', x: -11.8, z: -5, sx: -11, sz: -5, uses: 99, T: 12, cool: 20 },
     distract: [],
-    search: [{ id: 'cupboard', name: 'Staff cupboard', model: 'cupboard', x: -11.73, z: -2.9, sx: -10.95, sz: -2.9, gives: 'coins', n: 3 },
+    secret: { title: "Curator's memo", text: 'Stamped CONFIDENTIAL: "Mr Victor Halden of Meridian National Bank insured the Crown for ten times its value last week. Keep this quiet."' },
+    epilogue: "By morning the Crown is the talk of the city. Strangely, the museum's insurer has already paid out, into an account at Meridian National Bank.",
+    search: [{ id: 'cupboard', name: 'Staff cupboard', model: 'cupboard', x: -11.73, z: -2.9, sx: -10.95, sz: -2.9, gives: 'coins', n: 3, secret: true },
       { id: 'kiosk', name: 'Visitor kiosk', model: 'kiosk', x: -9.5, z: 8.25, sx: -9.5, sz: 7.4, gives: 'rota' }],
     lasers: { z: -10.1, half: 2.8 },
     cams: [{ x: 11.4, z: -8.4, lx: 7, lz: -3 }],
@@ -309,7 +313,7 @@ const LEVELS = [
     pois: [],
   },
   {
-    id: 2, name: 'Bank Lobby', diff: 'Medium', time: 240, guardRange: 6.8, susMul: 1.1,
+    id: 2, name: 'Bank Lobby', diff: 'Medium', time: 330, guardRange: 6.4, susMul: 1.0,
     story: 'Meridian National Bank, late opening night. The vault documents prove the owner is a crook.',
     mission: ['Grab the 2 cash bags behind the counter', 'Steal the access card from the manager desk, and read the sticky note beside it', 'Open the security room and flip the 3 breakers in the right order', 'Shut the system down at the console and take the vault documents', 'Get out within 40 s, before the lockdown'],
     tip: '<b>New: distractions.</b> Kick the vending machine or jam the ATM. Nearby guards walk over to check it, so you can slip behind the counter.',
@@ -339,13 +343,15 @@ const LEVELS = [
     distract: [{ id: 'vending', model: 'vending', name: 'Vending machine', verb: 'KICK', x: -11.55, z: 1, sx: -10.7, sz: 1 },
       { id: 'atm', model: 'atm', name: 'ATM', verb: 'JAM', x: 11.6, z: -1, sx: 10.8, sz: -1 }],
     search: [{ id: 'deskdrawer', name: 'Desk drawer', model: 'drawer', x: -9.68, z: 5.45, sx: -9.68, sz: 6.1, gives: 'coins', n: 3 },
-      { id: 'filing', name: 'Filing cabinet', model: 'locker', x: -11.75, z: 3.3, sx: -11.0, sz: 3.3, gives: 'rota' }],
+      { id: 'filing', name: 'Filing cabinet', model: 'locker', x: -11.75, z: 3.3, sx: -11.0, sz: 3.3, gives: 'rota', secret: true }],
+    secret: { title: 'Transfer slip', text: '4,000,000 moved from "Museum insurance claims" to "Palace Restoration Trust". Signed: V. Halden.' },
+    epilogue: 'The documents make every front page: Victor Halden, owner of Meridian, staged thefts to collect the insurance. He was last seen arriving at the Royal Palace for tonight\'s ball.',
     lasers: { z: -8.8, half: 2.8 },
     lockdown: 40,
     cams: [{ x: -11.4, z: -8.4, lx: -4, lz: -5 }, { x: 11.4, z: -8.4, lx: 4, lz: -5 }],
     guards: [
       { name: 'Officer Kim', route: [[-10, 7], [-3, 7.2], [5.8, 7.2], [5.8, 0.5], [-2, 0.8], [-10, -1.5]] },
-      { name: 'Officer Vega', route: [[-10.5, -6.5], [-3, -7.6], [3, -7.6], [10.5, -6.5]] },
+      { name: 'Officer Vega', route: [[1.5, -7.6], [6, -7.6], [10.5, -6.5], [10.5, -7.8]] }, // right half behind the counter; the left bag is yours if you watch the camera
       { name: 'Officer Diaz', route: [[-10, -2.6], [-6.5, 2.5], [0, 2.4], [6.4, -2.6], [0, -2.4]] },
     ], hunter: 2,
     restricted: [[-12, -13, 12, -4.5], [7.5, 2, 12, 9]],
@@ -354,7 +360,7 @@ const LEVELS = [
     pois: [[-6, -2.6, -6, -4], [-2, -2.6, -2, -4], [2, -2.6, 2, -4], [6, -2.6, 6, -4], [-10.3, 3, -12, 3], [-7.6, 6.6, -9, 5], [0, 1.2, 0, -4], [3.6, 1, 8, 1], [-3.6, 1.2, -8, 1], [-8, -1.2, -12, -1.2]],
   },
   {
-    id: 3, name: 'Palace Ball', diff: 'Hard', time: 240, guardRange: 7.2, susMul: 1.2,
+    id: 3, name: 'Palace Ball', diff: 'Hard', time: 390, guardRange: 7.0, susMul: 1.1,
     story: 'A royal ball. The Royal Sceptre sits in a locked treasury, watched by the best guards in the country.',
     mission: ['Steal the Tiara and the Necklace', "Take the royal keys and read the letter in the King's study (back left)", 'Unlock the treasury door', 'Pull the 4 laser seals around the ballroom in the order the letter gives', 'Cut the power to blind the cameras (2 uses only), take the Sceptre and escape'],
     tip: '<b>New: join the dancers.</b> Walking inside a dancing group hides you almost completely. The treasury lasers run on a backup battery: only the seal levers turn them off.',
@@ -377,7 +383,10 @@ const LEVELS = [
     ],
     power: { model: 'fuse', name: 'Breaker', x: 11.8, z: -6, sx: 11, sz: -6, uses: 2, T: 12, cool: 25 },
     distract: [{ id: 'champagne', model: 'champagne', name: 'Champagne tower', verb: 'TOPPLE', x: -4.5, z: 7.4, sx: -4.5, sz: 6.2 }],
-    search: [{ id: 'studydrawer', name: 'Study drawer', model: 'drawer', x: -9.75, z: -6.68, sx: -9.12, sz: -6.68, gives: 'rota' },
+    secret: { title: 'A letter to the treasurer', text: '"The Sceptre leaves the treasury after the ball. My buyer is waiting at the airport. Burn this. V. Halden"' },
+    epilogue: "The Sceptre never reaches Halden's buyer. At dawn it is found on the steps of police headquarters, beside the vault documents and a card that says only: OUTGUESS.",
+    trueEnding: 'With the three secrets from your notebook in the same envelope, Halden is arrested at the airport before noon. Nobody ever finds out who the thief was.',
+    search: [{ id: 'studydrawer', name: 'Study drawer', model: 'drawer', x: -9.75, z: -6.68, sx: -9.12, sz: -6.68, gives: 'rota', secret: true },
       { id: 'sideboard', name: 'Sideboard', model: 'cupboard', x: 11.73, z: -1.9, sx: 10.95, sz: -1.9, gives: 'coins', n: 3 }],
     lasers: { z: -10.1, half: 2.8, backup: true, off: 'seals' },
     puzzle: [
@@ -782,6 +791,8 @@ function atlasGeo(pw, ph, draw, cw = 504, ch = 376) {
   for (let i = 0; i < uv.count; i++) uv.setXY(i, (cx + uv.getX(i) * cw) / 2048, 1 - (cy + (1 - uv.getY(i)) * ch) / 1536);
   return g;
 }
+// objective markers keep the same size on screen at any distance or zoom (about 5% of the screen height)
+function markerSprite(ch, color) { const m = textSprite(ch, color, 1); m.material.sizeAttenuation = false; m.scale.set(0.07, 0.07, 1); return m; }
 const labelSprite = (text, bg, fg, sw, sh) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTex(text, bg, fg) })); s.scale.set(sw, sh, 1); return s; };
 const QUES = textSprite('?', '#ffd166').material.map, EXCL = textSprite('!', '#ff3b5c').material.map;
 
@@ -938,7 +949,7 @@ const PROP = {
     }
     for (let i = 0; i < 4; i++) add(new THREE.Mesh(new THREE.IcosahedronGeometry(rand(0.2, 0.26), 2), LEAF_M[i % 3]), x + rand(-0.12, 0.12), 1.05 + i * 0.16, z + rand(-0.12, 0.12));
     obstacle('c', x, z, 0.38, 0, false);
-    interact.push({ id: 'plant' + interact.filter(i => i.type === 'hide').length, type: 'hide', name: 'Potted plant', x, z, sx: x, sz: z, dur: 0.5, hit: add(new THREE.Mesh(box(1, 1.6, 1), hitMat), x, 0.8, z, false), done: false });
+    interact.push({ id: 'plant' + interact.filter(i => i.type === 'hide').length, type: 'hide', name: 'Potted plant', x, z, sx: x, sz: z, dur: 0.5, hit: add(new THREE.Mesh(box(0.7, 1.6, 0.7), hitMat), x, 0.8, z, false), done: false }); // snug, so taps on the floor beside it still walk
   },
   statue(x, z) {
     // classical robed figure on a moulded plinth
@@ -1098,6 +1109,19 @@ for (const [x, z, w, d] of L.walls) {
   add(new THREE.Mesh(box(w + 0.05, 0.13, d + 0.05), SKIRT), x, 0.065, z, false);
   add(new THREE.Mesh(box(w + 0.03, 0.05, d + 0.03), TRIM), x, 0.9, z, false);
   obstacle('b', x, z, w, d, true);
+}
+
+// staff-only floor: faint red diagonal stripes, so players can see where being seen turns serious
+let STRIPE_M = null;
+{
+  const stripe = canvasTex(64, 64, (x) => { x.strokeStyle = 'rgba(200,30,50,1)'; x.lineWidth = 9; for (let i = -64; i < 128; i += 22) { x.beginPath(); x.moveTo(i, 64); x.lineTo(i + 64, 0); x.stroke(); } });
+  stripe.wrapS = stripe.wrapT = THREE.RepeatWrapping;
+  for (const [x1, z1, x2, z2] of L.restricted) {
+    const cx = clamp(x1, -11.9, 11.9), cz = clamp(z1, -12.9, 8.9), ex = clamp(x2, -11.9, 11.9), ez = clamp(z2, -12.9, 8.9), w = ex - cx, d = ez - cz;
+    const g = new THREE.PlaneGeometry(w, d), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / 0.9, uv.getY(i) * d / 0.9); // tile in world size, one shared material
+    const m = new THREE.Mesh(g, STRIPE_M ||= new THREE.MeshBasicMaterial({ map: stripe, transparent: true, opacity: 0.22, depthWrite: false }));
+    m.rotation.x = -Math.PI / 2; m.position.set(cx + w / 2, 0.02, cz + d / 2); scene.add(m);
+  }
 }
 
 // ================= doors =================
@@ -1347,7 +1371,7 @@ for (const d of L.search || []) {
   if (obj.isGroup) bake(obj); // moves as one piece: one mesh per material
   if (fw) { const side = Math.abs(Math.sin(yaw)) > 0.5; obstacle('b', d.x, d.z, side ? fd : fw, side ? fw : fd, false); }
   const hit = add(new THREE.Mesh(box(0.9, 2, 0.9), hitMat), (d.x + d.sx) / 2, 1, (d.z + d.sz) / 2, false);
-  interact.push({ id: d.id, type: d.model === 'kiosk' ? 'terminal' : 'search', name: d.name, gives: d.gives, n: d.n || 0, x: d.x, z: d.z, sx: d.sx, sz: d.sz, dur: d.model === 'kiosk' ? 0.8 : 1.3, obj, hit, openK: 0, openFn, cd: 0, done: false });
+  interact.push({ id: d.id, type: d.model === 'kiosk' ? 'terminal' : 'search', name: d.name, gives: d.gives, n: d.n || 0, secret: !!d.secret, x: d.x, z: d.z, sx: d.sx, sz: d.sz, dur: d.model === 'kiosk' ? 0.8 : 1.3, obj, hit, openK: 0, openFn, cd: 0, done: false });
 }
 // the guards' current rounds as dashed lines on the floor, one colour per guard, for a while
 const routeLines = [];
@@ -1383,7 +1407,7 @@ for (const d of PZ) {
   if (d.type === 'clue') {
     if (d.model === 'plaque') { part(box(0.36, 0.17, 0.03), BRASS); part(box(0.28, 0.025, 0.035), DARK, 0, 0.03); part(box(0.22, 0.02, 0.035), DARK, 0, -0.02); }
     else { part(box(0.2, 0.006, d.model === 'letter' ? 0.27 : 0.2), M(d.model === 'letter' ? 0xf6efe0 : 0xffe066, { roughness: 0.9 })); if (d.model === 'letter') part(new THREE.CylinderGeometry(0.03, 0.03, 0.012, 12), M(0xa4133c), 0, 0.006, 0.06); }
-    glow = glowSprite(new THREE.Color(0.9, 0.75, 0.35), 0.45); glow.position.set(d.x, y + 0.12, d.z); scene.add(glow);
+    glow = markerSprite('?', '#ffd166'); glow.position.set(d.x + (d.sx - d.x) * 0.25, y + 0.75, d.z + (d.sz - d.z) * 0.25); glow.userData.y = glow.position.y; scene.add(glow); // a bobbing "?" over every unread clue, seen through walls
   } else if (d.type === 'keypad') {
     part(box(0.28, 0.4, 0.06), DARK);
     part(new THREE.PlaneGeometry(0.2, 0.07), glowS(0.25, 1.2, 0.9), 0, 0.12, 0.031);
@@ -1397,8 +1421,10 @@ for (const d of PZ) {
     led = part(new THREE.SphereGeometry(0.025, 8, 6), glowMat(2.5, 0.2, 0.2), 0, -0.17, 0.03);
     const s = textSprite(d.label, '#ffd166', d.label.length > 2 ? 0.52 : 0.44); const dl = Math.hypot(d.sx - d.x, d.sz - d.z) || 1; s.position.set(d.x + (d.sx - d.x) / dl * 0.25, y + 0.55, d.z + (d.sz - d.z) / dl * 0.25); scene.add(s);
   }
+  let mark = null;
+  if (d.type !== 'clue') { mark = markerSprite('!', '#06d6a0'); const dl = Math.hypot(d.sx - d.x, d.sz - d.z) || 1; mark.position.set(d.x + (d.sx - d.x) / dl * 0.3, y + (d.type === 'switch' ? 1.0 : 0.7), d.z + (d.sz - d.z) / dl * 0.3); mark.visible = false; scene.add(mark); } // shows once you know the code or order
   const hit = add(new THREE.Mesh(box(1, 2.4, 1), hitMat), (d.x + d.sx) / 2, 1.2, (d.z + d.sz) / 2, false);
-  interact.push({ ...d, dur: d.type === 'clue' ? 0.8 : d.type === 'keypad' ? 0.4 : 0.7, hit, obj, led, glow, on: false, done: false }); // only obj, led and glow change, so the rest merges
+  interact.push({ ...d, mark, dur: d.type === 'clue' ? 0.8 : d.type === 'keypad' ? 0.4 : 0.7, hit, obj, led, glow, on: false, done: false }); // only obj, led and glow change, so the rest merges
 }
 const ORD = ['1st', '2nd', '3rd', '4th', '5th'];
 function clueText(it) {
@@ -1473,11 +1499,18 @@ if (L.lasers) {
 
 // ================= cameras + vision cones =================
 const CAM_W = M(0xe8eaed, { roughness: 0.4, metalness: 0.2 });
+// Vision cones must read on bright cream and white floors: a tinted fill (normal blending, so it darkens and tints
+// instead of adding light that vanishes on white) fading towards the far end, plus a crisp outline. setCone() recolours both.
+const CONE_FADE = canvasTex(128, 128, (x) => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.75, 'rgba(255,255,255,.75)'); g.addColorStop(1, 'rgba(255,255,255,.35)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); });
 function coneMesh(range, half, color) {
   const g = new THREE.Group();
-  const m = new THREE.Mesh(new THREE.CircleGeometry(range, 28, -Math.PI / 2 - half, half * 2), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.13, depthWrite: false, blending: THREE.AdditiveBlending }));
-  m.rotation.x = -Math.PI / 2; m.position.y = 0.03; g.add(m); g.userData.mesh = m; return g;
+  const m = new THREE.Mesh(new THREE.CircleGeometry(range, 28, -Math.PI / 2 - half, half * 2), new THREE.MeshBasicMaterial({ color, alphaMap: CONE_FADE, transparent: true, opacity: 0.3, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; m.position.y = 0.03; g.add(m); g.userData.mesh = m;
+  const pts = [new THREE.Vector3(0, 0, 0)]; for (let i = 0; i <= 20; i++) { const a = -half + half * 2 * i / 20; pts.push(new THREE.Vector3(Math.sin(a) * range, 0, Math.cos(a) * range)); } pts.push(new THREE.Vector3(0, 0, 0));
+  const edge = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.85, depthWrite: false })); edge.position.y = 0.035; g.add(edge); g.userData.edge = edge;
+  return g;
 }
+function setCone(cone, hex, opacity = 0.3) { const m = cone.userData.mesh.material; if (m.userData.hex === hex && m.opacity === opacity) return; m.userData.hex = hex; m.color.set(hex); m.opacity = opacity; cone.userData.edge.material.color.set(hex); }
 const cams = L.cams.map(c => {
   const range = c.range || 8, half = c.half || 0.3, base = Math.atan2(c.lx - c.x, c.lz - c.z);
   // CCTV: a wall bracket, a pan joint, and a tilted housing with a sun hood, lens and tally light
@@ -1995,7 +2028,7 @@ function line(pool) { if (!bags[pool] || !bags[pool].length) { const b = bags[po
 const bubbles = [0, 1, 2, 3].map(i => ({ el: document.getElementById('bub' + i), a: null, t: 0 }));
 const _vb2 = new THREE.Vector3();
 function say(a, text, sec = 2.8, shout = false) {
-  if (!a || !text || !agents.includes(a)) return false;
+  if (!a || !text || !agents.includes(a) || bubbles.some(q => q.a && q.a !== a && q.el.textContent === text)) return false; // never two people saying the same thing at once
   let b = bubbles.find(q => q.a === a) || bubbles.find(q => !q.a);
   if (!b) { if (!shout) return false; b = bubbles.reduce((m, q) => q.t < m.t ? q : m); if (b.a) b.a.talkT = 0; }
   b.a = a; b.t = sec; b.el.textContent = text; b.el.classList.add('on'); b.el.classList.toggle('shout', shout); a.talkT = sec;
@@ -2269,7 +2302,8 @@ function puzzleHint() {
     if ((d.type !== 'keypad' && d.type !== 'switch') || G.items[d.item]) continue;
     const clues = interact.filter(c => c.type === 'clue' && c.for === d.item), unread = clues.filter(c => !c.done);
     if (unread.length) return `${d.type === 'keypad' ? `The ${d.name.toLowerCase()} needs a code` : `The ${d.name.toLowerCase()}s must be pulled in order`}. Read the ${unread[0].name.toLowerCase()}${clues.length > 1 ? `s (${clues.length - unread.length}/${clues.length})` : ''} ${unread[0].where}.`;
-    return d.type === 'keypad' ? `Type the ${d.label} on the ${d.name.toLowerCase()}: ${knownCode(d.item)}` : `Pull the ${d.name.toLowerCase()}s in order: ${orderFor[d.item].map(id => byId(id).label).join(', ')}. A wrong one sounds a buzzer.`;
+    const staff = L.restricted.some(([x1, z1, x2, z2]) => d.sx > x1 && d.sx < x2 && d.sz > z1 && d.sz < z2) ? ' It is in a staff-only area: wait until no cone is on it.' : '';
+    return (d.type === 'keypad' ? `Type the ${d.label} on the ${d.name.toLowerCase()}: ${knownCode(d.item)}` : `Pull the ${d.name.toLowerCase()}s in order: ${orderFor[d.item].map(id => byId(id).label).join(', ')}. A wrong one sounds a buzzer.`) + staff;
   }
   return null;
 }
@@ -2292,6 +2326,7 @@ function hint() {
   else if (key) t = `Find the ${key.name} ${key.where}.`;
   else if (pz) t = pz;
   else if (door) t = `Use the ${needName(door.needs)} to open the ${door.name.toLowerCase()}.`;
+  else if (vault && !G.power && !lasersOn()) t = `Lights out: ${Math.max(0, Math.ceil(G.powerT))} s until the power comes back. Grab the ${vault.name} and get clear of the lasers!`;
   else if (vault) t = lasersOn() ? (G.powerUses > 0 ? `Lasers guard the ${vault.name}. Cut the power at the ${P.name.toLowerCase()}${P.uses < 9 ? ` (${G.powerUses} use${G.powerUses > 1 ? 's' : ''} left)` : ''}.` : `The ${P.name.toLowerCase()} is burnt out. Lasers stay on.`) : `Lasers are off. Grab the ${vault.name} now!`;
   else t = G.lockT != null ? 'LOCKDOWN! Get to the exit now!' : 'You have it all. Walk calmly to the exit.';
   const ts = tut && tutSteps()[tut.i];
@@ -2311,7 +2346,6 @@ const tutSteps = () => TUT || (TUT = (() => { const TCLUE = interact.find(i => i
     ['Find the clue', `The ${TPAD.name.toLowerCase()} needs a ${TPAD.type === 'keypad' ? 'code' : 'sequence'}. Read the ${TCLUE.name.toLowerCase()}s ${TCLUE.where}; each one tells you part of it.`, () => interact.some(i => i.type === 'clue' && i.done)],
     ['Use your notes', `Everything you learn stays in your notes below. Find the rest, then use the ${TPAD.name.toLowerCase()}.`, () => G.items[TPAD.item]],
   ] : []),
-  ['Escape', 'Take every treasure, then walk out through the entrance where you came in.', () => tut.t > 10],
 ]; })());
 let tut = L.tutorial && !load('heist.tut', 0) ? { i: 0, t: 0, moved: 0 } : null;
 const endTut = () => { tut = null; save('heist.tut', 1); hint(); };
@@ -2335,7 +2369,7 @@ function notes() {
 }
 // reading a clue pauses the game on a card that stays until the player closes it
 function openNote(it) {
-  G.state = 'read'; endStick(); keys.clear();
+  G.state = 'read'; endStick(); keys.clear(); $('noteKick').textContent = 'CLUE FOUND';
   $('noteTitle').textContent = it.name; $('noteText').textContent = clueText(it);
   $('noteMeans').textContent = puzzleHint() || ''; $('note').classList.add('on'); hint();
 }
@@ -2352,7 +2386,7 @@ const go = (id, mode = 'brief') => { if (id === L.id && mode === 'brief') return
 
 // ================= input =================
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hitPt = new THREE.Vector3();
-let lastTap = { t: 0, x: 0, y: 0 }, runHeld = false;
+let lastTap = { t: 0, x: 0, y: 0 }, runHeld = false, lastStaff = null;
 const marker = new THREE.Mesh(new THREE.RingGeometry(0.22, 0.32, 28), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false })); marker.rotation.x = -Math.PI / 2; scene.add(marker);
 // walk to whichever of the object's spots is the shortest walk away (checks the 3 nearest in a straight line)
 function walkTo(it) {
@@ -2478,10 +2512,20 @@ function tapAt(cx, cy) {
   lastTap = { t: now, x: cx, y: cy };
   ndc.set(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
   const ih = ray.intersectObjects(interact.filter(i => !i.done || i.type === 'exit').map(i => i.hit), false)[0];
+  // a near miss on a small object counts as tapping it (fingers are not precise): the closest usable thing within 48 px
+  let near = ih ? interact.find(i => i.hit === ih.object) : null;
+  if (!near) { let bd = 48; for (const it of interact) { if (it.done || it.type === 'exit' || it.type === 'seat' || !usable(it) || (it.type === 'door' && !G.items[it.needs]) || L.restricted.some(([x1, z1, x2, z2]) => it.sx > x1 && it.sx < x2 && it.sz > z1 && it.sz < z2)) continue; /* never to a locked door or into a staff-only area */ v3.set(it.x, 1, it.z).project(camera); const d = Math.hypot((v3.x + 1) / 2 * innerWidth - cx, (1 - v3.y) / 2 * innerHeight - cy); if (d < bd) { bd = d; near = it; } } }
+  const groundHit = !near && ray.ray.intersectPlane(groundPlane, hitPt);
+  // walking into a staff-only area by accident is the commonest way to get caught: the first tap there only warns
+  if (groundHit && !inRestricted() && L.restricted.some(([x1, z1, x2, z2]) => hitPt.x > x1 && hitPt.x < x2 && hitPt.z > z1 && hitPt.z < z2) && !(lastStaff && now - lastStaff.t < 2500 && Math.hypot(lastStaff.x - hitPt.x, lastStaff.z - hitPt.z) < 2.5)) {
+    lastStaff = { t: now, x: hitPt.x, z: hitPt.z };
+    marker.position.set(hitPt.x, 0.03, hitPt.z); marker.material.opacity = 0.9; marker.scale.setScalar(1);
+    flash('Staff only', 'info', 'Guards who see you there get suspicious fast. Tap again to go in.'); AU.play('deny'); return;
+  }
   cancelAction(); unhide(); standUp(); player.sneak = crouchHeld && !dbl && !runHeld;
   player.run = !G.tired && (dbl || runHeld);
-  if (ih) walkTo(interact.find(i => i.hit === ih.object));
-  else if (ray.ray.intersectPlane(groundPlane, hitPt)) {
+  if (near) walkTo(near);
+  else if (groundHit) {
     player.pending = null; goTo(player, hitPt.x, hitPt.z);
     marker.position.set(hitPt.x, 0.03, hitPt.z); marker.material.opacity = 0.9; marker.scale.setScalar(1);
   }
@@ -2557,8 +2601,10 @@ function renderCodes() {
     + (p.clues.map(c => `<p>${esc(c.text)}<small>${esc(c.name)}, ${esc(c.where)}</small></p>`).join('') || `<small>${live ? 'No clues found yet. Look for them ' + esc(interact.find(c => c.type === 'clue')?.where || 'around the level') + '.' : 'No clues were found in this heist.'}</small>`) + '</div>';
   const cur = puzzleRecords(), past = load('heist.codes', []).filter(r => r.id !== RUN.id).slice(0, 10);
   const when = t => new Date(t).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const sec = LEVELS.filter(l => prog.secrets && prog.secrets[l.id] && l.secret);
+  const secHtml = `<div class="pzh" style="margin-top:8px">SECRETS (${sec.length} OF ${LEVELS.length})</div>` + (sec.length ? sec.map(l => `<div class="pzc"><h4>${esc(l.secret.title)}<span>${esc(l.name.toUpperCase())}</span></h4><p>${esc(l.secret.text)}</p></div>`).join('') : '<small>Each heist hides one secret somewhere in its furniture. Search everything.</small>');
   $('codesList').innerHTML = `<div class="pzh">THIS HEIST: ${esc(L.name.toUpperCase())}</div>` + (cur.length ? cur.map(p => card(p, true)).join('') : '<small>No puzzles here.</small>')
-    + (past.length ? '<div class="pzh" style="margin-top:8px">EARLIER HEISTS</div>' + past.map(r => `<div class="pzh" style="color:var(--mute)">${esc(r.level.toUpperCase())} | ${esc(when(r.t))}${r.result ? ' | ' + esc(r.result) : ''}</div>` + r.puzzles.map(p => card(p)).join('')).join('') : '');
+    + secHtml + (past.length ? '<div class="pzh" style="margin-top:8px">EARLIER HEISTS</div>' + past.map(r => `<div class="pzh" style="color:var(--mute)">${esc(r.level.toUpperCase())} | ${esc(when(r.t))}${r.result ? ' | ' + esc(r.result) : ''}</div>` + r.puzzles.map(p => card(p)).join('')).join('') : '');
 }
 let codesBack = 'welcome';
 function openCodes(fromPlay) {
@@ -2771,12 +2817,21 @@ function standUp() {
   if (!player || !player.sit) return;
   const q = player.seat.poi; player.sit = false; player.h.rig.position.y = 0; player.x = q.x; player.z = q.z; player.prevZ = player.z; q.busy = null; player.seat = null;
 }
+// each level hides one secret in a piece of furniture; together they tell who is behind it all (see the notebook)
+function findSecret() {
+  if (G.state !== 'play') return;
+  const first = !(prog.secrets && prog.secrets[L.id]); prog.secrets = { ...(prog.secrets || {}), [L.id]: true }; save('heist.prog', prog); G.secret = true;
+  G.state = 'read'; endStick(); keys.clear(); AU.play('paper');
+  $('noteKick').textContent = first ? 'SECRET FOUND' : 'SECRET (ALREADY IN YOUR NOTEBOOK)'; $('noteTitle').textContent = L.secret.title; $('noteText').textContent = L.secret.text;
+  $('noteMeans').textContent = `Secrets found: ${Object.keys(prog.secrets).length} of ${LEVELS.length}. They are kept in your notebook.`; $('note').classList.add('on');
+}
 function searchIt(it) {
   if (it.type === 'terminal') { it.cd = 30; it.openK = 0; it.opening = true; AU.play('click'); showRoutes(20); flash('Patrol routes', 'info', 'The guards\' rounds show on the floor for 20 s'); radio('You', 'Visitor map with the security rounds on it. Handy.'); return; }
   it.done = true; it.opening = true; AU.play(it.obj && it.name.includes('drawer') ? 'click' : 'door');
   if (it.gives === 'coins') { G.coins += it.n; G.coinTotal += it.n; hud(); after(0.4, () => AU.play('coin')); flash(`+${it.n} coins`, 'good', `Found in the ${it.name.toLowerCase()}. Throw them to lure guards.`); }
   else if (it.gives === 'rota') { AU.play('paper'); showRoutes(25); flash('Patrol rota!', 'good', 'The guards\' rounds show on the floor for 25 s'); radio('You', 'A guard rota. Now I know their rounds.'); }
   else flash('Nothing useful', 'info');
+  if (it.secret && L.secret) after(2.4, () => findSecret()); // after the coin or rota message has faded
 }
 // throw a collected coin ahead; the nearest guard within 9 m goes to check the clink
 const flying = [], THROWN_GEO = new THREE.CylinderGeometry(0.13, 0.13, 0.035, 18);
@@ -2845,6 +2900,9 @@ function sees(ox, oz, yaw, range, half, tx, tz) {
   let da = Math.atan2(dx, dz) - yaw; while (da > Math.PI) da -= Math.PI * 2; while (da < -Math.PI) da += Math.PI * 2;
   return Math.abs(da) < half && lineSight(ox, oz, tx, tz);
 }
+// "in the east hall" but "by the vending machine": zones named after an object read as a place next to it
+const OBJ_ZONES = ['vending machine', 'ATM', 'fuse box', 'champagne tower', 'manager desk', 'vault', 'security room', 'treasury'];
+const inZone = (x, z) => { const zn = zoneOf(L.zones, x, z); return (OBJ_ZONES.includes(zn) && !/room|vault|treasury/.test(zn) ? 'by the ' : 'in the ') + zn; };
 const inRestricted = () => L.restricted.some(([x1, z1, x2, z2]) => player.x > x1 && player.x < x2 && player.z > z1 && player.z < z2);
 const ACT_TEXT = { search: 'searching the furniture', sitting: 'sitting on a bench', hiding: 'hiding behind a plant', sneak: 'sneaking', steal: 'stealing', run: 'running', restricted: 'in a staff-only area', walk: 'walking around', idle: 'standing there' };
 function caught(reason, by) {
@@ -2912,6 +2970,7 @@ function win() {
   <div class="best ${total > prev ? 'new' : ''}">${total > prev ? (prev ? `New best score! (was ${prev})` : 'First clear. Best score saved.') : `Best: ${prev}`}</div>
   <table class="tbl"><tr><td>Treasures (${tg.length}/${tg.length})</td><td>${G.score}</td></tr><tr><td>Coins (${G.coins}/${G.coinTotal}${G.thrown ? `, ${G.thrown} thrown` : ''})</td><td>${coinB}</td></tr><tr><td>Time left (${fmt(G.time)})</td><td>${timeB}</td></tr>
   ${bonus.map(b => `<tr class="bonus"><td>${b[0]}</td><td>+${b[1]}</td></tr>`).join('')}<tr><td>Times spotted</td><td>${G.spotted}</td></tr><tr><td>Lives left</td><td>${G.lives}</td></tr></table>
+  ${L.epilogue ? `<div class="story">${esc(L.epilogue)}${!next && L.trueEnding && LEVELS.every(l => prog.secrets && prog.secrets[l.id]) ? `<br><br><b>${esc(L.trueEnding)}</b>` : !next ? '<br><br><small>Some say there is more to this story. Every heist hides a secret.</small>' : ''}</div>` : ''}
   <div class="small" style="margin:0 0 6px">Stars: 1 for escaping, 1 for no life lost, 1 for no alarm.</div>
   ${awards(true)}<div class="learn"><b>What the guards learned</b><br>${memLines().join('<br>')}</div>${aiLine()}
   <div style="margin-top:14px">${resultButtons(next ? `<button class="btn" id="rNext">Next level: ${next.name}</button>` : '')}</div>`;
@@ -3013,8 +3072,8 @@ function simulate(dt, t) {
       if (!mv) player.sneak = crouchHeld && !player.path.length ? true : player.path.length ? player.sneak : false;
       if (mv) { unhide(); standUp(); player.path = []; player.pending = null; directMove(player, mv, dt); }
       else if (player.vx || player.vz) { if (player.path.length || player.pending) player.vx = player.vz = 0; else coast(player, dt); }
-      else if (stepAgent(player, dt) && player.pending) {
-        const it = player.pending; player.pending = null;
+      else if ((stepAgent(player, dt) || (player.pending && player.path.length <= 1 && reach(player.pending) < 0.7)) && player.pending) { // in reach counts as arrived: a crowd nudging you must not stop the action
+        const it = player.pending; player.pending = null; player.path = [];
         if (reach(it) < 0.9) startAction(it); else flash('No way through', 'info', `You cannot reach the ${it.name.toLowerCase()} from here yet`);
       }
     } else if (a.kind === 'player') a.vx = a.vz = 0;
@@ -3035,6 +3094,8 @@ function simulate(dt, t) {
   for (const it of interact) {
     if (it.gem && it.gem.visible && it.spin) { it.gem.rotation.y += dt * 1.2; it.gem.position.y = it.baseY + Math.sin(t * 2 + it.x) * 0.04; }
     if (it.glow && it.glow.visible) it.glow.material.opacity = 0.75 + Math.sin(t * 3 + it.x) * 0.25;
+    if (it.glow && it.glow.userData.y) it.glow.position.y = it.glow.userData.y + Math.sin(t * 2.5 + it.x) * 0.08; // clue and puzzle markers bob
+    if (it.mark) it.mark.visible = !it.done && !G.items[it.item] && interact.filter(c => c.type === 'clue' && c.for === it.item).every(c => c.done) && G.state !== 'over';
     if (it.type === 'door' && it.done && it.open < 1) { it.open = Math.min(1, it.open + dt); shadowDirty(); const e = it.open * it.open * (3 - 2 * it.open); it.mesh.position.copy(it.base); if (it.w > it.d) it.mesh.position.x += it.w * 0.98 * e; else it.mesh.position.z += it.d * 0.98 * e; }
     if (it.opening && it.openFn) { it.openK = Math.min(1, it.openK + dt * 2.5); it.openFn(it); if (it.openK >= 1) { it.opening = false; if (it.type === 'terminal') { it.openK = 0; it.openFn(it); } } shadowDirty(); }
     if (it.type === 'distract' && it.anim > 0) { it.anim = Math.max(0, it.anim - dt); it.obj.rotation.z = Math.sin(it.anim * 40) * 0.08 * it.anim; }
@@ -3056,8 +3117,8 @@ function simulate(dt, t) {
     c.yaw = lerpAng(c.yaw, want, Math.min(1, dt * (c.lockT > 0 ? 4 : 2)));
     c.cone.rotation.y = c.yaw; c.body.rotation.y = c.yaw; c.cone.visible = G.power;
     c.led.visible = G.power && (c.lockT > 0 || Math.sin(t * 6) > 0); // solid red while tracking
-    const cm = c.cone.userData.mesh.material, hot = c.lockT > 0 && G.sus > 45;
-    cm.color.set(hot ? 0xff2d55 : c.lockT > 0 ? 0xffa62b : c.sees ? 0xffc46b : 0xff6b6b); cm.opacity = c.lockT > 0 ? 0.22 : 0.13;
+    const hot = c.lockT > 0 && G.sus > 45;
+    setCone(c.cone, hot ? 0xff2d55 : c.lockT > 0 ? 0xff8c1a : 0xe5484d, c.lockT > 0 ? 0.36 : 0.24); // red: a camera's view; amber, then deeper red, while it tracks you
   }
   if (laserHit > 0) { laserHit = Math.max(0, laserHit - dt); lasers.children.forEach((b, i) => { b.visible = Math.sin(t * 60 + i) > -0.3; }); } else if (lasers.children.length && !lasers.children[0].visible) lasers.children.forEach(b => { b.visible = true; });
   G.strobeT = Math.max(0, (G.strobeT || 0) - dt);
@@ -3084,7 +3145,7 @@ function simulate(dt, t) {
     if ((planner.t -= dt) <= 0) askPlanner();
     for (let i = later.length - 1; i >= 0; i--) if ((later[i][0] -= dt) <= 0) { const f = later[i][1]; later.splice(i, 1); f(); }
     // power cut
-    if (!G.power) { G.powerT -= dt; if (G.powerT <= 0) { G.power = true; lasers.visible = lasersOn(); AU.play('powerUp'); radio('Control room', `Power is back. ${lasersOn() ? 'Lasers and cameras' : 'Cameras'} are on.`); hint(); } }
+    if (!G.power) { const before = Math.ceil(G.powerT); G.powerT -= dt; const now = Math.ceil(G.powerT); if (now !== before && now >= 0) { hint(); if (now <= 3 && now > 0) { AU.play('camBeep'); if (now === 3) flash('Power back in 3', 'bad', lasersOn() || !L.lasers || L.lasers.backup ? 'Get clear!' : 'Get clear of the lasers!'); } } if (G.powerT <= 0) { G.power = true; lasers.visible = lasersOn(); AU.play('powerUp'); radio('Control room', `Power is back. ${lasersOn() ? 'Lasers and cameras' : 'Cameras'} are on.`); hint(); } }
     G.fuseCool = Math.max(0, G.fuseCool - dt);
     const dark = !G.power, k = Math.min(1, dt * 4);
     hemi.intensity += ((dark ? HEMI_I * 0.4 : HEMI_I) - hemi.intensity) * k;
@@ -3111,12 +3172,14 @@ function simulate(dt, t) {
     // detection
     const quietAct = player.act && ['clue', 'terminal', 'seat'].includes(player.act.it.type); // reading, a kiosk, sitting down: what guests do
     const act = player.act && !quietAct ? (player.act.it.type === 'search' ? 'search' : 'steal') : player.hidden ? 'hiding' : player.jumpT > 0 || (player.run && player.curSpeed > 0) ? 'run' : inRestricted() ? 'restricted' : player.sit ? 'sitting' : player.sneak && player.curSpeed > 0 ? 'sneak' : player.curSpeed > 0 ? 'walk' : 'idle';
-    const RATE = { steal: 75, search: 55, hiding: 60, run: 45, restricted: player.sneak ? 28 : 55, sneak: 0, walk: 3, idle: 0, sitting: 0 };
+    const RATE = { steal: 50, search: 38, hiding: 40, run: 30, restricted: player.sneak ? 12 : 32, sneak: 0, walk: 2, idle: 0, sitting: 0 }; // per second while seen, after the reaction delay
     let near = 0; for (const a of agents) if (a.kind !== 'guard' && a.kind !== 'staff' && a !== player && Math.hypot(a.x - player.x, a.z - player.z) < 2.2) near++;
     if (act === 'run' && !(G.bumpT > 0)) { const b = agents.find(a => a.kind === 'visitor' && Math.hypot(a.x - player.x, a.z - player.z) < 1.3); if (b && say(b, line('bump'), 1.8)) { G.bumpT = 6; b.startle = 1.5; } } // barging past guests gets noticed
     G.bumpT = Math.max(0, (G.bumpT || 0) - dt);
     const dancing = groups.some(gr => Math.hypot(gr.cx - player.x, gr.cz - player.z) < 1.25) && act !== 'steal' && act !== 'run';
-    const cover = dancing ? 0.1 : near >= 2 || player.sit ? 0.35 : near === 1 ? 0.7 : 1; // on a bench you are just another guest
+    let cover = dancing ? 0.1 : near >= 2 || player.sit ? 0.35 : near === 1 ? 0.7 : 1; // on a bench you are just another guest
+    if (act === 'steal' || act === 'search') cover = Math.max(cover, dancing ? 0.4 : 0.6); // a crowd hides you, but not your hands in a display case
+    if ((act === 'steal' || act === 'search') && guards.some(g => g.seeing && Math.hypot(g.x - player.x, g.z - player.z) < 3)) cover = 1; // right under a guard's nose, nothing hides it
     let seenBy = null;
     for (const g of guards) {
       const range = g.range * (G.power ? 1 : 0.6);
@@ -3133,11 +3196,11 @@ function simulate(dt, t) {
     }
     // a camera that keeps a suspicious thief in view (suspicion 70+) rings the alarm and sends the nearest guard
     const alarmCam = cams.find(c => c.sees && c.lockT > 0);
-    if (alarmCam && G.sus >= 70 && !(G.camAlarmT > 0)) {
+    if (alarmCam && G.sus >= 85 && !(G.camAlarmT > 0)) {
       G.camAlarmT = 15; G.strobeT = 5; G.alerted = true; G.spotted++; AU.play('alarm'); shake(0.2); buzz([60, 40, 60]);
       const g = guards.filter(q => q.state !== 'chase').sort((a, b) => Math.hypot(a.x - player.x, a.z - player.z) - Math.hypot(b.x - player.x, b.z - player.z))[0];
       if (g) { sendGuard(g, player.x, player.z, 8); markHot(player.x, player.z); }
-      radio('Control room', `Camera alarm in the ${zoneOf(L.zones, player.x, player.z)}!${g ? ` ${g.name}, get over there.` : ''}`);
+      radio('Control room', `Camera alarm ${inZone(player.x, player.z)}!${g ? ` ${g.name}, get over there.` : ''}`);
       react(player.x, player.z, 9, 'alarm', 1);
     }
     G.camAlarmT = Math.max(0, (G.camAlarmT || 0) - dt);
@@ -3145,27 +3208,31 @@ function simulate(dt, t) {
     player.h.g.visible = !G.safeT || G.respawnT > 0 || Math.sin(t * 25) > 0;
     // awareness fills faster up close (x1.5 next to a guard, x0.6 at the edge of sight); cameras count as mid-range
     const prox = seenBy ? 1.5 - 0.9 * Math.min(1, Math.hypot(seenBy.x - player.x, seenBy.z - player.z) / seenBy.range) : 1;
-    if ((seenBy || camSees) && !G.safeT) { G.sus += RATE[act] * cover * prox * L.susMul * dt; if (RATE[act]) { G.lastAct = act; G.lastBy = seenBy ? seenBy.name : 'The camera'; const s = `${ACT_TEXT[act]} in the ${zoneOf(L.zones, player.x, player.z)}`; if (G.seen[G.seen.length - 1] !== s) { G.seen.push(s); if (G.seen.length > 6) G.seen.shift(); } } }
-    else G.sus -= (player.hidden ? 30 : 14) * dt;
+    // reaction delay: someone has to watch you for a moment before suspicion starts to build (0.7 s for a guard, 1 s for a
+    // camera on its own), shown by the "?" over the guard. A glance as you pass is not a sighting; dodging out in time costs nothing.
+    G.spotT = (seenBy || camSees) && !G.safeT ? (G.spotT || 0) + dt : Math.max(0, (G.spotT || 0) - dt * 2);
+    const noticed = G.spotT > (seenBy ? (Math.hypot(seenBy.x - player.x, seenBy.z - player.z) < 3 ? 0.35 : 0.7) : 1.0); // a guard close by reacts faster
+    if (noticed && !G.safeT) { G.sus += RATE[act] * cover * prox * L.susMul * dt; if (RATE[act]) { G.lastAct = act; G.lastBy = seenBy ? seenBy.name : 'The camera'; const s = `${ACT_TEXT[act]} ${inZone(player.x, player.z)}`; if (G.seen[G.seen.length - 1] !== s) { G.seen.push(s); if (G.seen.length > 6) G.seen.shift(); } } }
+    else if (!(seenBy || camSees) || G.safeT) G.sus -= (player.hidden ? 30 : 18) * dt;
     G.sus = Math.max(0, Math.min(100, G.sus));
     if (G.sus < 25) G.alarmOn = false;
     for (const g of guards) {
-      const alarmed = g.seeing && G.sus > 45;
-      g.mark.visible = g.seeing && G.sus > 15;
+      const alarmed = g.seeing && G.sus > 65; // a chase starts at 65 (it used to be 45)
+      g.mark.visible = g.seeing && (G.sus > 15 || G.spotT > 0.15); // "?" as soon as they start to notice you
       if (g.mark.visible) g.mark.material.map = alarmed ? EXCL : QUES;
-      g.cone.userData.mesh.material.color.set(alarmed ? 0xff3b5c : g.seeing && G.sus > 15 ? 0xffb703 : 0xfff3b0);
+      setCone(g.cone, alarmed ? 0xff3b5c : g.seeing && (G.sus > 15 || G.spotT > 0.15) ? 0xff8c1a : 0xf2b632, alarmed || (g.seeing && G.sus > 15) ? 0.38 : 0.28);
       if (alarmed && !G.alarmOn) { AU.play('alarm'); shake(0.3); G.alarmOn = true; G.spotted++; G.alerted = true; buzz([60, 40, 60]); react(player.x, player.z, 9, 'alarm', 2); }
       if (g.seeing) { g.lx = player.x; g.lz = player.z; if (g.state === 'chase') g.t = Math.max(g.t, 4); }
       if (alarmed && g.state !== 'chase') { g.state = 'chase'; g.t = 6; radio(g.name, pick(['Hey! You there!', 'Stop right there!', 'I see you!'])); markHot(player.x, player.z); callBackup(g); }
       if (g.state === 'chase') { g.chaseRe = (g.chaseRe || 0) - dt; if (g.chaseRe <= 0) { g.chaseRe = 0.4; goTo(g, g.seeing ? player.x : g.lx ?? player.x, g.seeing ? player.z : g.lz ?? player.z); } if (Math.hypot(g.x - player.x, g.z - player.z) < 0.9 && !G.safeT) { caught('guard', g.name); if (G.state !== 'play') return; } }
-      else if (g.seeing && G.sus > 20 && (g.state === 'patrol' || g.state === 'pause')) { sendGuard(g, player.x, player.z, 5); markHot(player.x, player.z); }
+      else if (g.seeing && G.sus > 25 && (g.state === 'patrol' || g.state === 'pause')) { sendGuard(g, player.x, player.z, 5); markHot(player.x, player.z); }
     }
     if (camSees) AU.play('camBeep');
     AU.mood(G.sus / 100, guards.some(g => g.state === 'chase')); AU.amb(near);
     if (camSees && act !== 'walk' && act !== 'idle' && Math.random() < dt * 0.5) radio('Control room', 'Camera picked up something odd. Check it out.');
     // a full bar only catches you if the guard watching is close; otherwise it raises the alarm and guards come running
     if (G.sus >= 100) {
-      if (seenBy && Math.hypot(seenBy.x - player.x, seenBy.z - player.z) < 5) { caught('guard', G.lastBy); if (G.state !== 'play') return; }
+      if (seenBy && Math.hypot(seenBy.x - player.x, seenBy.z - player.z) < 4) { caught('guard', G.lastBy); if (G.state !== 'play') return; }
       else if (!G.alarmAll) { G.alarmAll = true; AU.play('alarm'); radio('Control room', 'All units, intruder spotted! Converging now.'); for (const g of guards) if (g.state !== 'chase' && Math.hypot(g.x - player.x, g.z - player.z) < 14) { sendGuard(g, player.x, player.z, 8); markHot(player.x, player.z); } }
     }
     if (G.sus < 60) G.alarmAll = false;
@@ -3284,17 +3351,18 @@ const ACHV = [
   ['sleight', 'Sleight of hand', 'Lure a guard away with a thrown coin'],
   ['outsmart', 'Outsmarted', 'Win after the guards changed plans to stop you'],
   ['finale', 'Grand finale', 'Pull off the Palace Ball heist'],
+  ['snoop', 'Snoop', 'Find the secret hidden in every heist'],
 ];
 let achv = load('heist.achv', {});
 function awards(won) {
-  const got = { wallflower: G.hidN >= 3, sleight: G.lured };
+  const got = { wallflower: G.hidN >= 3, sleight: G.lured, snoop: LEVELS.every(l => prog.secrets && prog.secrets[l.id]) };
   if (won) Object.assign(got, { ghost: !G.alerted, untouched: G.lives === 3, magpie: G.coinTotal && G.coins === G.coinTotal, quick: G.time > 60, outsmart: !!PLAN, finale: L.id === LEVELS.length });
   const fresh = ACHV.filter(([id]) => got[id] && !achv[id]);
   for (const [id] of fresh) achv[id] = true;
   if (fresh.length) save('heist.achv', achv);
   return fresh.map(([, name, how]) => `<div class="toast"><b>Achievement unlocked: ${name}</b><br>${how}</div>`).join('');
 }
-const aiLine = () => `<div class="ai">${!API ? 'Guards ran on local rules (the Claude planner needs its server address).' : G.aiPlans ? `Claude re-planned the guard patrols ${G.aiPlans} time${G.aiPlans > 1 ? 's' : ''} this heist.` : planner.fails >= 2 ? 'The Claude planner could not be reached. Local guard rules took over.' : 'Local guard rules ran this heist.'}</div>`;
+const aiLine = () => G.aiPlans ? `<div class="ai">The guards' AI re-planned their patrols ${G.aiPlans} time${G.aiPlans > 1 ? 's' : ''} during this heist.</div>` : ''; // only worth telling the player when it happened
 function renderWelcome() {
   renderOutfits();
   $('achv').innerHTML = ACHV.map(([id, name, how]) => `<span class="${achv[id] ? 'got' : ''}" title="${how}">${name}</span>`).join('');
@@ -3311,6 +3379,7 @@ function renderBrief() {
   ${PLAN ? `<div class="tip intel"><b>Guard intel:</b> ${PLAN.text}</div>` : ''}
   <div class="roster">${L.guards.map(g => { const tr = TRAITS[TRAIT_OF[g.name] || 'sharp']; return `<div><b>${g.name}</b>: ${tr.label.toLowerCase()}, ${tr.note}</div>`; }).join('')}</div>
   <div class="small" style="margin:0 0 12px">${L.guards.length} guards, ${L.cams.length} camera${L.cams.length > 1 ? 's' : ''}, ${fmt(L.time)} on the clock${L.lockdown ? `, ${L.lockdown} s lockdown after the vault` : ''}.</div>
+  ${L.secret ? `<div class="small" style="margin:-6px 0 12px;color:var(--gold)">${prog.secrets && prog.secrets[L.id] ? 'Secret found: it is in your notebook.' : 'Optional: a secret is hidden somewhere in this building. Search the furniture.'}</div>` : ''}
   <button class="btn" id="goBtn">Start mission</button><div class="small"><a href="#" id="backBtn">Back to menu</a></div>`;
   $('goBtn').onclick = startPlay;
   $('backBtn').onclick = e => { e.preventDefault(); show('welcome'); };
