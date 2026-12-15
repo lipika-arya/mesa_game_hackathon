@@ -158,7 +158,7 @@ The bar at the top shows how suspicious you look. **It only rises while a guard 
   - a "STAFF ONLY" rope in front of the vault
 - **New mechanic: clues and a combination lock.** The 3-digit code is new every run. A wrong code sounds a buzzer, adds 20 suspicion and sends the nearest guard within 16 m to check the keypad.
 - **Power cut:** fuse box on the left wall. Lasers and camera are off for 12 s, with a 20 s cooldown. Unlimited uses.
-- **Crowd:** 7 wandering visitors, 3 seated visitors, a tour guide with a flag and 4 followers, a running child, a cleaner with a mop and wet-floor sign, a waiter with a tray.
+- **Crowd:** 7 wandering visitors, 3 seated visitors, a tour guide with a guidebook and 4 followers, a running child, a cleaner with a mop and wet-floor sign, a waiter with a tray of champagne.
 - **What it teaches:** walking, guard vision, hiding in crowds, power cuts.
 
 ### Level 2: Bank Lobby (Medium)
@@ -199,7 +199,7 @@ The bar at the top shows how suspicious you look. **It only rises while a guard 
 - **Power cut:** the breaker only works twice (12 s each, 25 s cooldown). It turns off the lights and cameras but not the treasury lasers.
 - **Laser seals:** the order is new every run. A wrong seal buzzes, resets all four and sends a guard. Solving a puzzle also makes the control room send a guard to look 6 s later.
 - **New mechanic: dancers.**
-  - **The groups:** three groups of 4 dancers circle and drift around the ballroom.
+  - **The groups:** three groups of 4 dancers drift around the ballroom, each as two waltzing couples turning around each other.
   - **Joining one:** walk inside a group and suspicion barely rises.
 - **Distraction:** topple the champagne tower.
 - **Crowd:** 4 wandering guests, 3 seated guests, 12 dancers, 2 waiters.
@@ -368,14 +368,14 @@ All three levels share the same hall shape: about 24 m wide and 18 m deep, with 
 
 | Who | Where | What they do |
 |---|---|---|
-| Visitors / customers / guests | All levels | Walk between exhibits and windows, stop to look, sometimes take a photo with a flash, sit on benches |
-| Tour guide and 4 followers | Museum | Guide in yellow with a flag leads 6 stops and talks at each; followers cluster around |
+| Visitors / customers / guests | All levels | Arrive through the front door, visit 2 to 5 things, then walk back out; a new guest arrives a few seconds later, so the room stays about as full. At each stop they look around with hands behind their back, check their phone, take a photo with the phone (flash), or chat with a guest standing nearby (facing each other, talking with their hands). They also sit on benches, feet on the floor and hands on their lap or holding a phone |
+| Tour guide and 4 followers | Museum | Guide in a maroon staff blazer with a badge, guidebook in one hand, leads 6 stops and gestures to the group while talking at each; followers cluster around |
 | Child | Museum | Smaller, runs between exhibits |
 | Cleaner | Museum, Bank | Grey uniform and cap, mops slowly along the front with a wet-floor sign |
-| Waiter | Museum (1), Palace (2) | White shirt, black sleeves, gold tray with 3 glasses |
+| Waiter | Museum (1), Palace (2) | White jacket and black bow tie, a silver tray of 4 champagne flutes balanced level on the right palm |
 | Tellers | Bank | Stand behind the counter. They do not hide you. |
-| Dancers | Palace | Three groups of 4, arms raised, circling and drifting around the ballroom |
-| Guards | All levels | Uniform jacket over a shirt, badge, cap, torch in hand, earpiece. Each guard looks different: Kim navy with glasses, Vega charcoal with a red tie and a bun, Diaz olive and broad, Novak black with epaulettes, a cap band and a white beard |
+| Dancers | Palace | Three groups of 4: two couples in a waltz hold (one hand out to the partner's, the other on their shoulder), turning while the group drifts around the ballroom |
+| Guards | All levels | Uniform jacket over a shirt, badge, cap, torch in hand, earpiece. Kim and Diaz stand at ease with hands behind their back when they pause. Each guard looks different: Kim navy with glasses, Vega charcoal with a red tie and a bun, Diaz olive and broad, Novak black with epaulettes, a cap band and a white beard |
 | You | All levels | Your chosen disguise (black tie and a black eye mask to start), teal ring under your feet, glowing arrow above |
 
 People push gently apart so they never overlap. Dancers and tellers hold their place and push others aside.
@@ -469,15 +469,19 @@ People push gently apart so they never overlap. Dancers and tellers hold their p
 | Trim | Gold | Brushed steel | Gold |
 | Carpet | Red runner | Navy runner | Purple runner by the exit |
 | Sky | Pale blue | Pale steel blue | Pale lavender |
-| Special props | Statues, paintings, rope barrier | Teller counter with glass and "TELLER" signs, manager desk with monitor and lamp, vending machine, ATM, security room with 3 glowing monitors, deposit-box walls in the vault | 5 gold chandeliers with glowing bulbs, gold rings on pillars, study desk with lamp, crates in the breaker room, champagne tower, wooden treasury door |
+| Special props | Marble statues of robed figures with raised torches, landscapes, seascapes, portraits and still lifes, rope barrier | Teller counter with panelled front, brass foot rail, glass screens on steel posts and a monitor per window; manager desk with drawers, monitor, keyboard and banker's lamp; vending machine; ATM; security room with 3 glowing monitors; deposit-box walls in the vault; city-view and modern paintings | 5 two-tier gold chandeliers with candle bulbs and crystal drops, gold rings on pillars, study desk with lamp, crates in the breaker room, champagne tower, wooden treasury door, royal portraits |
 
 ### Materials and objects
 - **Gold:** fully metallic with a faint warm glow. Used for frames, rails, trims, the Crown, keys, rope posts, trays, chandeliers and coins.
-- **Glass cases:** clear with pale gold edge lines, on stone plinths with trim.
+- **Glass cases:** a glass hood with slim trim-coloured corner posts and top rails over a velvet cushion, on a stone plinth with base and top mouldings and a name card on the front.
+- **Pedestals:** stepped base, a drum with trim rings, a gilded capital and a velvet cushion.
+- **Benches:** upholstered seat and padded backrest on a wood (Museum), steel (Bank) or gold-legged velvet (Palace) frame, with armrests.
+- **Plants:** glazed pot with a rim and soil, a woody stem and a full crown of leaves.
+- **Paintings:** drawn when the level loads (landscapes, seascapes with sailing boats, portraits, still lifes; city views and modern work in the Bank; royal portraits in the Palace) with brush texture, varnish and a vignette, in a moulded frame with corner rosettes and a linen slip, lit by a brass picture light. All paintings and case name cards share one texture sheet.
 - **Treasures:**
   - **Display pieces:** each has a coloured halo and a light pool. Pieces in cases and on pedestals spin and bob gently.
   - **Gems:** faceted octahedrons in green, blue and red.
-  - **Crown:** gold band with 6 spikes and red jewels.
+  - **Crown:** jewelled gold band with 8 points, two crossed arches over a velvet cap, an orb and a cross.
   - **Cash bags:** green sacks tied with a gold band, on metal tables.
   - **Vault documents:** a folder with a red ribbon.
   - **Access card:** a glowing blue card with a black stripe.
@@ -486,30 +490,34 @@ People push gently apart so they never overlap. Dancers and tellers hold their p
   - **Necklace:** a gold chain with a blue pendant.
   - **Royal Sceptre:** a tilted gold rod with a red orb.
 - **Doors:**
-  - **Security door (Bank):** steel.
-  - **Treasury door (Palace):** wood.
-  - **Both:** a trim band and a red lock light that turns green when unlocked. The door then slides away into the wall.
-- **Lasers:** 5 thin bright red beams between two dark metal posts.
+  - **Security door (Bank):** steel, with a push handle and a card reader.
+  - **Treasury door (Palace):** wood, with gilded ring pulls.
+  - **Vault gate (Museum):** brushed steel with a spoked locking wheel and rows of studs.
+  - **All:** raised panels on both faces, a trim band and a red lock light that turns green when unlocked. The door then slides away into the wall.
+- **Lasers:** 5 thin red beams with a soft halo between two dark emitter columns with a glowing lens per beam.
+- **Security cameras:** a wall bracket, a pan joint and a tilted white housing with a sun hood, lens and blinking red tally light.
+- **Alarm bells:** a red bell with a strobe dome on each side of the vault; the strobes flash red and white while an alarm or lockdown is on. PIR motion sensors sit high in the back corners.
 - **Power sources:**
-  - **Fuse box / breaker:** grey wall box with a yellow lightning bolt.
+  - **Fuse box / breaker:** grey electrical cabinet with a door, hinges, louvres, a handle, a yellow warning label and a conduit up to the cornice.
   - **Security console:** dark desk with 3 blue screens.
   - **Both:** an LED that is green normally and red during a power cut.
 - **Distractions:**
-  - **Vending machine:** red, with a lit panel of coloured cans.
-  - **ATM:** steel with a glowing screen and an "ATM" sign.
-  - **Champagne tower:** a white-clothed table with 12 stacked glasses.
+  - **Vending machine:** red, with a "SNACKS" band, a lit window of labelled snack rows, a selection keypad with a display and a pick-up flap.
+  - **ATM:** steel with a hood over a recessed screen, keypad, card slot, cash slot and an "ATM" sign.
+  - **Champagne tower:** a round table under a floor-length cloth with a gold hem, and a 4-tier pyramid of 20 filled coupes.
   - **When used:** they shake.
 - **Outer walls and windows:** the side and back walls have tall white-framed windows with mullions, sills and a cornice along the top. Windows skip spots where a painting or an inner wall meets the wall.
-- **Grounds outside:** a lawn all round, a stone terrace, clipped hedges, 13 low-poly trees, lamp posts, a fountain in front and a red carpet with gold posts and ropes leading to the entrance. There is no black void beyond the walls.
+- **Grounds outside:** a lawn all round, a stone terrace, clipped hedges, 13 trees with rounded leafy crowns, lamp posts, a fountain in front and a red carpet with gold posts and ropes leading to the entrance. There is no black void beyond the walls.
 - **Puzzle props:**
   - **Painting plaques (Museum):** brass plates under paintings.
   - **Sticky note (Bank), royal letter with a red wax seal (Palace):** lying on the desks.
   - **Clues glint gold** until read.
   - **Keypad:** dark wall box with a green screen, brass keys and a red light that turns green.
   - **Levers:** grey wall plates with a brass handle and red knob, a gold label (A to C, I to IV) above, and a light that turns amber when pulled in the right order and green when the sequence is done.
-- **Interior walls:** 1.6 m high so the camera can see over them, but they still block the guards' view.
+- **Walls:** plaster above a panelled dado (raised panel frames every ~1.3 m), a chair rail and a dark skirting board.
+- **Interior walls:** 1.6 m high so the camera can see over them, but they still block the guards' view. They have a skirting board and a rail.
 - **Signs:** "THE CROWN", "VAULT" or "ROYAL TREASURY" on the back of each vault, and labels on the rope barriers.
-- **Vault gate (Museum):** wooden, like the treasury door, opened by the keypad.
+- **Vault gate (Museum):** brushed steel with a locking wheel, opened by the keypad.
 
 ### Characters
 - **Bodies:** rigged, skinned toy-style people from Kenney's Animated Characters Protagonists pack (CC0): big heads with painted faces. Four bodies: medium (most men), large (heavy and broad men), feminine (all women) and small (children). Credits are in `heist/assets/LICENSE.txt`.

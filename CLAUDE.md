@@ -84,7 +84,7 @@ There is no build step and no linter. The game runs by opening `heist/index.html
 - **Contract:** abort after 2.5 s, stop after 2 failures in a row. The local rules must keep the game fully playable without the API (the `apifail` scenario checks this).
 
 ### Distribution
-- **PWA:** `heist/manifest.webmanifest`, `heist/sw.js` (cache name `outguess-v4`; bump it when shipped files change) and icons. The service worker registers only over http(s) and not inside Capacitor.
+- **PWA:** `heist/manifest.webmanifest`, `heist/sw.js` (cache name `outguess-v5`; bump it when shipped files change) and icons. The service worker registers only over http(s) and not inside Capacitor.
 - **Native apps:** `heist-app/` wraps the same `index.html`. Never edit these, because `npm run sync` overwrites them: `www/`, `android/app/src/main/assets/public/`, `ios/App/App/public/`.
   - Android min SDK 26 with the VIBRATE permission.
   - iOS deployment target raised to 16.4, the minimum for import maps.
