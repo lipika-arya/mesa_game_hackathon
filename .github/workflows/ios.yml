@@ -5,7 +5,7 @@ name: iOS simulator
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'mobile-*'] # also on mobile work branches, so iOS builds are checked before merging
   workflow_dispatch:
 
 jobs:
