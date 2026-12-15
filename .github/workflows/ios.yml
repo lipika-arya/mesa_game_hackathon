@@ -1,0 +1,47 @@
+# Builds the iOS app for the iPhone simulator (no signing needed), installs it on a simulated iPhone, launches it and
+# checks it reaches the game's OUTGUESS_READY log line with no script errors. The console log and a screenshot are saved.
+# A signed build for a real iPhone still needs Xcode with an Apple developer account (see heist-app/README.md).
+name: iOS simulator
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-and-run:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: heist-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run web
+      - run: npx cap sync ios
+      - name: Build for the simulator
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -40
+          test -d build/Build/Products/Debug-iphonesimulator/App.app
+      - name: Install, launch and check
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/App.app
+          (xcrun simctl launch --console-pty "$UDID" com.mesa.outguess > console.txt 2>&1 &) ; sleep 5
+          for i in $(seq 1 45); do grep -q OUTGUESS_READY console.txt && break; sleep 2; done
+          sleep 4; xcrun simctl io "$UDID" screenshot welcome.png
+          cat console.txt
+          grep -q OUTGUESS_READY console.txt || { echo "::error::game never reached OUTGUESS_READY"; exit 1; }
+          ! grep -E "OUTGUESS_ERROR|Uncaught|TypeError|ReferenceError" console.txt || { echo "::error::script errors in the app"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-simulator-run
+          path: |
+            heist-app/*.png
+            heist-app/console.txt

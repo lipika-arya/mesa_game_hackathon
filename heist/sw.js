@@ -1,6 +1,6 @@
 // Offline cache for the installed web app.
 // The game page and icons are cached on install; three.js and fonts are cached the first time they load.
-const CACHE = 'outguess-v5';
+const CACHE = 'outguess-v7';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

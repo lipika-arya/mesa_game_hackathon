@@ -22,14 +22,14 @@ html,body{height:100%;overflow:hidden;background:#efe8dc;font-family:Manrope,sys
 #hud.on{display:flex}
 .top{display:flex;align-items:center;gap:8px}
 #pauseBtn{pointer-events:auto;flex:none;width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink);display:grid;place-items:center;cursor:pointer}
-#objs{display:flex;gap:5px;flex:1}
+#objs{display:flex;gap:5px;flex:1;min-width:0;overflow:hidden}
 .ob{width:30px;height:30px;border-radius:9px;background:rgba(34,28,46,.06);display:grid;place-items:center;position:relative;opacity:.6}
 .ob.done{opacity:1;background:rgba(15,167,122,.13);outline:1.5px solid var(--ok)}
 .ob svg{width:20px;height:20px}
 .ob.done::after{content:'';position:absolute;right:-3px;bottom:-3px;width:12px;height:12px;border-radius:50%;background:#0fa77a url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z" fill="%23fff"/></svg>') center/10px no-repeat}
 .stat{font-size:14px;font-weight:700;display:flex;align-items:center;gap:4px;color:var(--ink);font-variant-numeric:tabular-nums}
 #timer.warn{color:#d61f45}
-#hearts svg{width:17px;height:17px}
+#hearts{display:flex;flex:none;white-space:nowrap}#hearts svg{width:17px;height:17px}
 .susrow{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2)}
 .sbar{flex:1;height:8px;border-radius:5px;background:rgba(34,28,46,.1);overflow:hidden}
 .sbar i{display:block;height:100%;width:0;border-radius:5px;background:#06d6a0;transition:background .3s}
@@ -39,7 +39,7 @@ html,body{height:100%;overflow:hidden;background:#efe8dc;font-family:Manrope,sys
 #radio .av{width:32px;height:32px;border-radius:50%;background:#fff7e6;border:2px solid var(--goldl);flex:none;display:grid;place-items:center}
 #radio b{display:block;font-size:11px;color:var(--gold);letter-spacing:.8px}
 #radio span{font-size:14px;line-height:1.25;color:var(--ink)}
-#hint{position:fixed;left:10px;right:150px;bottom:max(14px,env(safe-area-inset-bottom));font-size:15px;line-height:1.4;padding:10px 14px;display:none;pointer-events:none;max-width:460px;color:var(--ink)}
+#hint{position:fixed;left:max(10px,env(safe-area-inset-left));right:calc(max(12px,env(safe-area-inset-right)) + 76px);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 150px);font-size:15px;line-height:1.4;padding:10px 14px;display:none;pointer-events:none;max-width:460px;color:var(--ink)}
 #hint b{display:block;font:800 10px Manrope,sans-serif;letter-spacing:1.6px;color:var(--gold);margin-bottom:2px}
 #hint button{pointer-events:auto;float:right;margin:-2px -4px 0 8px;padding:3px 9px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--gold);font:800 10px Manrope,sans-serif;letter-spacing:1px;display:none}
 #hint.tut button{display:block}
@@ -62,25 +62,50 @@ html,body{height:100%;overflow:hidden;background:#efe8dc;font-family:Manrope,sys
 #padKeys button{height:46px;border-radius:11px;border:1px solid var(--line);background:#fff;color:var(--ink);font:700 19px Manrope,sans-serif;touch-action:manipulation;box-shadow:0 2px 0 rgba(34,28,46,.12)}
 #padKeys button:active{background:var(--goldl);transform:translateY(1px);box-shadow:none}
 #padKeys button[data-k="c"],#padKeys button[data-k="x"]{font-size:12px;letter-spacing:1px;color:var(--gold)}
-#runBtn{position:fixed;right:12px;bottom:max(12px,env(safe-area-inset-bottom));width:64px;height:64px;border-radius:50%;border:2px solid #fff;background:rgba(255,252,246,.9);color:var(--ink);font:800 13px Manrope,sans-serif;display:none;box-shadow:0 6px 16px rgba(48,34,12,.25)}
-#runBtn.on{display:block}
+/* ---- touch controls: joystick bottom-left, a column of round buttons bottom-right, the ACTION pill between them.
+   #ctl carries the player's choices: .lefty mirrors the sides, --bs scales every button. ---- */
+#ctl{--bs:1;--sb:max(12px,env(safe-area-inset-bottom));--sx:max(12px,env(safe-area-inset-right));--sl:max(12px,env(safe-area-inset-left))}
+#ctl.bs-s{--bs:.85}#ctl.bs-l{--bs:1.2}
+.cb{position:fixed;right:var(--sx);width:calc(56px*var(--bs));height:calc(56px*var(--bs));border-radius:50%;border:2px solid #fff;background:rgba(255,252,246,.9);color:var(--ink);font:800 calc(11px*var(--bs)) Manrope,sans-serif;display:none;line-height:1.1;box-shadow:0 6px 16px rgba(48,34,12,.22);touch-action:none;-webkit-user-select:none;user-select:none;padding:0}
+.cb.on{display:block}.cb.active{background:#264653;border-color:#9be7ff;color:#fff}.cb:active{transform:scale(.94)}
+#ctl.lefty .cb{right:auto;left:var(--sl)}
+#runBtn{bottom:var(--sb);width:calc(64px*var(--bs));height:calc(64px*var(--bs));font-size:calc(13px*var(--bs))}
 #runBtn.active{background:#ef476f;border-color:#ffd1dc;color:#fff}
-#runBtn i{position:absolute;left:14px;right:14px;bottom:11px;height:4px;border-radius:2px;background:rgba(34,28,46,.12);overflow:hidden}
+#runBtn i{position:absolute;left:22%;right:22%;bottom:17%;height:4px;border-radius:2px;background:rgba(34,28,46,.12);overflow:hidden}
 #runBtn i b{display:block;height:100%;width:100%;background:#06d6a0}
 #runBtn.tired{opacity:.6}#runBtn.tired i b{background:#ff9f1c}
-#throwBtn{position:fixed;right:84px;bottom:max(16px,env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;border:2px solid var(--goldl);background:rgba(255,252,246,.9);color:var(--gold);font:800 11px Manrope,sans-serif;display:none;line-height:1.1;box-shadow:0 6px 16px rgba(48,34,12,.22)}
-#throwBtn.on{display:block}#throwBtn.off{opacity:.45}
-#throwBtn small{display:block;font-size:15px;color:var(--ink)}
-#stick.sneak i{background:#9be7ff;box-shadow:0 3px 0 #4a8fa8}
-#actBtn{position:fixed;right:12px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 76px);min-width:120px;max-width:62vw;padding:11px 16px;border-radius:16px;border:0;background:linear-gradient(180deg,#efd590,#c99d48);color:#24190a;font:800 16px Manrope,sans-serif;box-shadow:0 4px 0 #8a6d2f,0 10px 20px rgba(48,34,12,.25);display:none;cursor:pointer}
+#crouchBtn{bottom:calc(var(--sb) + 72px*var(--bs));right:calc(var(--sx) + 4px*var(--bs))}
+#jumpBtn{bottom:calc(var(--sb) + 136px*var(--bs));right:calc(var(--sx) + 4px*var(--bs))}
+#throwBtn{bottom:calc(var(--sb) + 200px*var(--bs));right:calc(var(--sx) + 4px*var(--bs));border-color:var(--goldl);color:var(--gold)}
+#ctl.lefty #crouchBtn,#ctl.lefty #jumpBtn,#ctl.lefty #throwBtn{left:calc(var(--sl) + 4px*var(--bs))}
+#throwBtn.off{opacity:.45}
+#throwBtn small{display:block;font-size:calc(15px*var(--bs));color:var(--ink)}
+#actBtn{position:fixed;right:calc(var(--sx) + 76px*var(--bs));bottom:calc(var(--sb) + 4px);min-width:calc(118px*var(--bs));max-width:calc(100vw - 230px*var(--bs));padding:calc(11px*var(--bs)) 14px;border-radius:16px;border:0;background:linear-gradient(180deg,#efd590,#c99d48);color:#24190a;font:800 calc(16px*var(--bs)) Manrope,sans-serif;box-shadow:0 4px 0 #8a6d2f,0 10px 20px rgba(48,34,12,.25);display:none;cursor:pointer;touch-action:none}
+#ctl.lefty #actBtn{right:auto;left:calc(var(--sl) + 76px*var(--bs))}
 #actBtn.on{display:block}
 #actBtn kbd{display:inline-block;font:800 12px Manrope,sans-serif;padding:1px 6px;margin-right:6px;border-radius:5px;background:rgba(0,0,0,.12);vertical-align:2px}
-#actBtn small{display:block;font-size:11.5px;font-weight:600;opacity:.75}
+#actBtn small{display:block;font-size:11.5px;font-weight:600;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #actBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #8a6d2f}
-#stick{position:fixed;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:rgba(255,255,255,.3);border:2px solid rgba(255,255,255,.85);box-shadow:0 4px 18px rgba(0,0,0,.15);display:none;pointer-events:none;z-index:3}
-#stick.on{display:block}
-#stick i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:linear-gradient(180deg,#efd590,#c99d48);box-shadow:0 3px 0 #8a6d2f}
+#stick{position:fixed;width:calc(120px*var(--bs));height:calc(120px*var(--bs));margin:calc(-60px*var(--bs)) 0 0 calc(-60px*var(--bs));border-radius:50%;background:rgba(255,255,255,.3);border:2px solid rgba(255,255,255,.85);box-shadow:0 4px 18px rgba(0,0,0,.15);display:none;pointer-events:none;z-index:3}
+#stick.on,#stick.fixed{display:block}#stick.fixed:not(.on){opacity:.75}
+#stick i{position:absolute;left:50%;top:50%;width:42%;height:42%;margin:-21% 0 0 -21%;border-radius:50%;background:linear-gradient(180deg,#efd590,#c99d48);box-shadow:0 3px 0 #8a6d2f}
 #stick.run i{background:#ef476f;box-shadow:0 3px 0 #a4133c}
+#stick.sneak i{background:#9be7ff;box-shadow:0 3px 0 #4a8fa8}
+/* speech bubbles over people's heads */
+.bub{position:fixed;left:0;top:0;transform:translate(-50%,-100%);max-width:170px;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.95);color:#221c2e;font:600 12.5px/1.3 Manrope,sans-serif;box-shadow:0 4px 12px rgba(30,20,10,.18);pointer-events:none;opacity:0;transition:opacity .25s;white-space:normal;text-align:center;z-index:2}
+.bub.on{opacity:1}.bub::after{content:'';position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:rgba(255,255,255,.95)}
+.bub.shout{background:#fff1f3;color:#a4133c}
+/* discovered codes */
+#codesBtn{flex:none;width:30px;height:30px;border-radius:9px;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--gold);display:grid;place-items:center;pointer-events:auto;padding:0}
+#codesList{text-align:left;margin:10px 0 14px;display:grid;gap:10px}
+.pzc{padding:10px 12px;border-radius:12px;background:#fbf7ee;border:1px solid var(--line)}
+.pzc h4{font:800 13px Manrope,sans-serif;color:var(--ink);display:flex;justify-content:space-between;gap:8px;margin:0 0 4px}
+.pzc h4 span{font-weight:700;font-size:11px;letter-spacing:1px;color:var(--mute)}.pzc h4 span.ok{color:#0a8f6a}
+.pzc .val{font:800 20px ui-monospace,Consolas,monospace;letter-spacing:3px;color:var(--gold);margin:2px 0 4px}
+.pzc p{font-size:13px !important;margin:3px 0 0;color:var(--ink2)}
+.pzc small{display:block;color:var(--mute);font-size:11.5px}
+.pzh{font:800 11px Manrope,sans-serif;letter-spacing:2px;color:var(--gold);margin-top:4px}
+@media (max-height:500px){#hint{font-size:13px;padding:7px 10px}.cb{--bs:.85}}
 #ring{position:fixed;width:46px;height:46px;border-radius:50%;margin:-23px 0 0 -23px;display:none;pointer-events:none;background:conic-gradient(#c99d48 calc(var(--p)*1%),rgba(255,255,255,.55) 0);-webkit-mask:radial-gradient(circle,transparent 15px,#000 16px);mask:radial-gradient(circle,transparent 15px,#000 16px)}
 #flash{position:fixed;inset:0;display:grid;place-content:center;pointer-events:none;font:700 clamp(44px,13vw,74px) "Cormorant Garamond",serif;opacity:0;text-shadow:0 3px 0 rgba(30,20,10,.45),0 0 24px rgba(30,20,10,.4);text-align:center;letter-spacing:1px}
 #flash small{display:block;font:700 clamp(15px,4.6vw,20px) Manrope,sans-serif;color:var(--ink);margin:6px auto 0;max-width:min(86vw,560px);padding:8px 15px;border-radius:12px;background:rgba(255,252,246,.95);border:1px solid var(--line);box-shadow:0 8px 22px rgba(48,34,12,.22);line-height:1.3;text-shadow:none;letter-spacing:0}
@@ -89,7 +114,7 @@ html,body{height:100%;overflow:hidden;background:#efe8dc;font-family:Manrope,sys
 .screen{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:rgba(236,228,214,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:5;opacity:0;visibility:hidden;transition:opacity .28s,visibility .28s}
 .screen.on{opacity:1;visibility:visible}
 .screen .card{transform:translateY(10px) scale(.98);transition:transform .32s cubic-bezier(.2,.8,.2,1)}.screen.on .card{transform:none}
-.card{width:min(94vw,440px);padding:24px 20px;max-height:94dvh;overflow:auto;text-align:center;touch-action:pan-y;border-radius:20px;scrollbar-width:thin;scrollbar-color:rgba(154,116,40,.45) transparent}
+.card{width:min(94vw,440px);padding:24px 20px;max-height:94vh;max-height:94dvh;overflow:auto;text-align:center;touch-action:pan-y;border-radius:20px;scrollbar-width:thin;scrollbar-color:rgba(154,116,40,.45) transparent}
 .card::before{content:'';display:block;height:2px;width:56px;margin:-6px auto 12px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--goldl),transparent)}
 .card h1{font:700 clamp(44px,13vw,62px) "Cormorant Garamond",serif;color:var(--gold);line-height:.95;letter-spacing:3px}
 .card h2{font:700 32px "Cormorant Garamond",serif;margin:4px 0 6px;color:var(--ink)}
@@ -144,25 +169,30 @@ html,body{height:100%;overflow:hidden;background:#efe8dc;font-family:Manrope,sys
 #loading b{display:block;font:700 clamp(46px,13vw,64px) "Cormorant Garamond",serif;color:var(--gold);letter-spacing:3px}
 #loading i{display:block;width:150px;height:3px;margin:14px auto 0;border-radius:2px;background:linear-gradient(90deg,transparent,#c99d48,transparent) 0 0/50% 100% no-repeat,rgba(34,28,46,.1);animation:load 1.2s ease-in-out infinite}
 @keyframes load{from{background-position:-100% 0,0 0}to{background-position:200% 0,0 0}}
-@media (max-width:400px){.ob,#pauseBtn{width:25px;height:25px}.ob svg{width:17px;height:17px}#hearts svg{width:14px;height:14px}.top{gap:5px}#objs{gap:4px}}
+@media (max-width:400px){.ob,#pauseBtn,#codesBtn{width:25px;height:25px}#codesBtn svg{width:13px;height:13px}.ob svg{width:17px;height:17px}#hearts svg{width:14px;height:14px}.top{gap:5px}#objs{gap:4px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="hud" class="panel">
-  <div class="top"><button id="pauseBtn" aria-label="Pause"><svg width="14" height="14" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg></button><div id="objs"></div><div class="stat" id="coins"></div><div class="stat" id="timer"></div><div id="hearts"></div></div>
+  <div class="top"><button id="pauseBtn" aria-label="Pause"><svg width="14" height="14" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg></button><button id="codesBtn" aria-label="Discovered codes"><svg width="15" height="15" viewBox="0 0 24 24"><path fill="currentColor" d="M6 2h11a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm1 4v2h9V6zm0 4v2h9v-2zm0 4v2h6v-2z"/></svg></button><div id="objs"></div><div class="stat" id="coins"></div><div class="stat" id="timer"></div><div id="hearts"></div></div>
   <div class="susrow"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#d4af5f" d="M12 5C6 5 2 12 2 12s4 7 10 7 10-7 10-7-4-7-10-7zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8z"/></svg><div class="sbar"><i id="sus"></i></div><span id="susLbl">Calm</span></div>
 </div>
 <div id="radio" class="panel"><div class="av"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#d4af5f" d="M7 4h2v4h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2zm2 8v2h6v-2zm0 4v2h6v-2z"/></svg></div><div><b id="rName"></b><span id="rText"></span></div></div>
 <div id="hint" class="panel"><button id="tutSkip">SKIP</button><b id="hintL">NEXT STEP</b><span id="hintT"></span><div id="hintN"></div></div>
 <div id="note" class="panel" role="dialog" aria-label="Clue"><small>CLUE FOUND</small><div id="noteTitle"></div><p id="noteText"></p><p id="noteMeans"></p><button id="noteOk" class="btn">Got it</button></div>
 <div id="pad" class="panel" role="dialog" aria-label="Keypad"><div id="padTitle"></div><div id="padShow"></div><div id="padKeys"></div></div>
+<div id="ctl">
 <button id="actBtn"></button>
-<button id="runBtn">RUN<i><b id="stam"></b></i></button>
-<button id="throwBtn">THROW<small id="throwN">0</small></button>
-<div id="ring"></div>
+<button id="runBtn" class="cb">RUN<i><b id="stam"></b></i></button>
+<button id="crouchBtn" class="cb">SNEAK</button>
+<button id="jumpBtn" class="cb">JUMP</button>
+<button id="throwBtn" class="cb">THROW<small id="throwN">0</small></button>
 <div id="stick"><i></i></div>
+</div>
+<div id="ring"></div>
+<div id="bub0" class="bub"></div><div id="bub1" class="bub"></div><div id="bub2" class="bub"></div><div id="bub3" class="bub"></div>
 <div id="red"></div>
 <div id="flash"></div>
 
@@ -172,7 +202,7 @@ html,body{height:100%;overflow:hidden;background:#efe8dc;font-family:Manrope,sys
   <h2>The Gala Heist</h2>
   <p>You are a thief dressed as a guest. Pull off three heists. The guards remember how you play and change their plans.</p>
   <ul class="rules">
-    <li><b>1</b><span><strong>Drag</strong> anywhere to move with the joystick, or <strong>tap</strong> a spot to walk there. Push the stick a little to <strong>sneak</strong> (silent but slow), all the way or switch on RUN to run. Running is loud and uses stamina. Hide behind <strong>potted plants</strong>, and <strong>THROW</strong> a coin you picked up to pull a guard away. Pinch or scroll to zoom. (Keyboard: WASD or arrows, Shift run, C sneak, Q throw, + and - zoom.)</span></li>
+    <li><b>1</b><span>Move with the <strong>joystick</strong> (bottom left, or drag anywhere), or <strong>tap</strong> a spot to walk there. <strong>SNEAK</strong> crouches, <strong>JUMP</strong> hops (guards notice). Push the stick a little to <strong>sneak</strong> (silent but slow), all the way or switch on RUN to run. Running is loud and uses stamina. Hide behind <strong>potted plants</strong>, and <strong>THROW</strong> a coin you picked up to pull a guard away. Pinch or scroll to zoom. (Keyboard: WASD or arrows, Shift run, C sneak, J jump, E act, Q throw, N notebook, + and - zoom.)</span></li>
     <li><b>2</b><span>Tap a treasure, or press the action button next to it, to steal it. Do it when guards look away, or hide in a crowd.</span></li>
     <li><b>3</b><span>Every level adds a new trick: power cuts, keycards and distractions, dancers and locked doors.</span></li>
     <li><b>4</b><span>3 lives per level. Take everything, then escape before the time runs out.</span></li>
@@ -182,14 +212,14 @@ html,body{height:100%;overflow:hidden;background:#efe8dc;font-family:Manrope,sys
   <button class="btn" id="playBtn">Play</button>
   <div class="ach" id="achv"></div>
   <div class="small" id="memNote"></div>
-  <div class="small"><a href="#" id="setOpen">Settings</a> | <a href="#" id="forget">Reset guard memory</a> | <a href="#" id="resetProg">Reset progress</a></div>
+  <div class="small"><a href="#" id="setOpen">Settings</a> | <a href="#" id="codesOpen">Discovered codes</a> | <a href="#" id="forget">Reset guard memory</a> | <a href="#" id="resetProg">Reset progress</a></div>
 </div></div>
 <div id="brief" class="screen"><div class="card panel" id="briefCard"></div></div>
 <div id="pause" class="screen"><div class="card panel">
   <div class="kick" id="pauseKick"></div><h2>Paused</h2>
   <button class="btn" id="resumeBtn" style="margin-top:12px">Resume</button>
   <div class="row2"><button class="btn alt" id="restartBtn">Restart level</button><button class="btn alt" id="menuBtn">Main menu</button></div>
-  <div class="row2"><button class="btn alt" id="pauseSet">Settings</button></div>
+  <div class="row2"><button class="btn alt" id="pauseSet">Settings</button><button class="btn alt" id="pauseCodes">Discovered codes</button></div>
 </div></div>
 <div id="settings" class="screen"><div class="card panel">
   <div class="kick">OPTIONS</div><h2>Settings</h2>
@@ -198,19 +228,28 @@ html,body{height:100%;overflow:hidden;background:#efe8dc;font-family:Manrope,sys
     <label>Sound effects<input type="range" id="sSfx" min="0" max="1" step="0.05"></label>
     <label>Mute everything<input type="checkbox" id="sMute"></label>
     <label>Vibration<input type="checkbox" id="sVibe"></label>
+    <label>Joystick<select id="sStick"><option value="fixed">Fixed, bottom left</option><option value="float">Appears where you touch</option></select></label>
+    <label>Button size<select id="sBtn"><option value="s">Small</option><option value="m">Normal</option><option value="l">Large</option></select></label>
+    <label>Left-handed controls<input type="checkbox" id="sLefty"></label>
     <label>Graphics<select id="sQual"><option value="auto">Auto</option><option value="high">High</option><option value="low">Low (faster)</option></select></label>
   </div>
   <div class="small" style="margin:-4px 0 12px">Auto switches to Low if the game runs slowly on this device.</div>
   <button class="btn" id="setDone">Done</button>
 </div></div>
+<div id="codes" class="screen"><div class="card panel">
+  <div class="kick">YOUR NOTEBOOK</div><h2>Discovered codes</h2>
+  <p class="small" style="margin:0">Codes and orders change every heist. Only what you have found is shown.</p>
+  <div id="codesList"></div>
+  <button class="btn" id="codesDone">Back</button>
+</div></div>
 <div id="result" class="screen"><div class="card panel" id="resCard"></div></div>
 <div id="loading"><div><b>OUTGUESS</b><span id="loadTxt">Setting up the heist...</span><i></i></div></div>
 <script>
 // show load/runtime errors on the loading screen instead of hanging silently
-const showErr = m => { const l = document.getElementById('loading'); if (l) { l.style.cssText += ';padding:20px;text-align:center;font-size:15px;white-space:pre-wrap;color:#221c2e'; l.textContent = 'Could not start the game:\n' + m; } };
+const showErr = m => { console.error('OUTGUESS_ERROR ' + m); const l = document.getElementById('loading'); if (l) { l.style.cssText += ';padding:20px;text-align:center;font-size:15px;white-space:pre-wrap;color:#221c2e'; l.textContent = 'Could not start the game:\n' + m; } };
 addEventListener('error', e => { const t = e.target; if (t && t.tagName && t.tagName !== 'SCRIPT') return; showErr(e.message || ('Failed to load ' + (t && t.src || 'a file'))); }, true);
 addEventListener('unhandledrejection', e => showErr(String(e.reason && e.reason.stack || e.reason)));
-setTimeout(() => { if (document.getElementById('loading')) showErr('Still loading after 25 s. Check the internet connection (three.js loads from cdn.jsdelivr.net).'); }, 25000);
+setTimeout(() => { if (document.getElementById('loading')) showErr(window.Capacitor ? 'Still loading after 25 s. Please close the app and open it again.' : 'Still loading after 25 s. Check the internet connection (three.js loads from cdn.jsdelivr.net).'); }, 25000);
 </script>
 
 <script type="module">
@@ -256,6 +295,8 @@ const LEVELS = [
     ],
     power: { model: 'fuse', name: 'Fuse box', x: -11.8, z: -5, sx: -11, sz: -5, uses: 99, T: 12, cool: 20 },
     distract: [],
+    search: [{ id: 'cupboard', name: 'Staff cupboard', model: 'cupboard', x: -11.73, z: -2.9, sx: -10.95, sz: -2.9, gives: 'coins', n: 3 },
+      { id: 'kiosk', name: 'Visitor kiosk', model: 'kiosk', x: -9.5, z: 8.25, sx: -9.5, sz: 7.4, gives: 'rota' }],
     lasers: { z: -10.1, half: 2.8 },
     cams: [{ x: 11.4, z: -8.4, lx: 7, lz: -3 }],
     guards: [
@@ -297,6 +338,8 @@ const LEVELS = [
     ],
     distract: [{ id: 'vending', model: 'vending', name: 'Vending machine', verb: 'KICK', x: -11.55, z: 1, sx: -10.7, sz: 1 },
       { id: 'atm', model: 'atm', name: 'ATM', verb: 'JAM', x: 11.6, z: -1, sx: 10.8, sz: -1 }],
+    search: [{ id: 'deskdrawer', name: 'Desk drawer', model: 'drawer', x: -9.68, z: 5.45, sx: -9.68, sz: 6.1, gives: 'coins', n: 3 },
+      { id: 'filing', name: 'Filing cabinet', model: 'locker', x: -11.75, z: 3.3, sx: -11.0, sz: 3.3, gives: 'rota' }],
     lasers: { z: -8.8, half: 2.8 },
     lockdown: 40,
     cams: [{ x: -11.4, z: -8.4, lx: -4, lz: -5 }, { x: 11.4, z: -8.4, lx: 4, lz: -5 }],
@@ -334,6 +377,8 @@ const LEVELS = [
     ],
     power: { model: 'fuse', name: 'Breaker', x: 11.8, z: -6, sx: 11, sz: -6, uses: 2, T: 12, cool: 25 },
     distract: [{ id: 'champagne', model: 'champagne', name: 'Champagne tower', verb: 'TOPPLE', x: -4.5, z: 7.4, sx: -4.5, sz: 6.2 }],
+    search: [{ id: 'studydrawer', name: 'Study drawer', model: 'drawer', x: -9.75, z: -6.68, sx: -9.12, sz: -6.68, gives: 'rota' },
+      { id: 'sideboard', name: 'Sideboard', model: 'cupboard', x: 11.73, z: -1.9, sx: 10.95, sz: -1.9, gives: 'coins', n: 3 }],
     lasers: { z: -10.1, half: 2.8, backup: true, off: 'seals' },
     puzzle: [
       { type: 'clue', id: 'letter', name: 'Royal letter', model: 'letter', where: "in the King's study", x: -10.2, z: -5.35, y: 0.78, sx: -9.2, sz: -5.35, for: 'seals', text: 'Royal letter: "To silence the treasury lasers, pull the seals in this order: {v}."' },
@@ -420,9 +465,23 @@ function retrieveMoments(m, now, k = 3) {
 // </brain>
 
 // ================= progress + memory =================
+// ---- native app glue (Capacitor) ----
+// In the Android and iOS apps, heist-app installs the App, Haptics and Preferences plugins; in a browser NATIVE is null
+// and the web fallbacks run. Saves live in localStorage and are mirrored to native Preferences, which the system does
+// not clear, and restored from there at start if the web view's storage was wiped (iOS may do that when space runs low).
+const NATIVE = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() ? window.Capacitor.Plugins || {} : null;
+const SAVE_KEYS = ['heist.prog', 'heist.mem2', 'heist.settings', 'heist.outfit', 'heist.achv', 'heist.tut', 'heist.codes', 'heist.api'];
+if (NATIVE && NATIVE.Preferences) {
+  try { await Promise.race([Promise.all(SAVE_KEYS.map(async k => { if (localStorage.getItem(k) == null) { const r = await NATIVE.Preferences.get({ key: k }); if (r && r.value != null) localStorage.setItem(k, r.value); } })), new Promise(r => setTimeout(r, 1500))]); } catch {}
+}
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch { return d; } };
-const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-const settings = { music: 0.5, sfx: 0.8, mute: false, vibe: true, quality: 'auto', ...load('heist.settings', {}) };
+const save = (k, v) => {
+  const s = JSON.stringify(v);
+  try { localStorage.setItem(k, s); } catch {}
+  if (NATIVE && NATIVE.Preferences && SAVE_KEYS.includes(k)) NATIVE.Preferences.set({ key: k, value: s }).catch(() => {});
+};
+const TOUCH = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+const settings = { music: 0.5, sfx: 0.8, mute: false, vibe: true, quality: 'auto', stick: TOUCH ? 'fixed' : 'float', btn: 'm', lefty: false, ...load('heist.settings', {}) };
 let prog = load('heist.prog', { unlocked: 1, best: {}, stars: {} });
 let mem = load('heist.mem2', {});
 for (const k of Object.keys(mem)) mem[k] = normalizeMem(mem[k]);
@@ -435,7 +494,7 @@ const memFor = () => (mem[L.id] ||= newMem());
 // ================= renderer, scene, lights =================
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-const PR = Math.min(devicePixelRatio, 1.75);
+const PR = Math.min(devicePixelRatio, TOUCH && Math.min(innerWidth, innerHeight) < 500 ? 1.5 : 1.75); // phones: 1.5 is sharp enough and much cheaper
 renderer.setPixelRatio(settings.quality === 'low' ? 1 : PR);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -1029,6 +1088,8 @@ function painting(x, z) {
 }
 for (const [x, z] of L.paintings) painting(x, z);
 for (const [x, z, lx, lz] of L.pois) poi(x, z, lx, lz);
+// every bench seat can be sat on; a seated thief blends in like a guest (see detection)
+POIS.filter(q => q.kind === 'sit').forEach((q, i) => interact.push({ id: 'seat' + i, type: 'seat', name: 'Bench seat', poi: q, x: q.seatX, z: q.seatZ, sx: q.x, sz: q.z, dur: 0.5, hit: add(new THREE.Mesh(box(0.55, 1.1, 0.6), hitMat), q.seatX, 0.55, q.seatZ, false), done: false }));
 
 // interior walls (low, so the camera can see over them; they still block guards' sight)
 for (const [x, z, w, d] of L.walls) {
@@ -1202,22 +1263,22 @@ for (const d of L.distract) {
       const g = x.createLinearGradient(0, 0, 256, 384); g.addColorStop(0, 'rgba(255,255,255,.25)'); g.addColorStop(0.5, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 384);
     });
     const win = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 1.34), new THREE.MeshBasicMaterial({ map: vt })); win.rotation.y = Math.PI / 2; win.position.set(0.405, 0.345, -0.12); obj.add(win); // sign band on top, snack window below
-    const pnl = new THREE.Mesh(box(0.02, 0.6, 0.18), M(0x22252b, { metalness: 0.5, roughness: 0.4 })); pnl.position.set(0.41, 0.35, 0.4); obj.add(pnl);
+    const pnl = new THREE.Mesh(box(0.02, 0.6, 0.18), DARK); pnl.position.set(0.41, 0.35, 0.4); obj.add(pnl);
     for (let k = 0; k < 9; k++) { const b = new THREE.Mesh(box(0.012, 0.035, 0.035), STEEL); b.position.set(0.425, 0.48 - Math.floor(k / 3) * 0.05, 0.36 + (k % 3) * 0.04); obj.add(b); }
     const disp = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.05), glowMat(0.2, 1.4, 0.6)); disp.rotation.y = Math.PI / 2; disp.position.set(0.422, 0.58, 0.4); obj.add(disp);
-    const flap = new THREE.Mesh(box(0.02, 0.18, 0.6), M(0x15171c)); flap.position.set(0.41, -0.68, -0.1); obj.add(flap);
+    const flap = new THREE.Mesh(box(0.02, 0.18, 0.6), DARK); flap.position.set(0.41, -0.68, -0.1); obj.add(flap);
     obstacle('b', d.x, d.z, 0.8, 1.1, false);
   } else if (d.model === 'atm') {
     // cash machine: steel body, a hood over a recessed screen, keypad, card slot, cash slot and receipt printer
     obj = add(new THREE.Mesh(box(0.6, 1.7, 0.9), M(0x3a4a5a, { metalness: 0.6, roughness: 0.35 })), d.x, 0.85, d.z);
     const fp = (geo, mat, y, z, x = -0.31) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); obj.add(m); return m; };
-    fp(box(0.04, 0.5, 0.7), M(0x22303d, { metalness: 0.5, roughness: 0.3 }), 0.42, 0);
-    fp(box(0.18, 0.03, 0.76), M(0x22303d, { metalness: 0.5, roughness: 0.3 }), 0.7, 0, -0.36);
+    fp(box(0.04, 0.5, 0.7), DARK, 0.42, 0);
+    fp(box(0.18, 0.03, 0.76), DARK, 0.7, 0, -0.36);
     const sc = fp(new THREE.PlaneGeometry(0.42, 0.3), glowMat(0.3, 1.3, 1.4), 0.42, 0, -0.335); sc.rotation.y = -Math.PI / 2;
-    fp(box(0.22, 0.03, 0.5), M(0x2a3a48, { metalness: 0.5 }), 0.02, 0, -0.38).rotation.z = 0.3; // keypad shelf
+    fp(box(0.22, 0.03, 0.5), DARK, 0.02, 0, -0.38).rotation.z = 0.3; // keypad shelf
     for (let k = 0; k < 12; k++) fp(box(0.012, 0.03, 0.06), STEEL, 0.06 - Math.floor(k / 3) * 0.0, -0.1 + (k % 3) * 0.08, -0.43 - Math.floor(k / 3) * 0.035).position.y = 0.04 + Math.floor(k / 3) * 0.012;
     fp(box(0.02, 0.02, 0.12), glowMat(0.2, 1.6, 0.6), -0.12, 0.25, -0.32);
-    fp(box(0.02, 0.05, 0.32), M(0x0b0b0b), -0.24, -0.05, -0.32);
+    fp(box(0.02, 0.05, 0.32), DARK, -0.24, -0.05, -0.32);
     const s = labelSprite('ATM', 'rgba(20,40,70,.9)', '#9be7ff', 0.7, 0.18); s.position.set(d.x - 0.2, 2.0, d.z); scene.add(s);
     obstacle('b', d.x, d.z, 0.6, 0.9, false);
   } else {
@@ -1234,6 +1295,75 @@ for (const d of L.distract) {
   }
   bake(obj); // one mesh per material; it still wobbles as a whole when used
   interact.push({ id: d.id, type: 'distract', name: d.name, verb: d.verb, x: d.x, z: d.z, sx: d.sx, sz: d.sz, dur: 0.8, obj, cd: 0, anim: 0, hit: add(new THREE.Mesh(box(1.6, 2.4, 1.6), hitMat), (d.x + d.sx) / 2, 1.2, (d.z + d.sz) / 2, false), done: false });
+}
+
+// ================= searchable furniture and terminals =================
+// Cupboards, filing cabinets and desk drawers can be searched once: coins to throw, or a patrol rota that draws the
+// guards' rounds on the floor for a while. The visitor kiosk shows the rounds too, and can be used again later.
+// Searching looks like stealing to a guard; checking a kiosk looks innocent. Each opens with an animation and a sound.
+// the kiosk screen shows a little floor plan of the level: walls, exhibits and a "you are here" dot
+const KIOSK_SCR = new THREE.MeshBasicMaterial({ toneMapped: false, map: canvasTex(256, 172, (x, w, h) => {
+  x.fillStyle = '#0d2238'; x.fillRect(0, 0, w, h);
+  const px = v => 18 + (v + 12) / 24 * (w - 36), pz = v => 16 + (v + 13) / 22 * (h - 40);
+  x.strokeStyle = '#9fd3ff'; x.lineWidth = 3; x.strokeRect(px(-12), pz(-9), px(12) - px(-12), pz(9) - pz(-9)); x.strokeRect(px(-3), pz(-13), px(3) - px(-3), pz(-9) - pz(-13));
+  x.fillStyle = '#ffd166'; for (const d of L.loot) { x.beginPath(); x.arc(px(d.x), pz(d.z), 4, 0, 7); x.fill(); }
+  x.fillStyle = '#ef476f'; x.beginPath(); x.arc(px(-9.5), pz(7.8), 5, 0, 7); x.fill();
+  x.fillStyle = '#ffffff'; x.font = '700 15px Manrope, sans-serif'; x.fillText('YOU ARE HERE', px(-9.5) + 8, pz(7.8) + 5);
+}) });
+KIOSK_SCR.color.setRGB(1, 1, 1);
+for (const d of L.search || []) {
+  const yaw = Math.atan2(d.sx - d.x, d.sz - d.z), g = new THREE.Group(); g.position.set(d.x, 0, d.z); g.rotation.y = yaw; scene.add(g);
+  const part = (geo, mat, x, y, z, parent = g) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; };
+  let obj = null, openFn = null, fw = 0.9, fd = 0.45;
+  if (d.model === 'cupboard') { // a low two-door cupboard; the left door swings open on its hinge
+    part(box(0.9, 1.06, 0.45), WOOD, 0, 0.55, 0); part(box(0.96, 0.04, 0.5), WOOD, 0, 1.1, 0.01); part(box(0.92, 0.08, 0.46), SKIRT, 0, 0.04, 0);
+    part(box(0.43, 0.98, 0.025), WOOD, 0.215, 0.55, 0.235); part(box(0.025, 0.12, 0.02), BRASS0, 0.04, 0.6, 0.255);
+    part(box(0.84, 0.9, 0.01), DARK, 0, 0.55, 0.2); // dark interior seen when open
+    obj = new THREE.Group(); obj.position.set(-0.43, 0.55, 0.235); g.add(obj);
+    part(box(0.43, 0.98, 0.025), WOOD, 0.215, 0, 0, obj); part(box(0.025, 0.12, 0.02), BRASS0, 0.39, 0.05, 0.02, obj);
+    openFn = it => { it.obj.rotation.y = -1.8 * it.openK; };
+  } else if (d.model === 'locker') { // a tall steel filing cabinet; the top drawer slides out
+    fw = 0.5; fd = 0.6;
+    part(box(0.5, 1.32, 0.6), STEEL, 0, 0.66, 0);
+    for (let k = 1; k < 4; k++) { part(box(0.44, 0.29, 0.02), STEEL, 0, 0.17 + (k - 1) * 0.32, 0.305); part(box(0.12, 0.02, 0.03), STEEL, 0, 0.27 + (k - 1) * 0.32, 0.32); }
+    obj = new THREE.Group(); obj.position.set(0, 1.13, 0.3); g.add(obj);
+    part(box(0.44, 0.29, 0.02), STEEL, 0, 0, 0.005, obj); part(box(0.12, 0.02, 0.03), STEEL, 0, 0.1, 0.02, obj); part(box(0.4, 0.25, 0.5), STEEL, 0, 0, -0.25, obj);
+    for (let k = 0; k < 5; k++) part(box(0.36, 0.22, 0.005), SLIP, 0, 0.01, -0.06 - k * 0.07, obj); // folders
+    openFn = it => { it.obj.position.z = 0.3 + 0.38 * it.openK; };
+  } else if (d.model === 'drawer') { // the top drawer of an existing desk slides out
+    fw = 0; obj = new THREE.Group(); obj.position.set(0, 0.6, 0); g.add(obj);
+    part(box(0.38, 0.17, 0.03), WOOD, 0, 0, 0.015, obj); part(box(0.09, 0.02, 0.025), BRASS0, 0, 0, 0.04, obj);
+    part(box(0.34, 0.12, 0.4), WOOD, 0, -0.01, -0.2, obj);
+    openFn = it => { it.obj.position.z = 0.3 * it.openK; };
+  } else { // visitor kiosk: a slim stand with an angled touch screen
+    fw = 0.45; fd = 0.35;
+    part(box(0.45, 0.06, 0.35), DARK, 0, 0.03, 0); part(box(0.16, 0.95, 0.12), DARK, 0, 0.5, -0.02);
+    const head = new THREE.Group(); head.position.set(0, 1.05, 0.02); head.rotation.x = -0.55; g.add(head);
+    part(box(0.48, 0.34, 0.05), DARK, 0, 0, 0, head);
+    obj = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.28), KIOSK_SCR); obj.position.z = 0.027; head.add(obj);
+    const lbl = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.1), new THREE.MeshBasicMaterial({ map: labelTex('INFO', '#1d3557', '#ffffff', 256, 64) })); lbl.position.set(0, 0.24, 0.026); head.add(lbl);
+    openFn = it => { const k = Math.sin(it.openK * Math.PI); KIOSK_SCR.color.setRGB(1 + k * 0.8, 1 + k * 0.8, 1 + k * 0.8); }; // brightens while in use
+  }
+  if (obj.isGroup) bake(obj); // moves as one piece: one mesh per material
+  if (fw) { const side = Math.abs(Math.sin(yaw)) > 0.5; obstacle('b', d.x, d.z, side ? fd : fw, side ? fw : fd, false); }
+  const hit = add(new THREE.Mesh(box(0.9, 2, 0.9), hitMat), (d.x + d.sx) / 2, 1, (d.z + d.sz) / 2, false);
+  interact.push({ id: d.id, type: d.model === 'kiosk' ? 'terminal' : 'search', name: d.name, gives: d.gives, n: d.n || 0, x: d.x, z: d.z, sx: d.sx, sz: d.sz, dur: d.model === 'kiosk' ? 0.8 : 1.3, obj, hit, openK: 0, openFn, cd: 0, done: false });
+}
+// the guards' current rounds as dashed lines on the floor, one colour per guard, for a while
+const routeLines = [];
+let laserHit = 0; // seconds the beams flicker after someone walks through them
+function showRoutes(sec = 20) {
+  clearRoutes();
+  const cols = [0x06d6a0, 0xffd166, 0x4cc9f0, 0xef476f];
+  guards.forEach((g, i) => {
+    const pts = [...g.route, g.route[0]].map(([x, z]) => new THREE.Vector3(x, 0.06, z));
+    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: cols[i % 4], dashSize: 0.35, gapSize: 0.2, transparent: true, opacity: 0.9, depthWrite: false }));
+    line.computeLineDistances(); scene.add(line); routeLines.push(line);
+  });
+  const gen = showRoutes.gen = (showRoutes.gen || 0) + 1;
+  after(sec, () => { if (showRoutes.gen === gen) clearRoutes(); }); // a newer showing keeps its own full time
+}
+function clearRoutes() { for (const l of routeLines) { scene.remove(l); l.geometry.dispose(); l.material.dispose(); } routeLines.length = 0;
 }
 
 // ================= puzzles: clues, keypads, switch sequences =================
@@ -1286,7 +1416,7 @@ function puzzleNoise(it, msg) {
   flash(msg, 'bad', n ? `${n[0].name} heard the buzzer` : 'The buzzer went off');
 }
 function solvePuzzle(it) {
-  const item = it.item; G.items[item] = true; for (const k of interact) if (k.item === item && (k.type === 'keypad' || k.type === 'switch')) k.done = true; G.score += 150; G.solved = (G.solved || 0) + 1;
+  const item = it.item; G.items[item] = true; after(0, saveCodes); for (const k of interact) if (k.item === item && (k.type === 'keypad' || k.type === 'switch')) k.done = true; G.score += 150; G.solved = (G.solved || 0) + 1;
   AU.play('unlock'); moment('puzzle', it.name.toLowerCase());
   for (const k of interact) if (k.item === item && k.led) k.led.material.color.setRGB(0.2, 2.5, 0.6);
   for (const d of interact) if (d.type === 'door' && d.needs === item && !d.done) openDoor(d);
@@ -1495,7 +1625,7 @@ function skinnedBody(o, rig, female, body, ht) {
   rig.add(root);
   const side = s => s < 0 ? tpl.right : tpl.left, inv = 1 / k;
   return {
-    mixer: new THREE.AnimationMixer(root), acts: {}, bone, size: (o.scale || 1) * ht, tpl, k,
+    mixer: new THREE.AnimationMixer(root), acts: {}, bone, size: (o.scale || 1) * ht, tpl, k, mat, root,
     arm: [-1, 1].map(s => ['Arm', 'ForeArm', 'Hand'].map(n => bone[side(s) + n])),
     leg: [-1, 1].map(s => ['UpLeg', 'Leg', 'Foot'].map(n => bone[side(s) + n])),
     chest: frame('UpperChest', new THREE.Vector3(0, t.max.y - 1.42 * sy, 0), new THREE.Vector3(sx, sy, sz)),
@@ -1594,7 +1724,7 @@ function stepAgent(a, dt) {
   }
   const [tx, tz] = a.path[0], dx = tx - a.x, dz = tz - a.z, d = Math.hypot(dx, dz);
   if (d < 0.06) { a.path.shift(); if (a.path.length) return false; a.curSpeed = 0; return true; }
-  let sp = a.speed * (a.run ? 2.1 : 1);
+  let sp = a.speed * (a.run ? 2.1 : a.kind === 'player' && a.sneak ? 0.45 : 1);
   if (a.kind === 'player') { a.pv = Math.min(sp, Math.max(a.pv || 0, a.curSpeed || 0) + sp * 8 * dt); sp = a.pv; } // ease in on tap-to-walk
   const st = Math.min(d, sp * dt);
   a.x += dx / d * st; a.z += dz / d * st; a.curSpeed = sp;
@@ -1615,7 +1745,7 @@ function animate(a, dt) {
   const leanTo = (a.run && moving ? 0.16 : 0) + (a.state === 'chase' ? 0.14 : 0) + a.crouch * 0.28 + (a.stealing ? 0.12 : 0);
   a.lean = (a.lean || 0) + (leanTo - (a.lean || 0)) * k;
   a.breath = (a.breath || Math.random() * 6) + dt * 2.2;
-  h.rig.position.y = Math.abs(Math.sin(a.phase)) * 0.045 * a.amp - a.crouch * 0.16;
+  h.rig.position.y = Math.abs(Math.sin(a.phase)) * 0.045 * a.amp - a.crouch * 0.16 + jumpLift(a);
   h.rig.rotation.x = a.lean;
   h.torso.scale.y = 1 + (moving ? 0 : Math.sin(a.breath) * 0.018);
   a.phase += dt * (3 + a.curSpeed * (a.crouch > 0.5 ? 5.5 : 4.2));
@@ -1639,18 +1769,22 @@ const POSE = {
   book: [-0.16, 0.06, -1.82, -0.55],       // a guidebook held against the chest
   back: [0.42, 0.05, 0.75, -1.35],         // hands clasped behind the back
 };
+// height of a jump at this moment: a smooth arc between take-off and landing (0.18 and 0.82 of the jump)
+const jumpLift = a => { if (!(a.jumpT > 0)) return 0; const jp = 1 - a.jumpT / JUMP_T; return jp < 0.18 || jp > 0.82 ? 0 : 0.34 * Math.sin(Math.PI * (jp - 0.18) / 0.64); };
 function armPose(a) {
   const p = [null, null];
+  if (a.jumpT > 0) { const k = 1 - a.jumpT / JUMP_T; if (k > 0.12 && k < 0.88) p[0] = p[1] = [-0.55, 0.45, -1.0, 0.3]; } // arms out for balance in the air
   if (a.sit) p[0] = p[1] = POSE.lap;
   if (a.kind === 'dancer') { const sw = Math.sin(a.phase * 0.5) * 0.08; p[0] = [-0.75 + sw, 0.75, -1.15 + sw, 0.55]; p[1] = [-0.85 - sw, 0.05, -1.7, -0.75]; } // waltz hold: one hand out to the partner's, the other on their shoulder
   if (a.kind === 'cleaner' && a.state === 'mop') p[0] = [-0.7 + Math.sin(a.phase * 0.6) * 0.35, 0];
   if (a.kind === 'waiter') p[0] = POSE.tray;
+  if (a.kind === 'staff') { const ty = Math.sin(a.phase * 2.1) * 0.05; p[0] = [-0.38, 0.08, -1.4 + ty, -0.35]; p[1] = [-0.38, 0.08, -1.4 - ty, -0.35]; a.headPitch = 0.25 + Math.sin(a.phase * 0.07) * 0.2; } // typing at the till
   if (a.kind === 'guide') {
     p[1] = POSE.book;
     if (a.state === 'talk') p[0] = [-0.55 + Math.sin(a.phase * 0.55) * 0.18, 0.35, -1.25 + Math.sin(a.phase * 0.9) * 0.3, 0.25]; // explaining, open hand toward the group
   }
   if (a.idle === 'back' && !a.sit && a.curSpeed < 0.05) p[0] = p[1] = POSE.back;
-  if (a.idle === 'chat' && a.curSpeed < 0.05) p[a.chatHand || 0] = [-0.35, 0.2, -1.2 + Math.sin(a.phase * 1.3) * 0.35, 0.15 + Math.sin(a.phase * 0.7) * 0.2];
+  if (a.idle === 'chat' && a.curSpeed < 0.05 && a.talkT > 0) p[a.chatHand || 0] = [-0.35, 0.2, -1.2 + Math.sin(a.phase * 1.3) * 0.35, 0.15 + Math.sin(a.phase * 0.7) * 0.2];
   if (a.idle === 'phone') p[0] = POSE.phone;
   if (a.photo > 0) p[0] = POSE.photo;
   if (a.kind === 'guard' && (a.state === 'investigate' || a.state === 'search')) p[1] = [-1.35, 0]; // torch raised
@@ -1699,12 +1833,13 @@ function animSkinned(a, dt) {
   if (v > 0.05 && !a.sit) { clip = s > 1.9 && !(a.sneak || a.hidden) ? 'Run' : 'Walk'; ts = Math.max(0.6, Math.min(2, s / CLIP_SPEED[clip])); }
   playClip(h, clip, ts);
   if (!h.crouch) { h.crouch = h.mixer.clipAction(CHAR.clips.CrouchAdd); h.crouch.blendMode = THREE.AdditiveAnimationBlendMode; h.crouch.play(); h.crouch.paused = true; h.crouch.time = CHAR.clips.CrouchAdd.duration * 0.999; }
-  a.crouch = (a.crouch || 0) + (((a.sneak || a.hidden) && !a.sit ? 0.7 : 0) - (a.crouch || 0)) * Math.min(1, dt * 8); // 0.7 of the clip's deep squat
+  const jp = a.jumpT > 0 ? 1 - a.jumpT / JUMP_T : -1, squat = jp < 0 ? 0 : jp < 0.18 ? jp / 0.18 * 0.45 : jp > 0.82 ? (1 - jp) / 0.18 * 0.45 : 0;
+  a.crouch = (a.crouch || 0) + (Math.max(((a.sneak || a.hidden) && !a.sit ? 0.7 : 0), squat) - (a.crouch || 0)) * Math.min(1, dt * (jp >= 0 ? 20 : 8)); // 0.7 of the clip's deep squat
   h.crouch.setEffectiveWeight(a.crouch);
   h.mixer.update(dt);
   // seated: the hip joint sits just above the seat so the thighs rest on it, thighs level and forward,
   // shins angled so the feet land flat on the floor whatever the person's height (two-bone solve)
-  h.rig.position.y = a.sit ? SEAT_Y + 0.085 * h.size - h.tpl.hipY * h.k * h.size : 0;
+  h.rig.position.y = a.sit ? SEAT_Y + 0.085 * h.size - h.tpl.hipY * h.k * h.size : jumpLift(a);
   if (a.sit) {
     const fwd = armDir(_vf, -Math.PI / 2, 0, 1, a.yaw), ankle = 0.085 * h.size;
     for (const [up, low, foot] of h.leg) {
@@ -1781,9 +1916,11 @@ function spawnVisitor(sitting) {
 function arriveGuest() {
   const a = newGuest(agent(visitorLook(), ENTRY[0] + rand(-0.6, 0.6), ENTRY[1], { kind: 'visitor', speed: rand(0.85, 1.2), yaw: Math.PI }));
   a.state = 'in';
+  if (lowQ) { a.shadowOn = false; a.h.g.traverse(o => { if (o.isMesh) o.castShadow = false; }); } // Low: people cast no shadows (the shadow map is static)
 }
 function removeAgent(a) {
   releasePoi(a); scene.remove(a.h.g);
+  if (a.h.mixer) { a.h.mixer.stopAllAction(); a.h.mixer.uncacheRoot(a.h.root); a.h.mat.dispose(); } // the outfit material is this person's own; everything else is shared
   const i = agents.indexOf(a); if (i >= 0) agents.splice(i, 1);
 }
 function sitDown(a, p, t) {
@@ -1796,7 +1933,8 @@ function pickActivity(a) {
   if (!a.phone) return; // children just look
   const r = Math.random(), mate = agents.find(b => b !== a && b.kind === 'visitor' && b.state === 'look' && !b.idle && Math.hypot(b.x - a.x, b.z - a.z) < 1.7);
   if (mate && r < 0.5) { // strike up a conversation: face each other and talk with the hands
-    for (const [p, q] of [[a, mate], [mate, a]]) { p.idle = 'chat'; p.chatHand = Math.random() < 0.5 ? 0 : 1; p.faceYaw = Math.atan2(q.x - p.x, q.z - p.z); p.t = Math.max(p.t, rand(5, 9)); }
+    a.chatNext = rand(0.3, 1.2); mate.chatNext = rand(3, 4);
+    for (const [p, q] of [[a, mate], [mate, a]]) { p.idle = 'chat'; p.mate = q; p.replyNext = false; p.chatHand = Math.random() < 0.5 ? 0 : 1; p.faceYaw = Math.atan2(q.x - p.x, q.z - p.z); p.t = Math.max(p.t, rand(5, 9)); }
   } else if (r < 0.25) a.photoAt = rand(0.8, 2);
   else if (r < 0.42) { a.idle = 'phone'; a.headPitch = 0.45; }
   else if (r < 0.75) a.idle = 'back';
@@ -1821,17 +1959,64 @@ function visitorThink(a, dt) {
   } else {
     if (a.faceYaw != null) a.yaw = lerpAng(a.yaw, a.faceYaw, Math.min(1, dt * 5));
     a.headYaw = a.idle === 'back' || (!a.idle && !a.sit) ? Math.sin(a.phase * 0.12 + a.x) * 0.35 : 0; // glance around the room
+    if (a.startle > 0) { a.startle -= dt; a.headYaw = Math.sin(a.phase * 0.6) * 0.5; } // something happened: look around
+    if (a.idle === 'chat' && a.mate) { // take turns: speak when the other has finished, nod while listening
+      a.chatNext -= dt;
+      if (a.chatNext <= 0 && !(a.mate.talkT > 0)) { a.chatNext = rand(4.5, 8); say(a, line(a.replyNext ? 'reply' : 'chat'), 2.6); a.replyNext = false; a.mate.replyNext = true; a.mate.chatNext = Math.max(a.mate.chatNext, 2.8); }
+      a.headPitch = a.mate.talkT > 0 ? Math.sin(a.phase * 0.9) * 0.1 : 0;
+    }
     if (a.photoAt != null) { a.photoAt -= dt; if (a.photoAt <= 0) { a.photo = 1.4; a.photoAt = null; a.flashAt = 0.8; } }
     if (a.photo > 0) { a.photo -= dt; if (a.flashAt != null) { a.flashAt -= dt; if (a.flashAt <= 0) { const v = new THREE.Vector3(); a.phone.getWorldPosition(v); burst(v, new THREE.Color(4, 4, 4)); a.flashAt = null; } } }
     a.t -= dt;
     if (a.t <= 0) {
       if (a.sit) { a.sit = false; a.h.rig.position.y = 0; const p = a.poi; a.x = p.x; a.z = p.z; }
-      releasePoi(a); a.faceYaw = null; a.idle = null; a.headYaw = 0; a.headPitch = 0;
+      releasePoi(a); a.faceYaw = null; a.idle = null; a.headYaw = 0; a.headPitch = 0; if (a.mate && a.mate.mate === a) { a.mate.mate = null; if (a.mate.idle === 'chat') a.mate.idle = 'back'; } a.mate = null;
       if (a.kind === 'visitor' && --a.visits <= 0 && goTo(a, ...DOOR_IN)) { a.state = 'leave'; return; } // seen enough: head home
       const p = takePoi(a, q => a.kind === 'child' ? q.kind === 'view' : true);
       if (p && goTo(a, p.x, p.z)) a.state = 'go'; else { a.t = 1; releasePoi(a); }
     }
   }
+}
+
+// ================= speech bubbles: guests chat, staff talk, people react =================
+// Lines come from shuffled pools per level, so nobody repeats a line until the pool runs out. At most 4 bubbles show.
+const CHAT = { 1: ['Have you seen the Crown? Stunning.', 'They say the Ruby is cursed.', 'I prefer the seascapes, honestly.', 'Is that the mayor over there?', 'The canapés are tiny tonight.', 'That one took ten years to restore.', 'Did you bid on anything?', 'My feet are killing me.', 'I only came for the champagne.', 'The light in this one is incredible.', 'Whoever hung these has a good eye.', 'Shall we find the bar after this?'],
+  2: ['That ATM ate my card again.', 'Late opening? It is never this busy.', 'I am here about a mortgage.', 'Rates went up again, can you believe it?', 'This queue has not moved in ten minutes.', 'Is the manager in tonight?', 'I just need to pay in a cheque.', 'They redid the lobby. Nice.', 'My meeting is running late.', 'Who still uses cash these days?'],
+  3: ['Their Majesties look radiant.', 'Is that a real old master?', 'The orchestra is divine.', 'I have never seen so many diamonds.', 'Did you see the Sceptre on the way in?', 'Who taught you to waltz?', 'The duke has had far too much champagne.', 'What a lovely evening.', 'They say the treasury cannot be opened.', 'Try the oysters, they are superb.'] };
+const LINES = {
+  chat: CHAT[L.id] || CHAT[1], reply: ['Ha, really?', 'Mm, I know.', 'You think so?', 'Oh, absolutely.', 'No!', 'Fair point.', 'Shh, not so loud.', 'I heard that too.'],
+  guide: ['On your left, our oldest piece.', 'This hall opened in 1888.', 'Please do not touch the glass, everyone.', 'The Crown is in the vault at the back.', 'Notice the brushwork up close.', 'Next stop, the sculptures.', 'Photos are fine, but no flash please!', 'This gem was found in 1906.'],
+  waiter: ['Champagne?', 'Something to drink?', 'Another glass?', 'Canapé?'], thanks: ['Thank you!', 'Oh, lovely.', 'Do not mind if I do.'],
+  power: ['Who turned off the lights?', 'Is this part of the show?', 'Ooh, spooky.', 'Did a fuse go?'], theft: ['Wait, where did it go?', 'Was that there a minute ago?', 'Did you see that?!'],
+  alarm: ['What is that noise?', 'Is that an alarm?', 'Should we leave?', 'Oh my goodness.'], bump: ['Watch it!', 'Excuse you!', 'Careful!', 'In a hurry?'], coin: ['Is that a coin?', 'Someone dropped money.', 'Huh?'],
+};
+const bags = {};
+function line(pool) { if (!bags[pool] || !bags[pool].length) { const b = bags[pool] = LINES[pool].slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } } return bags[pool].pop(); }
+const bubbles = [0, 1, 2, 3].map(i => ({ el: document.getElementById('bub' + i), a: null, t: 0 }));
+const _vb2 = new THREE.Vector3();
+function say(a, text, sec = 2.8, shout = false) {
+  if (!a || !text || !agents.includes(a)) return false;
+  let b = bubbles.find(q => q.a === a) || bubbles.find(q => !q.a);
+  if (!b) { if (!shout) return false; b = bubbles.reduce((m, q) => q.t < m.t ? q : m); if (b.a) b.a.talkT = 0; }
+  b.a = a; b.t = sec; b.el.textContent = text; b.el.classList.add('on'); b.el.classList.toggle('shout', shout); a.talkT = sec;
+  return true;
+}
+function bubbleTick(dt) {
+  for (const b of bubbles) {
+    if (!b.a) continue;
+    b.t -= dt; b.a.talkT = Math.max(0, b.t);
+    if (b.t <= 0 || !agents.includes(b.a) || G.state === 'over') { b.el.classList.remove('on'); b.a.talkT = 0; b.a = null; continue; }
+    _vb2.set(b.a.x, (b.a.sit ? 1.55 : 2.0) * ((b.a.h.size || 1) * (b.a.scale || 1)), b.a.z).project(camera);
+    const vis = _vb2.z < 1 && Math.abs(_vb2.x) < 1.05 && Math.abs(_vb2.y) < 1.05;
+    b.el.style.opacity = vis ? '' : '0';
+    b.el.style.transform = `translate(${((_vb2.x + 1) / 2 * innerWidth).toFixed(1)}px,${((1 - _vb2.y) / 2 * innerHeight).toFixed(1)}px) translate(-50%,-100%)`;
+  }
+}
+// guests near something that just happened turn towards it, and one or two of them say so
+function react(x, z, r, pool, n = 1, turn = true) {
+  const near = agents.filter(a => (a.kind === 'visitor' || a.kind === 'follower' || a.kind === 'child') && !a.sit && a.state !== 'out' && a.state !== 'in' && Math.hypot(a.x - x, a.z - z) < r).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z));
+  if (turn) for (const a of near.slice(0, 5)) { if (a.state === 'look') a.faceYaw = Math.atan2(x - a.x, z - a.z); a.startle = 1.5; }
+  let k = 0; for (const a of near) { if (k >= n) break; if (say(a, line(pool), 2.6)) k++; }
 }
 
 // guards
@@ -1886,7 +2071,7 @@ function guardThink(a, dt) {
       a.state = 'patrol'; a.ri = (a.ri + 1) % a.route.length; goTo(a, ...a.route[a.ri]);
     }
   } else {
-    a.scan *= 0.9;
+    a.scan *= Math.pow(0.9, dt * 60); // the same decay per second at any frame rate
     if (stepAgent(a, dt)) { a.state = 'pause'; a.t = rand(1.2, 2.4) * a.trait.pause; a.scanT = 0; }
   }
 }
@@ -2154,13 +2339,13 @@ function openNote(it) {
   $('noteTitle').textContent = it.name; $('noteText').textContent = clueText(it);
   $('noteMeans').textContent = puzzleHint() || ''; $('note').classList.add('on'); hint();
 }
-function closeNote() { if (G.state !== 'read') return; $('note').classList.remove('on'); G.state = 'play'; AU.play('click'); }
+function closeNote() { if (G.state !== 'read') return; $('note').classList.remove('on'); G.state = 'play'; placeStick(); AU.play('click'); }
 $('noteOk').onclick = closeNote;
 addEventListener('keydown', e => { if (G.state === 'read' && /^(e| |enter|escape)$/i.test(e.key)) { e.preventDefault && e.preventDefault(); e.stopImmediatePropagation && e.stopImmediatePropagation(); if (!e.repeat) closeNote(); } }, true);
 function flash(text, cls, sub) { const f = $('flash'); f.innerHTML = text + (sub ? `<small>${sub}</small>` : ''); f.className = cls; f.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.05)', offset: 0.2 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: sub ? Math.min(5500, 2200 + sub.length * 35) : 1300, easing: 'ease-out' }); }
 function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
-  const play = !id; ['hud', 'hint', 'runBtn', 'throwBtn'].forEach(k => $(k).classList.toggle('on', play));
+  const play = !id; ['hud', 'hint', 'runBtn', 'crouchBtn', 'jumpBtn'].forEach(k => $(k).classList.toggle('on', play)); if (!play) $('throwBtn').classList.remove('on'); hudC.vis = -1; applyControls();
   if (!play) { $('actBtn').classList.remove('on'); actFor = null; $('radio').classList.remove('on'); endStick(); keys.clear(); }
 }
 const go = (id, mode = 'brief') => { if (id === L.id && mode === 'brief') return show('brief'); location.search = `?lvl=${id}${mode ? '&' + mode + '=1' : ''}`; };
@@ -2185,20 +2370,50 @@ let touch = null;
 const keys = new Set();
 function stickVec(t) {
   let dx = t.x - t.x0, dy = t.y - t.y0, d = Math.hypot(dx, dy);
-  if (d > STICK_R) { t.x0 += dx * (1 - STICK_R / d); t.y0 += dy * (1 - STICK_R / d); dx = t.x - t.x0; dy = t.y - t.y0; d = STICK_R; } // base follows the finger
-  stick.mag = d / STICK_R; stick.x = d ? dx / d : 0; stick.z = d ? dy / d : 0; // screen up = into the hall (-z)
+  const R = STICK_R * btnScale();
+  if (d > R) { if (!t.fixed) { t.x0 += dx * (1 - R / d); t.y0 += dy * (1 - R / d); } dx = t.x - t.x0; dy = t.y - t.y0; d = Math.hypot(dx, dy); if (d > R) { dx *= R / d; dy *= R / d; d = R; } } // a floating base follows the finger
+  stick.mag = d / R; stick.x = d ? dx / d : 0; stick.z = d ? dy / d : 0; // screen up = into the hall (-z)
   stickEl.style.left = t.x0 + 'px'; stickEl.style.top = t.y0 + 'px';
   stickEl.firstElementChild.style.transform = `translate(${dx}px,${dy}px)`;
-  stickEl.classList.toggle('run', stick.mag > 0.92 || runHeld); stickEl.classList.toggle('sneak', stick.mag < 0.45 && !runHeld);
+  stickEl.classList.toggle('run', stick.mag > 0.92 || runHeld); stickEl.classList.toggle('sneak', (stick.mag < 0.45 || crouchHeld) && !runHeld);
 }
-function endStick() { touch = null; stick.mag = 0; stickEl.classList.remove('on'); }
+function endStick() { touch = null; stick.mag = 0; stickEl.classList.remove('on', 'run', 'sneak'); placeStick(); }
+// ---- control layout: fixed or floating joystick, left-handed mirror, button size (saved in settings) ----
+const btnScale = () => settings.btn === 's' ? 0.85 : settings.btn === 'l' ? 1.2 : 1;
+const stickBase = () => { if (settings.stick !== 'fixed') return null; const r = 60 * btnScale() + 22, b = Math.max(12, safeB()) + r; return [settings.lefty ? innerWidth - r : r, innerHeight - b]; };
+const safeB = () => 0; // env() insets are applied in CSS; the stick sits 22 px in from the corner
+function placeStick() {
+  const b = stickBase(); stickEl.classList.toggle('fixed', !!b && G.state === 'play');
+  if (b && !touch) { stickEl.style.left = b[0] + 'px'; stickEl.style.top = b[1] + 'px'; stickEl.firstElementChild.style.transform = ''; }
+}
+function applyControls() {
+  const c = $('ctl'); c.classList.toggle('lefty', !!settings.lefty); c.classList.toggle('bs-s', settings.btn === 's'); c.classList.toggle('bs-l', settings.btn === 'l');
+  // the NEXT STEP panel stays clear of the button column, whichever side it is on
+  const col = `calc(max(12px, env(safe-area-inset-${settings.lefty ? 'left' : 'right'})) + ${Math.round(76 * btnScale())}px)`, h = $('hint').style;
+  const short = innerHeight < 500, stickW = settings.stick === 'fixed' ? `${Math.round(150 * btnScale())}px` : 'max(10px, env(safe-area-inset-left))';
+  // phones held sideways: sit low, between the joystick and the buttons, above the ACTION pill, clear of radio messages
+  h.left = settings.lefty ? col : short ? (settings.lefty ? '' : stickW) : ''; h.right = settings.lefty ? (short ? stickW : 'max(10px, env(safe-area-inset-right))') : col;
+  h.bottom = short ? `calc(max(12px, env(safe-area-inset-bottom)) + ${Math.round(58 * btnScale())}px)` : '';
+  placeStick();
+}
+addEventListener('resize', () => applyControls());
 // two fingers on the canvas pinch-zoom instead of steering
-const fingers = new Map(); let pinch = null;
+const fingers = new Map(); let pinch = null, tap2 = null;
 const spread = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
 canvas.addEventListener('pointerdown', e => {
   fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (fingers.size === 2 && G.state === 'play') { endStick(); pinch = { d: Math.max(20, spread()), z: camZoomT }; return; }
+  if (fingers.size === 2 && G.state === 'play') {
+    if (touch && touch.drag) { tap2 = { id: e.pointerId, x: e.clientX, y: e.clientY }; return; } // one thumb steering, the other taps: keep steering, treat it as a tap
+    endStick(); pinch = { d: Math.max(20, spread()), z: camZoomT }; return;
+  }
   if (G.state !== 'play' || touch || pinch) return;
+  const base = stickBase();
+  if (base && Math.hypot(e.clientX - base[0], e.clientY - base[1]) < 80 * btnScale()) { // the fixed joystick: grab it anywhere on its pad
+    touch = { id: e.pointerId, x0: base[0], y0: base[1], x: e.clientX, y: e.clientY, drag: true, fixed: true };
+    cancelAction(); player.path = []; player.pending = null; stickEl.classList.add('on'); stickVec(touch);
+    try { canvas.setPointerCapture(e.pointerId); } catch {}
+    return;
+  }
   touch = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, drag: false };
   try { canvas.setPointerCapture(e.pointerId); } catch {}
 });
@@ -2217,17 +2432,18 @@ canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercanc
 canvas.addEventListener('wheel', e => { if (G.state === 'play') setZoom(camZoomT * (e.deltaY > 0 ? 1.08 : 1 / 1.08)); }, { passive: true });
 addEventListener('keydown', e => { if (G.state === 'play' && /^[-=+_]$/.test(e.key)) setZoom(camZoomT * (/[-_]/.test(e.key) ? 1.1 : 1 / 1.1)); });
 canvas.addEventListener('pointerup', e => { if (!touch || e.pointerId !== touch.id) return; const t = touch; endStick(); if (!t.drag && G.state === 'play') tapAt(t.x0, t.y0); });
-canvas.addEventListener('pointercancel', e => { if (touch && e.pointerId === touch.id) endStick(); });
+canvas.addEventListener('pointercancel', e => { if (touch && e.pointerId === touch.id) endStick(); if (tap2 && e.pointerId === tap2.id) tap2 = null; });
+canvas.addEventListener('pointerup', e => { if (!tap2 || e.pointerId !== tap2.id) return; const t = tap2; tap2 = null; if (G.state === 'play' && Math.hypot(e.clientX - t.x, e.clientY - t.y) < 14) tapAt(t.x, t.y); });
 addEventListener('keydown', e => { if (/^q$/i.test(e.key) && !e.repeat) throwCoin(); if (/^(w|a|s|d|c|arrow\w+|shift)$/i.test(e.key)) { keys.add(e.key.toLowerCase()); if (G.state === 'play' && !/^(shift|c)$/i.test(e.key)) { cancelAction(); player.path = []; player.pending = null; } } });
 addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
 addEventListener('blur', () => keys.clear());
 // current move input from the stick or keyboard, or null
 function moveInput() {
-  if (stick.mag > 0.15) return { x: stick.x, z: stick.z, mag: stick.mag, sneak: stick.mag < 0.45 };
+  if (stick.mag > 0.15) return { x: stick.x, z: stick.z, mag: stick.mag, sneak: stick.mag < 0.45 || crouchHeld };
   const kx = (keys.has('d') || keys.has('arrowright') ? 1 : 0) - (keys.has('a') || keys.has('arrowleft') ? 1 : 0);
   const kz = (keys.has('s') || keys.has('arrowdown') ? 1 : 0) - (keys.has('w') || keys.has('arrowup') ? 1 : 0);
   if (!kx && !kz) return null;
-  const d = Math.hypot(kx, kz); return { x: kx / d, z: kz / d, mag: keys.has('shift') ? 1 : 0.8, sneak: keys.has('c') };
+  const d = Math.hypot(kx, kz); return { x: kx / d, z: kz / d, mag: keys.has('shift') ? 1 : 0.8, sneak: keys.has('c') || crouchHeld };
 }
 // move the player directly, sliding along walls
 function directMove(a, mv, dt) {
@@ -2249,13 +2465,20 @@ function coast(a, dt) {
   if (a.curSpeed < 0.08) { a.vx = a.vz = a.curSpeed = 0; return; }
   slide(a, a.vx * dt, a.vz * dt);
 }
-const buzz = p => { try { settings.vibe && navigator.vibrate && navigator.vibrate(p); } catch {} };
+// haptics: native on the apps (so iPhones get them too), web vibration in a browser. Long buzzes are heavy, patterns medium.
+const buzz = p => {
+  if (!settings.vibe) return;
+  try {
+    if (NATIVE && NATIVE.Haptics) { const ms = Array.isArray(p) ? Math.max(...p) : p; NATIVE.Haptics.impact({ style: ms >= 200 ? 'HEAVY' : ms >= 50 || Array.isArray(p) ? 'MEDIUM' : 'LIGHT' }).catch(() => {}); return; }
+    navigator.vibrate && navigator.vibrate(p);
+  } catch {}
+};
 function tapAt(cx, cy) {
   const now = performance.now(), dbl = now - lastTap.t < 320 && Math.hypot(cx - lastTap.x, cy - lastTap.y) < 50;
   lastTap = { t: now, x: cx, y: cy };
   ndc.set(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
   const ih = ray.intersectObjects(interact.filter(i => !i.done || i.type === 'exit').map(i => i.hit), false)[0];
-  cancelAction(); unhide(); player.sneak = false;
+  cancelAction(); unhide(); standUp(); player.sneak = crouchHeld && !dbl && !runHeld;
   player.run = !G.tired && (dbl || runHeld);
   if (ih) walkTo(interact.find(i => i.hit === ih.object));
   else if (ray.ray.intersectPlane(groundPlane, hitPt)) {
@@ -2267,30 +2490,91 @@ canvas.addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('dblclick', e => e.preventDefault());
 const runBtn = $('runBtn');
-const setRun = v => { runHeld = v; runBtn.classList.toggle('active', v); if (player && player.path.length) player.run = v && !G.tired; };
+const setRun = v => { runHeld = v; runBtn.classList.toggle('active', v); if (v && crouchHeld) setCrouch(false); if (player && player.path.length) player.run = v && !G.tired; };
 runBtn.addEventListener('pointerdown', e => { e.preventDefault(); setRun(!runHeld); });
+// SNEAK toggles a crouch that stays on (walking or standing) until pressed again or RUN is switched on
+let crouchHeld = false;
+const setCrouch = v => { crouchHeld = v; $('crouchBtn').classList.toggle('active', v); if (v && runHeld) setRun(false); if (player) player.sneak = v && !player.run; };
+$('crouchBtn').addEventListener('pointerdown', e => { e.preventDefault(); setCrouch(!crouchHeld); });
+$('jumpBtn').addEventListener('pointerdown', e => { e.preventDefault(); jump(); });
+addEventListener('keydown', e => { if (/^j$/i.test(e.key) && !e.repeat) jump(); if (/^n$/i.test(e.key) && !e.repeat) { if (G.state === 'play') openCodes(true); else if ($('codes').classList.contains('on')) closeCodes(); } });
+// a quick hop: easy to see, so a guard watching counts it like running
+function jump() {
+  if (G.state !== 'play' || !player || player.jumpT > 0 || player.act || player.hidden || player.sit || player.handsUp || G.respawnT > 0) return;
+  player.jumpT = JUMP_T; AU.play('whoosh'); buzz(15);
+}
+const JUMP_T = 0.6;
 function pressAction() {
   const it = actFor; if (!it || G.state !== 'play' || player.act || G.respawnT > 0) return;
   if (it.type === 'hide' && player.hidden === it) return unhide();
+  if (it.type === 'seat' && player.seat === it) return standUp();
   if (reach(it) > 0.9) { player.run = false; walkTo(it); } else { player.path = []; player.pending = null; startAction(it); }
 }
 $('actBtn').addEventListener('pointerdown', e => { e.preventDefault(); pressAction(); });
 addEventListener('keydown', e => { if (/^(e| )$/i.test(e.key) && !e.repeat && G.state === 'play') { e.preventDefault && e.preventDefault(); pressAction(); } });
 const KEYS_UI = !!(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches);
 $('throwBtn').addEventListener('pointerdown', e => { e.preventDefault(); throwCoin(); });
-const VERB = it => it.type === 'hide' ? (player.hidden === it ? 'LEAVE' : 'HIDE') : it.type === 'door' ? 'UNLOCK' : it.type === 'power' ? 'CUT POWER' : it.type === 'distract' ? it.verb : it.type === 'clue' ? 'READ' : it.type === 'keypad' ? 'ENTER CODE' : it.type === 'switch' ? 'PULL ' + it.label : 'STEAL';
+const VERB = it => it.type === 'hide' ? (player.hidden === it ? 'LEAVE' : 'HIDE') : it.type === 'seat' ? (player.seat === it ? 'STAND UP' : 'SIT') : it.type === 'search' ? 'SEARCH' : it.type === 'terminal' ? 'CHECK' : it.type === 'door' ? 'UNLOCK' : it.type === 'power' ? 'CUT POWER' : it.type === 'distract' ? it.verb : it.type === 'clue' ? 'READ' : it.type === 'keypad' ? 'ENTER CODE' : it.type === 'switch' ? 'PULL ' + it.label : it.type === 'key' ? 'PICK UP' : 'STEAL';
 function usable(it) {
   if (it.type === 'loot' || it.type === 'key' || it.type === 'door') return !it.done;
   if (it.type === 'power') return G.power && G.fuseCool <= 0 && G.powerUses > 0;
   if (it.type === 'distract') return !(it.cd > 0);
   if (it.type === 'hide' || it.type === 'clue' || it.type === 'keypad') return !it.done;
   if (it.type === 'switch') return !it.done && !it.on;
+  if (it.type === 'seat') return !it.poi.busy || it.poi.busy === player;
+  if (it.type === 'search') return !it.done;
+  if (it.type === 'terminal') return !(it.cd > 0);
   return false;
 }
 
+// ================= discovered codes (puzzle history) =================
+// Every heist gets a record: for each puzzle, the clues read (with their words), what they reveal so far and whether
+// it was solved. It is saved to localStorage 'heist.codes' (this device's save) after every change, so the notebook
+// survives closing the game. Only what the player actually found is stored, so an unsolved answer is never given away.
+const RUN = { id: Date.now().toString(36), lvl: L.id, level: L.name, t: Date.now(), result: null };
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+function puzzleRecords() {
+  const heads = [];
+  for (const d of interact) if ((d.type === 'keypad' || d.type === 'switch') && !heads.some(h => h.item === d.item)) heads.push(d);
+  return heads.map(d => {
+    const clues = interact.filter(c => c.type === 'clue' && c.for === d.item), read = clues.filter(c => c.done), solved = !!G.items[d.item], code = d.type === 'keypad';
+    const value = code ? (solved ? [...codeFor[d.item]].join(' ') : read.length ? knownCode(d.item) : null)
+      : (solved || (clues.length && read.length === clues.length) ? orderFor[d.item].map(id => byId(id).label).join(', ') : null);
+    return { name: code ? cap(d.label) : cap(d.group) + ' order', where: code ? d.name : `${cap(d.group)} (${interact.filter(k => k.item === d.item && k.type === 'switch').map(k => k.label).join(', ')})`,
+      value, solved, found: read.length, of: clues.length, clues: read.map(c => ({ name: c.name, where: c.where, text: clueText(c) })) };
+  });
+}
+function saveCodes() {
+  const all = load('heist.codes', []), rec = { ...RUN, puzzles: puzzleRecords() }, i = all.findIndex(r => r.id === RUN.id);
+  if (!rec.puzzles.some(p => p.found || p.solved)) return; // nothing discovered yet: nothing to keep
+  if (i >= 0) all[i] = rec; else all.unshift(rec);
+  save('heist.codes', all.slice(0, 25));
+}
+function renderCodes() {
+  const card = (p, live) => `<div class="pzc"><h4>${esc(p.name)}<span class="${p.solved ? 'ok' : ''}">${p.solved ? 'SOLVED' : p.of ? `${p.found} OF ${p.of} CLUES` : 'NO CLUES'}</span></h4><small>${esc(p.where)}</small>`
+    + `<div class="val">${p.value ? esc(p.value) : '? ? ?'}</div>`
+    + (p.clues.map(c => `<p>${esc(c.text)}<small>${esc(c.name)}, ${esc(c.where)}</small></p>`).join('') || `<small>${live ? 'No clues found yet. Look for them ' + esc(interact.find(c => c.type === 'clue')?.where || 'around the level') + '.' : 'No clues were found in this heist.'}</small>`) + '</div>';
+  const cur = puzzleRecords(), past = load('heist.codes', []).filter(r => r.id !== RUN.id).slice(0, 10);
+  const when = t => new Date(t).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  $('codesList').innerHTML = `<div class="pzh">THIS HEIST: ${esc(L.name.toUpperCase())}</div>` + (cur.length ? cur.map(p => card(p, true)).join('') : '<small>No puzzles here.</small>')
+    + (past.length ? '<div class="pzh" style="margin-top:8px">EARLIER HEISTS</div>' + past.map(r => `<div class="pzh" style="color:var(--mute)">${esc(r.level.toUpperCase())} | ${esc(when(r.t))}${r.result ? ' | ' + esc(r.result) : ''}</div>` + r.puzzles.map(p => card(p)).join('')).join('') : '');
+}
+let codesBack = 'welcome';
+function openCodes(fromPlay) {
+  if (fromPlay) { if (G.state !== 'play') return; closePad(); cancelAction(); G.state = 'paused'; AU.setMode('menu'); codesBack = 'play'; }
+  else codesBack = $('pause').classList.contains('on') ? 'pause' : 'welcome';
+  renderCodes(); show('codes');
+}
+function closeCodes() { if (codesBack === 'play') { G.state = 'play'; AU.setMode('play'); show(null); } else show(codesBack); }
+$('codesBtn').addEventListener('pointerdown', e => { e.preventDefault(); openCodes(true); });
+$('codesDone').onclick = closeCodes;
+$('pauseCodes').onclick = () => openCodes(false);
+$('codesOpen').onclick = e => { e.preventDefault(); openCodes(false); };
+
 // ================= pause =================
-function pauseGame() { if (G.state !== 'play') return; closePad(); G.state = 'paused'; AU.setMode('menu'); cancelAction(); $('pauseKick').textContent = `LEVEL ${L.id} | ${L.name.toUpperCase()}`; show('pause'); }
-function resumeGame() { if (G.state !== 'paused') return; G.state = 'play'; AU.setMode('play'); show(null); }
+function pauseGame() { if (G.state !== 'play') return; closePad(); keepAwake(false); G.state = 'paused'; AU.setMode('menu'); cancelAction(); $('pauseKick').textContent = `LEVEL ${L.id} | ${L.name.toUpperCase()}`; show('pause'); }
+function resumeGame() { if (G.state !== 'paused') return; G.state = 'play'; AU.setMode('play'); show(null); keepAwake(true); }
 $('pauseBtn').addEventListener('pointerdown', e => { e.preventDefault(); pauseGame(); });
 $('resumeBtn').onclick = resumeGame;
 $('restartBtn').onclick = () => go(L.id, 'go');
@@ -2462,6 +2746,9 @@ function startAction(it) {
     if (G.fuseCool > 0) { radio('You', `The ${P.name.toLowerCase()} needs ${Math.ceil(G.fuseCool)} more seconds to reset.`); return; }
     if (P.needs && !G.items[P.needs]) { AU.play('deny'); flash('Locked out', 'info', 'Engage the override first'); radio('You', `The ${P.name.toLowerCase()} is locked. I need the override first.`); return; }
   }
+  if (it.type === 'seat' && it.poi.busy && it.poi.busy !== player) { radio('You', 'Someone is sitting there.'); return; }
+  if (it.type === 'terminal' && it.cd > 0) { radio('You', 'The kiosk is still busy. Try again in a moment.'); return; }
+  standUp();
   if (it.type === 'distract' && it.cd > 0) { radio('You', `Too soon. Wait ${Math.ceil(it.cd)} seconds or they will get suspicious.`); return; }
   player.act = { it, t: 0 }; player.stealing = true; player.path = []; player.curSpeed = 0;
   player.yaw = Math.atan2(it.x - player.x, it.z - player.z);
@@ -2470,10 +2757,27 @@ function cutPower() {
   AU.play('powerDown'); G.power = false; G.powerT = P.T; G.fuseCool = P.cool; G.powerUses--; lasers.visible = lasersOn();
   if (!G.firstSteal) G.powerFirst = true;
   flash('Lights out!', 'info', `${P.T} seconds. Move!`);
+  react(player.x, player.z, 14, 'power', 2, false); for (const a of agents) if (a.kind === 'visitor') a.startle = 2.5;
   const g = guards.filter(g => g.state !== 'chase').sort((a, b) => Math.hypot(a.x - P.sx, a.z - P.sz) - Math.hypot(b.x - P.sx, b.z - P.sz))[0];
   if (g) { sendGuard(g, P.sx, P.sz, 14); radio(g.name, `Power just died. I am checking the ${P.name.toLowerCase()}!`); }
 }
 function unhide() { if (player && player.hidden) player.hidden = null; }
+function sitPlayer(it) {
+  const q = it.poi; if (q.busy && q.busy !== player) return radio('You', 'Someone is sitting there.');
+  setCrouch(false); q.busy = player; player.seat = it; player.sit = true; player.x = q.seatX; player.z = q.seatZ; player.prevZ = player.z; player.yaw = q.yaw ?? 0;
+  player.path = []; player.pending = null; player.vx = player.vz = 0; AU.play('rustle'); flash('Sitting', 'info', 'You blend in with the guests');
+}
+function standUp() {
+  if (!player || !player.sit) return;
+  const q = player.seat.poi; player.sit = false; player.h.rig.position.y = 0; player.x = q.x; player.z = q.z; player.prevZ = player.z; q.busy = null; player.seat = null;
+}
+function searchIt(it) {
+  if (it.type === 'terminal') { it.cd = 30; it.openK = 0; it.opening = true; AU.play('click'); showRoutes(20); flash('Patrol routes', 'info', 'The guards\' rounds show on the floor for 20 s'); radio('You', 'Visitor map with the security rounds on it. Handy.'); return; }
+  it.done = true; it.opening = true; AU.play(it.obj && it.name.includes('drawer') ? 'click' : 'door');
+  if (it.gives === 'coins') { G.coins += it.n; G.coinTotal += it.n; hud(); after(0.4, () => AU.play('coin')); flash(`+${it.n} coins`, 'good', `Found in the ${it.name.toLowerCase()}. Throw them to lure guards.`); }
+  else if (it.gives === 'rota') { AU.play('paper'); showRoutes(25); flash('Patrol rota!', 'good', 'The guards\' rounds show on the floor for 25 s'); radio('You', 'A guard rota. Now I know their rounds.'); }
+  else flash('Nothing useful', 'info');
+}
 // throw a collected coin ahead; the nearest guard within 9 m goes to check the clink
 const flying = [], THROWN_GEO = new THREE.CylinderGeometry(0.13, 0.13, 0.035, 18);
 function throwCoin() {
@@ -2488,6 +2792,7 @@ function throwCoin() {
 }
 function coinLands(x, z) {
   noiseRing(x, z); AU.play('clink');
+  if (Math.random() < 0.6) react(x, z, 4, 'coin');
   const n = guards.filter(g => g.state !== 'chase').map(g => [g, Math.hypot(g.x - x, g.z - z)]).filter(([, d]) => d < 9).sort((a, b) => a[1] - b[1])[0];
   if (n) { G.lured = true; sendGuard(n[0], x, z, 6); radio(n[0].name, pick(['What was that clink?', 'Did someone drop a coin?', 'Something over there. Checking.'])); }
   else flash('Clink!', 'info', 'No guard was close enough');
@@ -2506,14 +2811,16 @@ function makeNoise(it) {
 }
 function finishAction(it) {
   player.act = null; player.stealing = false; $('ring').style.display = 'none'; buzz(35);
-  const pz = it.type === 'clue' || it.type === 'keypad' || it.type === 'switch';
+  const pz = ['clue', 'keypad', 'switch', 'seat', 'search', 'terminal'].includes(it.type);
   if (it.type !== 'door' && !pz) { moment(it.type === 'power' ? 'power' : it.type === 'distract' ? 'distract' : it.type === 'hide' ? 'hide' : 'steal', it.name.toLowerCase()); planner.t = Math.min(planner.t, 1.5); }
   if (it.type === 'power') cutPower();
   else if (it.type === 'distract') makeNoise(it);
   else if (it.type === 'door') { openDoor(it); flash('Unlocked!', 'good'); }
-  else if (it.type === 'clue') { it.done = true; it.glow.visible = false; AU.play('paper'); openNote(it); }
+  else if (it.type === 'clue') { it.done = true; it.glow.visible = false; AU.play('paper'); openNote(it); saveCodes(); }
   else if (it.type === 'keypad') openPad(it);
   else if (it.type === 'switch') flipSwitch(it);
+  else if (it.type === 'seat') sitPlayer(it);
+  else if (it.type === 'search' || it.type === 'terminal') searchIt(it);
   else if (it.type === 'hide') { const sp = it.spots.reduce((b, q) => Math.hypot(q[0] - player.x, q[1] - player.z) < Math.hypot(b[0] - player.x, b[1] - player.z) ? q : b); player.hidden = it; player.x = sp[0]; player.z = sp[1]; player.yaw = Math.atan2(it.x - sp[0], it.z - sp[1]) + Math.PI; G.hid[it.id] = true; G.hidN = (G.hidN || 0) + 1; AU.play('rustle'); flash('Hidden', 'info', 'Guards only spot you up close'); }
   else {
     it.done = true; it.gem.visible = false; it.glow.visible = false; G.score += it.pts; shadowDirty();
@@ -2521,6 +2828,7 @@ function finishAction(it) {
     if (it.type === 'key') { AU.play('steal'); G.items[it.item] = true; flash(it.name + '!', 'good', 'Now you can open the ' + (interact.find(d => d.needs === it.item) || { name: 'door' }).name.toLowerCase()); }
     else {
       flash(it.name + '!', 'good', `+${it.pts}`); AU.play(it.vault ? 'crown' : 'steal');
+      after(1.2, () => react(it.x, it.z, 6, 'theft'));
       if (it.vault && L.lockdown) {
         G.lockT = L.lockdown; AU.play('alarm'); flash('LOCKDOWN!', 'bad', `${L.lockdown} seconds to get out`);
         radio('Control room', `Vault breach! All doors lock in ${L.lockdown} seconds!`);
@@ -2538,7 +2846,7 @@ function sees(ox, oz, yaw, range, half, tx, tz) {
   return Math.abs(da) < half && lineSight(ox, oz, tx, tz);
 }
 const inRestricted = () => L.restricted.some(([x1, z1, x2, z2]) => player.x > x1 && player.x < x2 && player.z > z1 && player.z < z2);
-const ACT_TEXT = { hiding: 'hiding behind a plant', sneak: 'sneaking', steal: 'stealing', run: 'running', restricted: 'in a staff-only area', walk: 'walking around', idle: 'standing there' };
+const ACT_TEXT = { search: 'searching the furniture', sitting: 'sitting on a bench', hiding: 'hiding behind a plant', sneak: 'sneaking', steal: 'stealing', run: 'running', restricted: 'in a staff-only area', walk: 'walking around', idle: 'standing there' };
 function caught(reason, by) {
   if (G.state !== 'play') return;
   G.lives--; G.caughtN++; moment('caught'); planner.t = Math.min(planner.t, 1.5);
@@ -2552,12 +2860,13 @@ function caught(reason, by) {
   hud();
   if (G.lives <= 0) return lose('Out of lives');
   // freeze with hands up for a moment, then back to the entrance
-  unhide(); player.path = []; player.pending = null; player.curSpeed = 0; player.run = false; player.sneak = false; player.handsUp = true;
+  unhide(); standUp(); player.jumpT = 0; player.path = []; player.pending = null; player.curSpeed = 0; player.run = false; player.sneak = false; player.handsUp = true;
   G.sus = 0; G.safeT = 3.6; G.respawnT = 1.1;
 }
 
 // ================= end screens =================
 function endRun() {
+  keepAwake(false);
   G.state = 'over'; AU.setMode('over'); cancelAction(); $('actBtn').classList.remove('on');
   const m = memFor();
   m.runs++;
@@ -2565,7 +2874,7 @@ function endRun() {
   if (G.powerFirst) m.powerFirst = (m.powerFirst || 0) + 1;
   for (const id of Object.keys(G.used)) m.distract[id] = (m.distract[id] || 0) + 1;
   for (const id of Object.keys(G.hid)) m.hides[id] = (m.hides[id] || 0) + 1;
-  save('heist.mem2', mem);
+  save('heist.mem2', mem); saveCodes();
 }
 function memLines() {
   const out = [], f = G.firstSteal && byId(G.firstSteal);
@@ -2588,7 +2897,7 @@ function wireResult() {
   const t = $('rTry'); if (t) t.onclick = () => go(L.id, 'go');
 }
 function win() {
-  endRun(); AU.play('win');
+  RUN.result = 'Escaped'; endRun(); AU.play('win');
   const timeB = Math.round(G.time) * 5, coinB = (G.coins - G.thrown) * 25, bonus = [];
   if (G.lives === 3) bonus.push(['No life lost', 500]);
   if (!G.alerted) bonus.push(['No alarm raised', 500]);
@@ -2609,7 +2918,7 @@ function win() {
   show('result'); wireResult();
 }
 function lose(why) {
-  endRun(); AU.play('lose');
+  RUN.result = why; endRun(); AU.play('lose');
   const tg = targets();
   $('resCard').innerHTML = `<div class="kick">${why.toUpperCase()}</div><h2>Busted!</h2><p>You took ${tg.filter(i => i.done).length} of ${tg.length} treasures and were spotted ${G.spotted} time${G.spotted === 1 ? '' : 's'}.</p>
   ${awards(false)}<div class="learn"><b>What the guards learned</b><br>${memLines().join('<br>')}</div>${aiLine()}
@@ -2630,14 +2939,36 @@ addEventListener('resize', fit);
 let last = 0, clock = 0, lastRaw = 0;
 const v3 = new THREE.Vector3();
 // one frame = several fixed-size simulation steps, so slow devices get the same game speed as fast ones
+const _frus = new THREE.Frustum(), _pm = new THREE.Matrix4(), _sph = new THREE.Sphere(new THREE.Vector3(), 1.3);
+let frameN = 0, shadowT = 0, menuSkip = false;
+// on High quality only people near the camera's focus cast shadows; those far away are not worth the shadow pass
+function peopleShadows() {
+  if (lowQ || !player) return;
+  for (const a of agents) { const on = a === player || Math.hypot(a.x - player.x, a.z - player.z) < 12; if (a.shadowOn !== on) { a.shadowOn = on; a.h.g.traverse(o => { if (o.isMesh) o.castShadow = on; }); } }
+}
 function frame(now) {
   const raw = Math.min(0.1, (now - last) / 1000 || 0); last = now; lastRaw = raw;
   AU.tick();
   if (G.state !== 'paused' && G.state !== 'read') {
     const n = Math.ceil(raw / 0.034) || 1; for (let i = 0; i < n; i++) { clock += raw / n; simulate(raw / n, clock); }
-    for (const a of agents) animate(a, raw); // poses once per drawn frame, not per physics step: the biggest cost on slow phones
+    // poses once per drawn frame, not per physics step: the biggest cost on slow phones. People off screen are posed
+    // every 6th frame and far ones every 2nd, with the skipped time added in, so nobody falls behind.
+    camera.updateMatrixWorld(); _pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); _frus.setFromProjectionMatrix(_pm);
+    frameN++;
+    for (const a of agents) {
+      a.lodDt = (a.lodDt || 0) + raw;
+      if (a !== player && !a.jumpT) {
+        _sph.center.set(a.x, 1, a.z);
+        const every = !_frus.intersectsSphere(_sph) ? 6 : camera.position.distanceToSquared(_sph.center) > 324 ? 2 : 1;
+        if ((frameN + (a.lodK ??= Math.floor(Math.random() * 6))) % every) continue;
+      }
+      animate(a, Math.min(0.25, a.lodDt)); a.lodDt = 0;
+    }
   }
-  follow(raw); draw();
+  follow(raw); bubbleTick(G.state === 'paused' || G.state === 'read' ? 0 : raw);
+  if ((shadowT += raw) > 0.5) { shadowT = 0; peopleShadows(); }
+  if (G.state !== 'play' && G.state !== 'read' && (menuSkip = !menuSkip)) return; // menus and pause: half frame rate, saves battery
+  draw();
 }
 function simulate(dt, t) {
   const playing = G.state === 'play';
@@ -2650,7 +2981,7 @@ function simulate(dt, t) {
     gr.ang += dt * 0.8;
     // two waltzing couples per group: each couple turns on the spot while circling the group's centre
     gr.m.forEach((a, i) => {
-      const c = i >> 1, ca = gr.ang * 0.45 + c * Math.PI, cx = gr.cx + Math.cos(ca) * 0.62, cz = gr.cz + Math.sin(ca) * 0.62, sp = gr.ang * 1.7 + (i & 1) * Math.PI;
+      const c = i >> 1, ca = gr.ang * 0.45 + c * Math.PI, cx = gr.cx + Math.cos(ca) * 0.7, cz = gr.cz + Math.sin(ca) * 0.7, sp = gr.ang * 1.7 + (i & 1) * Math.PI;
       a.x = cx + Math.cos(sp) * 0.24; a.z = cz + Math.sin(sp) * 0.24; a.yaw = Math.atan2(cx - a.x, cz - a.z); a.curSpeed = 0.45;
     });
   }
@@ -2660,7 +2991,8 @@ function simulate(dt, t) {
   for (const a of agents.slice()) {
     if (a.kind === 'visitor' || a.kind === 'child') visitorThink(a, dt);
     else if (a.kind === 'guide') {
-      if (a.state === 'go') { if (stepAgent(a, dt)) { a.state = 'talk'; a.t = 7; } }
+      if (a.state === 'go') { if (stepAgent(a, dt)) { a.state = 'talk'; a.t = 7; say(a, line('guide'), 3.2); } }
+      else if (a.t > 3.3 && a.t - dt <= 3.3) say(a, line('guide'), 3);
       else { a.t -= dt; a.curSpeed = 0; if (a.t <= 0) { a.stop = (a.stop + 1) % L.crowd.tour.length; goTo(a, ...L.crowd.tour[a.stop]); a.state = 'go'; } }
     } else if (a.kind === 'follower') {
       a.repl -= dt;
@@ -2671,13 +3003,15 @@ function simulate(dt, t) {
       if (a.state === 'go') { if (stepAgent(a, dt)) { a.state = 'mop'; a.t = rand(3, 6); } }
       else { a.t -= dt; a.curSpeed = 0; if (a.t <= 0) { a.to ^= 1; goTo(a, ...a.ends[a.to]); a.state = 'go'; } }
     } else if (a.kind === 'waiter') {
-      if (a.state === 'go') { if (stepAgent(a, dt)) { a.state = 'idle'; a.t = rand(1.5, 3); } }
+      if (a.state === 'go') { if (stepAgent(a, dt)) { a.state = 'idle'; a.t = rand(1.5, 3);
+        const g = agents.find(b => b.kind === 'visitor' && Math.hypot(b.x - a.x, b.z - a.z) < 1.6);
+        if (g && Math.random() < 0.7) { a.yaw = Math.atan2(g.x - a.x, g.z - a.z); say(a, line('waiter'), 1.8); after(1.9, () => say(g, line('thanks'), 1.6)); } } }
       else { a.t -= dt; a.curSpeed = 0; if (a.t <= 0) { const p = pick(POIS.filter(q => q.kind === 'view')); goTo(a, p.x + 0.6, p.z + 0.4); a.state = 'go'; } }
     } else if (a.kind === 'guard') guardThink(a, dt);
     else if (a.kind === 'player' && playing && !a.act && !(G.respawnT > 0)) {
       const mv = moveInput();
-      if (!mv) player.sneak = false;
-      if (mv) { unhide(); player.path = []; player.pending = null; directMove(player, mv, dt); }
+      if (!mv) player.sneak = crouchHeld && !player.path.length ? true : player.path.length ? player.sneak : false;
+      if (mv) { unhide(); standUp(); player.path = []; player.pending = null; directMove(player, mv, dt); }
       else if (player.vx || player.vz) { if (player.path.length || player.pending) player.vx = player.vz = 0; else coast(player, dt); }
       else if (stepAgent(player, dt) && player.pending) {
         const it = player.pending; player.pending = null;
@@ -2688,6 +3022,7 @@ function simulate(dt, t) {
   // keep people from overlapping (fixed people push others but do not move)
   for (let i = 0; i < agents.length; i++) for (let j = i + 1; j < agents.length; j++) {
     const a = agents[i], b = agents[j]; if (a.sit || b.sit || (a.fixed && b.fixed)) continue;
+    if ((a.kind === 'dancer' && b === player) || (b.kind === 'dancer' && a === player)) continue; // the thief can slip in among the dancers (that is the point of them)
     const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz), min = 0.46;
     if (d > 0.001 && d < min) {
       const push = min - d, ux = dx / d, uz = dz / d, gw = (a.kind === 'guard') - (b.kind === 'guard'), ka = a.fixed ? 0 : b.fixed ? 1 : 0.5 - gw * 0.35; // guards wade through crowds
@@ -2701,6 +3036,7 @@ function simulate(dt, t) {
     if (it.gem && it.gem.visible && it.spin) { it.gem.rotation.y += dt * 1.2; it.gem.position.y = it.baseY + Math.sin(t * 2 + it.x) * 0.04; }
     if (it.glow && it.glow.visible) it.glow.material.opacity = 0.75 + Math.sin(t * 3 + it.x) * 0.25;
     if (it.type === 'door' && it.done && it.open < 1) { it.open = Math.min(1, it.open + dt); shadowDirty(); const e = it.open * it.open * (3 - 2 * it.open); it.mesh.position.copy(it.base); if (it.w > it.d) it.mesh.position.x += it.w * 0.98 * e; else it.mesh.position.z += it.d * 0.98 * e; }
+    if (it.opening && it.openFn) { it.openK = Math.min(1, it.openK + dt * 2.5); it.openFn(it); if (it.openK >= 1) { it.opening = false; if (it.type === 'terminal') { it.openK = 0; it.openFn(it); } } shadowDirty(); }
     if (it.type === 'distract' && it.anim > 0) { it.anim = Math.max(0, it.anim - dt); it.obj.rotation.z = Math.sin(it.anim * 40) * 0.08 * it.anim; }
   }
   for (let i = flying.length - 1; i >= 0; i--) {
@@ -2711,9 +3047,22 @@ function simulate(dt, t) {
   coins.forEach((c, i) => { c.rotation.z += dt * 2.5; c.position.y = 0.45 + Math.sin(t * 3 + i) * 0.06; });
   for (let i = flashes.length - 1; i >= 0; i--) { const f = flashes[i]; f.t += dt; const k = f.t / 0.3; f.s.scale.setScalar(0.1 + Math.sin(Math.min(1, k) * Math.PI) * f.size); if (k >= 1) { scene.remove(f.s); f.s.material.dispose(); flashes.splice(i, 1); } }
   for (let i = rings.length - 1; i >= 0; i--) { const r = rings[i]; r.t += dt; r.m.scale.setScalar(1 + r.t * 9); r.m.material.opacity = 0.7 * (1 - r.t); if (r.t >= 1) { scene.remove(r.m); r.m.material.dispose(); rings.splice(i, 1); } }
-  for (const c of cams) { c.yaw = c.base + Math.sin(t * 0.6 + c.ph) * 0.6; c.cone.rotation.y = c.yaw; c.body.rotation.y = c.yaw; c.cone.visible = G.power; c.led.visible = G.power && Math.sin(t * 6) > 0; }
+  for (const c of cams) {
+    // sweep back and forth; while locked on, turn to follow the thief (within the mount's reach), then resume the sweep
+    c.lockT = Math.max(0, (c.lockT || 0) - dt);
+    const sweep = c.base + Math.sin(t * 0.6 + c.ph) * 0.6;
+    let want = sweep;
+    if (c.lockT > 0 && player) { let d = Math.atan2(player.x - c.x, player.z - c.z) - c.base; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; want = c.base + clamp(d, -0.95, 0.95); }
+    c.yaw = lerpAng(c.yaw, want, Math.min(1, dt * (c.lockT > 0 ? 4 : 2)));
+    c.cone.rotation.y = c.yaw; c.body.rotation.y = c.yaw; c.cone.visible = G.power;
+    c.led.visible = G.power && (c.lockT > 0 || Math.sin(t * 6) > 0); // solid red while tracking
+    const cm = c.cone.userData.mesh.material, hot = c.lockT > 0 && G.sus > 45;
+    cm.color.set(hot ? 0xff2d55 : c.lockT > 0 ? 0xffa62b : c.sees ? 0xffc46b : 0xff6b6b); cm.opacity = c.lockT > 0 ? 0.22 : 0.13;
+  }
+  if (laserHit > 0) { laserHit = Math.max(0, laserHit - dt); lasers.children.forEach((b, i) => { b.visible = Math.sin(t * 60 + i) > -0.3; }); } else if (lasers.children.length && !lasers.children[0].visible) lasers.children.forEach(b => { b.visible = true; });
+  G.strobeT = Math.max(0, (G.strobeT || 0) - dt);
   exitMat.opacity = ready() ? 0.35 + Math.sin(t * 4) * 0.15 : 0.08;
-  const alarm = G.alarmOn || G.alarmAll || G.lockT != null, fl = alarm && Math.sin(t * 16) > 0;
+  const alarm = G.alarmOn || G.alarmAll || G.lockT != null || G.strobeT > 0, fl = alarm && Math.sin(t * 16) > 0;
   STROBE.color.setRGB(fl ? 4 : 0.45, fl ? 0.5 : 0.06, fl ? 0.4 : 0.06); PIR_LED.color.setRGB(alarm || Math.sin(t * 1.5) > 0.96 ? 2.5 : 0.4, 0.05, 0.05);
   marker.material.opacity = Math.max(0, marker.material.opacity - dt * 1.5); marker.scale.setScalar(1 + (0.9 - marker.material.opacity) * 0.6);
   for (const g of guards) { g.cone.position.set(g.x, 0, g.z); g.cone.rotation.y = g.yaw + g.scan; g.headYaw = g.scan; g.mark.position.set(g.x, 2.55, g.z); }
@@ -2730,6 +3079,7 @@ function simulate(dt, t) {
     if (player.run && player.curSpeed > 0) { if ((G.stamina -= 0.2 * dt) <= 0) { G.stamina = 0; G.tired = true; player.run = false; radio('You', 'Out of breath. I need a moment.'); } }
     else G.stamina = Math.min(1, G.stamina + 0.25 * dt);
     if (G.tired && G.stamina >= 0.35) G.tired = false;
+    if (player.jumpT > 0 && (player.jumpT -= dt) <= 0) { player.jumpT = 0; AU.play('step', { run: true }); } // landing
     if ((G.heatT += dt) >= 1) { G.heatT -= 1; const hm = memFor().heat, z = zoneOf(L.zones, player.x, player.z); hm[z] = (hm[z] || 0) + 1; }
     if ((planner.t -= dt) <= 0) askPlanner();
     for (let i = later.length - 1; i >= 0; i--) if ((later[i][0] -= dt) <= 0) { const f = later[i][1]; later.splice(i, 1); f(); }
@@ -2744,7 +3094,7 @@ function simulate(dt, t) {
     powerLed.material.color.setRGB(dark ? 2.5 : 0.3, dark ? 0.2 : 2.5, dark ? 0.1 : 0.6);
     BULB.color.setRGB(dark ? 0.3 : 2.4, dark ? 0.2 : 1.8, dark ? 0.1 : 1.0); chandeliers.forEach(s => { s.visible = !dark; });
     // lasers
-    if (lasersOn() && Math.abs(player.x) < L.lasers.half && player.prevZ != null && ((player.prevZ > L.lasers.z) !== (player.z > L.lasers.z))) caught('laser');
+    if (lasersOn() && Math.abs(player.x) < L.lasers.half && player.prevZ != null && Math.abs(player.z - player.prevZ) < 0.6 && ((player.prevZ > L.lasers.z) !== (player.z > L.lasers.z))) { G.strobeT = 4; laserHit = 0.6; caught('laser'); } // walked through a beam (not a respawn jump)
     player.prevZ = player.z;
     // action progress
     if (player.act) {
@@ -2759,11 +3109,14 @@ function simulate(dt, t) {
     // coins
     for (let i = coins.length - 1; i >= 0; i--) if (Math.hypot(coins[i].position.x - player.x, coins[i].position.z - player.z) < 0.5) { burst(coins[i].position, new THREE.Color(2, 1.6, 0.4), 0.6); scene.remove(coins[i]); coins.splice(i, 1); G.coins++; hud(); AU.play('coin'); }
     // detection
-    const act = player.act && player.act.it.type !== 'clue' ? 'steal' : player.hidden ? 'hiding' : player.run && player.curSpeed > 0 ? 'run' : inRestricted() ? 'restricted' : player.sneak && player.curSpeed > 0 ? 'sneak' : player.curSpeed > 0 ? 'walk' : 'idle';
-    const RATE = { steal: 75, hiding: 60, run: 45, restricted: player.sneak ? 28 : 55, sneak: 0, walk: 3, idle: 0 };
+    const quietAct = player.act && ['clue', 'terminal', 'seat'].includes(player.act.it.type); // reading, a kiosk, sitting down: what guests do
+    const act = player.act && !quietAct ? (player.act.it.type === 'search' ? 'search' : 'steal') : player.hidden ? 'hiding' : player.jumpT > 0 || (player.run && player.curSpeed > 0) ? 'run' : inRestricted() ? 'restricted' : player.sit ? 'sitting' : player.sneak && player.curSpeed > 0 ? 'sneak' : player.curSpeed > 0 ? 'walk' : 'idle';
+    const RATE = { steal: 75, search: 55, hiding: 60, run: 45, restricted: player.sneak ? 28 : 55, sneak: 0, walk: 3, idle: 0, sitting: 0 };
     let near = 0; for (const a of agents) if (a.kind !== 'guard' && a.kind !== 'staff' && a !== player && Math.hypot(a.x - player.x, a.z - player.z) < 2.2) near++;
+    if (act === 'run' && !(G.bumpT > 0)) { const b = agents.find(a => a.kind === 'visitor' && Math.hypot(a.x - player.x, a.z - player.z) < 1.3); if (b && say(b, line('bump'), 1.8)) { G.bumpT = 6; b.startle = 1.5; } } // barging past guests gets noticed
+    G.bumpT = Math.max(0, (G.bumpT || 0) - dt);
     const dancing = groups.some(gr => Math.hypot(gr.cx - player.x, gr.cz - player.z) < 1.25) && act !== 'steal' && act !== 'run';
-    const cover = dancing ? 0.1 : near >= 2 ? 0.35 : near === 1 ? 0.7 : 1;
+    const cover = dancing ? 0.1 : near >= 2 || player.sit ? 0.35 : near === 1 ? 0.7 : 1; // on a bench you are just another guest
     let seenBy = null;
     for (const g of guards) {
       const range = g.range * (G.power ? 1 : 0.6);
@@ -2772,7 +3125,22 @@ function simulate(dt, t) {
       if (player.hidden && Math.hypot(g.x - player.x, g.z - player.z) > (G.sharpEyes ? 2.6 : 1.6)) g.seeing = false;
       if (g.seeing) seenBy = g;
     }
-    const camSees = G.power && !player.hidden && cams.some(c => sees(c.x, c.z, c.yaw, c.range, c.half, player.x, player.z));
+    // each camera: does it see the thief? A camera that sees anything odd locks on and follows them for a few seconds
+    let camSees = false;
+    for (const c of cams) {
+      c.sees = G.power && !player.hidden && !G.safeT && sees(c.x, c.z, c.yaw, c.range, c.half, player.x, player.z);
+      if (c.sees) { camSees = true; if ((act !== 'walk' && act !== 'idle' && act !== 'sitting') || G.sus > 25) c.lockT = 3; }
+    }
+    // a camera that keeps a suspicious thief in view (suspicion 70+) rings the alarm and sends the nearest guard
+    const alarmCam = cams.find(c => c.sees && c.lockT > 0);
+    if (alarmCam && G.sus >= 70 && !(G.camAlarmT > 0)) {
+      G.camAlarmT = 15; G.strobeT = 5; G.alerted = true; G.spotted++; AU.play('alarm'); shake(0.2); buzz([60, 40, 60]);
+      const g = guards.filter(q => q.state !== 'chase').sort((a, b) => Math.hypot(a.x - player.x, a.z - player.z) - Math.hypot(b.x - player.x, b.z - player.z))[0];
+      if (g) { sendGuard(g, player.x, player.z, 8); markHot(player.x, player.z); }
+      radio('Control room', `Camera alarm in the ${zoneOf(L.zones, player.x, player.z)}!${g ? ` ${g.name}, get over there.` : ''}`);
+      react(player.x, player.z, 9, 'alarm', 1);
+    }
+    G.camAlarmT = Math.max(0, (G.camAlarmT || 0) - dt);
     G.safeT = Math.max(0, G.safeT - dt);
     player.h.g.visible = !G.safeT || G.respawnT > 0 || Math.sin(t * 25) > 0;
     // awareness fills faster up close (x1.5 next to a guard, x0.6 at the edge of sight); cameras count as mid-range
@@ -2786,7 +3154,7 @@ function simulate(dt, t) {
       g.mark.visible = g.seeing && G.sus > 15;
       if (g.mark.visible) g.mark.material.map = alarmed ? EXCL : QUES;
       g.cone.userData.mesh.material.color.set(alarmed ? 0xff3b5c : g.seeing && G.sus > 15 ? 0xffb703 : 0xfff3b0);
-      if (alarmed && !G.alarmOn) { AU.play('alarm'); shake(0.3); G.alarmOn = true; G.spotted++; G.alerted = true; buzz([60, 40, 60]); }
+      if (alarmed && !G.alarmOn) { AU.play('alarm'); shake(0.3); G.alarmOn = true; G.spotted++; G.alerted = true; buzz([60, 40, 60]); react(player.x, player.z, 9, 'alarm', 2); }
       if (g.seeing) { g.lx = player.x; g.lz = player.z; if (g.state === 'chase') g.t = Math.max(g.t, 4); }
       if (alarmed && g.state !== 'chase') { g.state = 'chase'; g.t = 6; radio(g.name, pick(['Hey! You there!', 'Stop right there!', 'I see you!'])); markHot(player.x, player.z); callBackup(g); }
       if (g.state === 'chase') { g.chaseRe = (g.chaseRe || 0) - dt; if (g.chaseRe <= 0) { g.chaseRe = 0.4; goTo(g, g.seeing ? player.x : g.lx ?? player.x, g.seeing ? player.z : g.lz ?? player.z); } if (Math.hypot(g.x - player.x, g.z - player.z) < 0.9 && !G.safeT) { caught('guard', g.name); if (G.state !== 'play') return; } }
@@ -2806,14 +3174,17 @@ function simulate(dt, t) {
     if (padFor && reach(padFor) > 1.3) closePad();
     // action button
     let nearIt = null, nd = 1;
-    if (!player.act && !padFor) for (const it of interact) { if (it.type === 'exit' || !usable(it)) continue; const d = reach(it); if (d < nd) { nd = d; nearIt = it; } }
+    if (!player.act && !padFor) for (const it of interact) { if (it.type === 'exit' || !usable(it)) continue; const d = reach(it) + (it.type === 'seat' && player.seat !== it ? 0.45 : 0); if (d < nd) { nd = d; nearIt = it; } } // seats only when right at the bench, and never ahead of something else in reach
     if (nearIt !== actFor || (nearIt && VERB(nearIt) !== hudC.verb)) { actFor = nearIt; hudC.verb = nearIt && VERB(nearIt); const b = $('actBtn'); if (nearIt) { b.innerHTML = `${KEYS_UI ? '<kbd>E</kbd>' : ''}${VERB(nearIt)}<small>${nearIt.name}</small>`; b.classList.add('on'); } else b.classList.remove('on'); }
     // HUD
     const sp = Math.round(G.sus); if (hudC.sus !== sp) { hudC.sus = sp; const s = $('sus'); s.style.width = sp + '%'; s.style.background = sp < 25 ? '#06d6a0' : sp < 50 ? '#ffd166' : sp < 80 ? '#ff9f1c' : '#ff3b5c'; }
-    setTxt('susLbl', G.sus < 25 ? (player.hidden ? 'Hidden' : player.sneak ? 'Sneaking' : dancing ? 'Dancing' : cover < 1 ? 'In crowd' : 'Calm') : G.sus < 50 ? 'Noticed' : G.sus < 80 ? 'Suspicious' : 'ALERT');
+    setTxt('susLbl', G.sus < 25 ? (player.hidden ? 'Hidden' : player.sit ? 'Seated' : player.sneak ? 'Sneaking' : dancing ? 'Dancing' : cover < 1 ? 'In crowd' : 'Calm') : G.sus < 50 ? 'Noticed' : G.sus < 80 ? 'Suspicious' : 'ALERT');
     setTxt('timer', G.lockT != null ? `LOCK ${Math.ceil(G.lockT)}` : fmt(G.time)); const warn = G.lockT != null || G.time < 30; if (hudC.warn !== warn) { hudC.warn = warn; $('timer').className = 'stat' + (warn ? ' warn' : ''); }
     const st = Math.round(G.stamina * 20); if (hudC.st !== st || hudC.tired !== G.tired) { hudC.st = st; hudC.tired = G.tired; $('stam').style.width = st * 5 + '%'; runBtn.classList.toggle('tired', G.tired); }
-    const tn = G.coins - G.thrown, toff = !tn || G.throwCd > 0; setTxt('throwN', String(tn)); if (hudC.toff !== toff) { hudC.toff = toff; $('throwBtn').classList.toggle('off', toff); }
+    const tn = G.coins - G.thrown, toff = G.throwCd > 0; setTxt('throwN', String(tn)); if (hudC.toff !== toff) { hudC.toff = toff; $('throwBtn').classList.toggle('off', toff); }
+    // buttons appear only when they can do something: THROW with coins in hand, JUMP and SNEAK when free to move
+    const busy = !!(player.hidden || player.sit || player.act || player.handsUp), vis = (tn > 0 ? 1 : 0) | (busy ? 0 : 2);
+    if (hudC.vis !== vis) { hudC.vis = vis; $('throwBtn').classList.toggle('on', tn > 0); $('jumpBtn').classList.toggle('on', !busy); $('crouchBtn').classList.toggle('on', !busy); }
     player.ring.position.set(player.x, 0.03, player.z); player.arrow.position.set(player.x, 2.35 + Math.sin(t * 4) * 0.08, player.z);
     // radio
     radioT -= dt;
@@ -2828,7 +3199,7 @@ function setQuality(q) {
   renderer.setPixelRatio(low ? 1 : PR); composer.setPixelRatio(low ? 1 : PR); fit();
   // low: static shadow map (redrawn only when scenery changes) and no shadows from people
   renderer.shadowMap.autoUpdate = !low; renderer.shadowMap.needsUpdate = true;
-  for (const a of agents) a.h.g.traverse(o => { if (o.isMesh) o.castShadow = !low; });
+  for (const a of agents) { a.shadowOn = !low; a.h.g.traverse(o => { if (o.isMesh) o.castShadow = !low; }); }
 }
 const shadowDirty = () => { renderer.shadowMap.needsUpdate = true; };
 function draw() {
@@ -2867,9 +3238,10 @@ fit();
 if (renderer.compile) renderer.compile(scene, camera); // build every shader now, so effects don't stutter the first time they appear
 renderer.setAnimationLoop(frame);
 $('loading').remove();
+console.info(`OUTGUESS_READY level ${L.id}, ${CHAR ? 'skinned' : 'procedural'} people, ${NATIVE ? 'native app' : 'browser'}`); // the app smoke tests wait for this line
 
 function startPlay() {
-  G.state = 'play'; AU.setMode('play'); show(null); hud(); hint();
+  G.state = 'play'; AU.setMode('play'); show(null); hud(); hint(); keepAwake(true);
   radio(PLAN ? hunterName : L.guards[0].name, PLAN ? PLAN.radio : L.opening);
   radio('Control room', L.control);
 }
@@ -2877,6 +3249,7 @@ function startPlay() {
 let setBack = 'welcome';
 function openSettings(from) {
   setBack = from; $('sMusic').value = settings.music; $('sSfx').value = settings.sfx; $('sMute').checked = settings.mute; $('sVibe').checked = settings.vibe; $('sQual').value = settings.quality;
+  $('sStick').value = settings.stick; $('sBtn').value = settings.btn; $('sLefty').checked = !!settings.lefty;
   show('settings');
 }
 const saveSettings = () => { save('heist.settings', settings); AU.apply(); };
@@ -2884,6 +3257,9 @@ $('sMusic').oninput = e => { settings.music = +e.target.value; saveSettings(); }
 $('sSfx').oninput = e => { settings.sfx = +e.target.value; saveSettings(); AU.play('coin'); };
 $('sMute').onchange = e => { settings.mute = e.target.checked; saveSettings(); };
 $('sVibe').onchange = e => { settings.vibe = e.target.checked; saveSettings(); buzz(40); };
+$('sStick').onchange = e => { settings.stick = e.target.value; saveSettings(); applyControls(); };
+$('sBtn').onchange = e => { settings.btn = e.target.value; saveSettings(); applyControls(); };
+$('sLefty').onchange = e => { settings.lefty = e.target.checked; saveSettings(); applyControls(); };
 $('sQual').onchange = e => { settings.quality = e.target.value; saveSettings(); frameAvg = 16; slowT = 0; setQuality(settings.quality === 'low' ? 'low' : 'high'); };
 $('setDone').onclick = () => show(setBack);
 $('setOpen').onclick = e => { e.preventDefault(); openSettings('welcome'); };
@@ -2947,7 +3323,30 @@ if (Q.get('go')) startPlay(); else if (Q.get('brief')) show('brief'); else show(
 // installable web app: offline cache (web only; the Android app bundles its own files)
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !window.Capacitor) navigator.serviceWorker.register('sw.js').catch(() => {});
 
-window.__heist = { closeNote, notes, get tut() { return tut; }, tutSteps, chars: () => CHAR, human, zoom: z => { camZoom = camZoomT = z; }, setZoom, get camZoom() { return camZoomT; }, camera, codeFor, orderFor, padKey, pad: () => padFor, lasersOn, puzzleHint, pressAction, reach, awards, dressPlayer, openSettings, AU, agents, setQuality, get lowQ() { return lowQ; }, settings, sees, lineSight, throwCoin, unhide, flying, planner, askPlanner, applyPlan, plannerRequest, G, L, LEVELS, get player() { return player; }, guards: () => guards, groups, interact, startAction, finishAction, caught, win, lose, startPlay, analyse, mem: () => mem, prog: () => prog, frame, ok, toCell, findPath };
+// ---- app lifecycle ----
+// Keep the screen on while playing (where the platform allows it), pause when the app goes to the background,
+// and give the Android back button a sensible meaning: close the open panel, pause the game, or go back a menu.
+function keepAwake(on) { // a function declaration: startPlay can call it before this point runs
+  try {
+    if (on && !keepAwake.lock && navigator.wakeLock && !document.hidden) navigator.wakeLock.request('screen').then(l => { keepAwake.lock = l; l.addEventListener && l.addEventListener('release', () => { keepAwake.lock = null; }); }).catch(() => {});
+    else if (!on && keepAwake.lock) { keepAwake.lock.release().catch(() => {}); keepAwake.lock = null; }
+  } catch {}
+}
+document.addEventListener('visibilitychange', () => keepAwake(!document.hidden && G.state === 'play'));
+if (NATIVE && NATIVE.App) {
+  NATIVE.App.addListener('appStateChange', s => { if (!s.isActive) { pauseGame(); keepAwake(false); } }).catch?.(() => {});
+  NATIVE.App.addListener('backButton', () => {
+    if (padFor) return closePad();
+    if (G.state === 'read') return closeNote();
+    if ($('codes').classList.contains('on')) return closeCodes();
+    if ($('settings').classList.contains('on')) return $('setDone').onclick();
+    if (G.state === 'play') return pauseGame();
+    if (G.state === 'paused') return resumeGame();
+    if ($('brief').classList.contains('on')) return show('welcome');
+    NATIVE.App.minimizeApp().catch(() => {}); // on the main menu: leave the app running in the background, like the home button
+  }).catch?.(() => {});
+}
+window.__heist = { arriveGuest, keepAwake, jump, setCrouch, standUp, openCodes, closeCodes, puzzleRecords, renderCodes, showRoutes, routeLines, say, cams, applyControls, closeNote, notes, get tut() { return tut; }, tutSteps, chars: () => CHAR, human, zoom: z => { camZoom = camZoomT = z; }, setZoom, get camZoom() { return camZoomT; }, camera, codeFor, orderFor, padKey, pad: () => padFor, lasersOn, puzzleHint, pressAction, reach, awards, dressPlayer, openSettings, AU, agents, setQuality, get lowQ() { return lowQ; }, settings, sees, lineSight, throwCoin, unhide, flying, planner, askPlanner, applyPlan, plannerRequest, G, L, LEVELS, get player() { return player; }, guards: () => guards, groups, interact, startAction, finishAction, caught, win, lose, startPlay, analyse, mem: () => mem, prog: () => prog, frame, ok, toCell, findPath };
 </script>
 </body>
 </html>

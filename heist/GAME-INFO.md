@@ -41,17 +41,20 @@ There are two ways to move, and you can mix them freely.
 
 | Action | Touch / mouse | Keyboard |
 |---|---|---|
-| Move (joystick) | Press anywhere on the game and drag. A joystick appears under your finger and the thief walks in that direction. The joystick follows your finger if you drag past its edge. Lift your finger to stop. | WASD or arrow keys |
+| Move (joystick) | On touch screens a joystick sits at the bottom left (bottom right in left-handed mode): put your thumb on its pad and push. You can also press anywhere else and drag: a joystick appears under your finger and follows it past its edge. Lift your finger to stop. Settings can switch the fixed joystick off. | WASD or arrow keys |
 | Walk to a spot | Quick tap on the floor. The thief finds a path around obstacles. | - |
-| Sneak | Push the joystick less than about halfway (the knob turns blue). Slow (45% of walking speed) but silent: guards build no suspicion from it. | Hold C while moving |
+| Sneak | The round SNEAK button toggles a crouch that stays on (also when walking to a tapped spot) until you press it again or switch on RUN. Or push the joystick less than about halfway (the knob turns blue). Slow (45% of walking speed) but silent: guards build no suspicion from it. | Hold C while moving |
 | Run | Push the joystick all the way out (the knob turns pink), double-tap a spot, or switch on the round RUN button. Uses stamina. | Hold Shift |
+| Jump | The round JUMP button: a quick hop with a squat before and after. A guard or camera that sees it treats it like running. | J |
 | Hide | Next to a potted plant the ACTION button says HIDE. Any move, tap or action leaves the spot (or press LEAVE). | - |
-| Throw a coin | The round THROW button left of RUN (it shows how many coins you hold). | Q |
+| Sit | Next to a free bench seat the ACTION button says SIT. Seated, you count as a guest in a crowd. Any move, tap or STAND UP gets you up. | - |
+| Throw a coin | The round THROW button at the top of the button column (it shows how many coins you hold, and only appears when you have some). | Q |
 | Use something | Tap it, or press the large ACTION button that appears when you are next to it. Works from any side of the object. | E or Space |
 | Type on a keypad | Tap the digits on the keypad panel (CLEAR, EXIT). Walking away closes it. | Number keys, Backspace clears, Esc closes |
 | Close a clue card | Got it | E, Space, Enter or Esc |
 | Cancel an action | Start moving, or tap anywhere else. | Start moving |
 | Pause | Pause button at the top left. The game also pauses itself if you switch apps. | Esc or P |
+| Discovered codes | The notebook button next to Pause (also in the pause menu and on the welcome screen). Pauses the game. | N |
 | Zoom the camera | Pinch with two fingers. | Mouse wheel, or + and - |
 
 - **Joystick speed:** a light push (under 45% of the stick's reach) sneaks, a bigger push walks at full speed, and the last 8% of the reach runs.
@@ -60,9 +63,12 @@ There are two ways to move, and you can mix them freely.
 - **Coin throw:** costs one collected coin and has a 3 s cooldown. The coin flies up to 5 m in the direction you face (shorter if a wall is in the way). The nearest guard within 9 m who is not chasing walks over to check it.
 - **Walls:** with the joystick or keys the thief slides along walls and furniture instead of stopping dead.
 - **Haptics:** the phone vibrates when you are spotted, when you are caught and when an action finishes. This works on Android (browser and app). iPhones do not support web vibration, so there is none on iOS.
+- **Layout:** joystick bottom left; a column of round buttons bottom right (RUN at the bottom, then SNEAK, JUMP and THROW above it); the ACTION pill between them; NEXT STEP above the joystick, or low between joystick and buttons on a phone held sideways. Everything keeps clear of notches and home bars (safe areas).
+- **Buttons by situation:** THROW only shows with coins in hand; JUMP and SNEAK hide while you are hiding, seated, busy with an action or caught.
+- **Settings, Controls:** joystick fixed or floating, button size (small, normal, large) and a left-handed layout that mirrors the sides. Saved on the device.
 - **No accidental scrolling or page zoom:** the game area ignores browser gestures; a pinch zooms the game camera instead (from 50% to 130% of the normal distance, saved on the device).
 
-The ACTION button shows the verb and the object, for example "STEAL Emerald", "UNLOCK Security door", "CUT POWER Fuse box", "KICK Vending machine", "READ Painting plaque", "ENTER CODE Vault keypad", "PULL B Breaker". On a computer it also shows an E key chip. A ring over the thief shows progress.
+The ACTION button shows the verb and the object, for example "STEAL Emerald", "PICK UP Access card", "SIT Bench seat", "SEARCH Staff cupboard", "CHECK Visitor kiosk", "UNLOCK Security door", "CUT POWER Fuse box", "KICK Vending machine", "READ Painting plaque", "ENTER CODE Vault keypad", "PULL B Breaker". On a computer it also shows an E key chip. A ring over the thief shows progress.
 
 - **Any side:** every object has several stand points around it. Pressing ACTION or E within reach of any of them starts the action on the spot, facing the object; from further away the thief walks to the nearest one first.
 
@@ -82,6 +88,26 @@ The ACTION button shows the verb and the object, for example "STEAL Emerald", "U
 If you tap something you cannot reach yet (for example the console behind a locked door), you get "No way through" instead.
 
 ---
+
+### Things to use besides treasures and puzzles
+
+| Object | Where | ACTION | What it does |
+|---|---|---|---|
+| Bench seats | Every bench (3 seats each) | SIT / STAND UP | Seated you blend in like a guest in a crowd (35% suspicion rate) and build none while still. Guests cannot take your seat. |
+| Staff cupboard | Museum, west wall | SEARCH | The left door swings open: 3 coins. |
+| Visitor kiosk | Museum, front left | CHECK | Draws every guard's patrol round on the floor as a coloured dashed line for 20 s. Usable again after 30 s. Looks innocent. |
+| Desk drawer | Bank, manager desk | SEARCH | The top drawer slides out: 3 coins. |
+| Filing cabinet | Bank, left wall | SEARCH | The top drawer slides out: a patrol rota (routes shown for 25 s). |
+| Study drawer | Palace, King's study | SEARCH | A patrol rota (routes shown for 25 s). |
+| Sideboard | Palace, east wall | SEARCH | 3 coins. |
+
+Searching takes 1.3 s and looks like stealing to anyone watching (rate 55). Each can be searched once.
+
+### Discovered codes (the notebook)
+- Opened with the notebook button next to Pause (or N, or from the pause menu or welcome screen). It pauses the game.
+- **This heist:** every puzzle on the level, with how many of its clues you have read, the words of each clue and where it was, what you know so far ("4 _ 7", or the full lever order once read) and SOLVED when done.
+- **Earlier heists:** the same for your last heists, newest first, with the date and how the heist ended. Codes change every heist, so these are a record, not answers.
+- Saved on the device after every clue and every solved puzzle, so closing the game keeps it. Nothing you have not found is stored or shown.
 
 ## 5. Rules
 
@@ -111,13 +137,14 @@ The bar at the top shows how suspicious you look. **It only rises while a guard 
 | You are | Suspicion per second |
 |---|---|
 | Stealing or using an object (levers and keypads too) | 75 |
-| Reading a clue | 0 (it looks like admiring the art) |
+| Searching a cupboard, drawer or cabinet | 55 |
+| Reading a clue, checking the visitor kiosk, sitting down | 0 (it looks like what guests do) |
 | Hiding behind a plant, when a guard is within 1.6 m | 60 |
 | In a staff-only area | 55 (28 while sneaking) |
-| Running | 45 |
+| Running or jumping | 45 |
 | Walking | 3 |
 | Sneaking | 0 |
-| Standing still | 0 |
+| Standing still, or seated on a bench | 0 |
 
 - **Distance:** the closer the guard, the faster it fills: x1.5 right next to them, down to x0.6 at the edge of their sight (cameras x1).
 - **Level multiplier:** the rate is multiplied by 1.0 (Museum), 1.1 (Bank), 1.2 (Palace).
@@ -125,7 +152,7 @@ The bar at the top shows how suspicious you look. **It only rises while a guard 
 
   | Situation | Rate |
   |---|---|
-  | 2 or more people within 2.2 m | 35% |
+  | 2 or more people within 2.2 m, or seated on a bench | 35% |
   | 1 person within 2.2 m | 70% |
   | Inside a dancing group (Palace), not running or stealing | 10% |
 
@@ -200,7 +227,7 @@ The bar at the top shows how suspicious you look. **It only rises while a guard 
 - **Laser seals:** the order is new every run. A wrong seal buzzes, resets all four and sends a guard. Solving a puzzle also makes the control room send a guard to look 6 s later.
 - **New mechanic: dancers.**
   - **The groups:** three groups of 4 dancers drift around the ballroom, each as two waltzing couples turning around each other.
-  - **Joining one:** walk inside a group and suspicion barely rises.
+  - **Joining one:** walk inside a group and suspicion barely rises. Dancers make way for you, so you can step right in among them.
 - **Distraction:** topple the champagne tower.
 - **Crowd:** 4 wandering guests, 3 seated guests, 12 dancers, 2 waiters.
 
@@ -240,8 +267,11 @@ The bar at the top shows how suspicious you look. **It only rises while a guard 
 
 ### Security cameras
 - High on the walls, sweeping back and forth, 8 m range in a narrow red cone.
+- **Lock-on:** a camera that sees you do anything odd (or sees you while suspicion is over 25) stops sweeping and turns to follow you for 3 s, as far as its mount allows (about 55 degrees either side). Its tally light stays on and its cone turns amber, then red once suspicion passes 45.
+- **Camera alarm:** a camera locked on to you while suspicion is 70 or more rings the alarm (bell, strobes, shake), counts as an alarm for stars and sends the nearest guard to your spot. Once every 15 s at most.
+- **Lasers:** walking through a live beam trips them: the beams flicker, the alarm strobes flash, and you are caught. Moves that teleport you (respawn, sitting, hiding) never count as crossing a beam.
+- **Alarm bells:** the strobes flash while any alarm or lockdown is on.
 - Switch off during a power cut.
-- If one catches you doing something odd, the control room says so on the radio.
 
 ### Guard memory (the learning part)
 After every game the guards remember, per level:
@@ -369,16 +399,18 @@ All three levels share the same hall shape: about 24 m wide and 18 m deep, with 
 | Who | Where | What they do |
 |---|---|---|
 | Visitors / customers / guests | All levels | Arrive through the front door, visit 2 to 5 things, then walk back out; a new guest arrives a few seconds later, so the room stays about as full. At each stop they look around with hands behind their back, check their phone, take a photo with the phone (flash), or chat with a guest standing nearby (facing each other, talking with their hands). They also sit on benches, feet on the floor and hands on their lap or holding a phone |
-| Tour guide and 4 followers | Museum | Guide in a maroon staff blazer with a badge, guidebook in one hand, leads 6 stops and gestures to the group while talking at each; followers cluster around |
+| Tour guide and 4 followers | Museum | Guide in a maroon staff blazer with a badge, guidebook in one hand, leads 6 stops and gestures to the group while explaining each (speech bubbles); followers cluster around |
 | Child | Museum | Smaller, runs between exhibits |
+| Conversations | All levels | Guests who stop near each other chat in turns: a speech bubble with a line from the level's pool (art and gossip at the Museum, mortgages and queues at the Bank, royalty and waltzing at the Palace), then a reply, while the listener nods. Pools are shuffled so no line repeats until all are used; at most 4 bubbles show at once. |
+| Reactions | All levels | Power cut: guests look around and some say so. Theft: guests near the case turn to look. Alarm: nearby guests ask what is going on. A thrown coin: the nearest guest looks. Running past a guest gets a "Watch it!". |
 | Cleaner | Museum, Bank | Grey uniform and cap, mops slowly along the front with a wet-floor sign |
-| Waiter | Museum (1), Palace (2) | White jacket and black bow tie, a silver tray of 4 champagne flutes balanced level on the right palm |
-| Tellers | Bank | Stand behind the counter. They do not hide you. |
+| Waiter | Museum (1), Palace (2) | White jacket and black bow tie, a silver tray of 4 champagne flutes balanced level on the right palm; offers a guest a drink, who thanks them |
+| Tellers | Bank | Stand behind the counter typing, glancing up now and then. They do not hide you. |
 | Dancers | Palace | Three groups of 4: two couples in a waltz hold (one hand out to the partner's, the other on their shoulder), turning while the group drifts around the ballroom |
 | Guards | All levels | Uniform jacket over a shirt, badge, cap, torch in hand, earpiece. Kim and Diaz stand at ease with hands behind their back when they pause. Each guard looks different: Kim navy with glasses, Vega charcoal with a red tie and a bun, Diaz olive and broad, Novak black with epaulettes, a cap band and a white beard |
 | You | All levels | Your chosen disguise (black tie and a black eye mask to start), teal ring under your feet, glowing arrow above |
 
-People push gently apart so they never overlap. Dancers and tellers hold their place and push others aside.
+People push gently apart so they never overlap. Dancers and tellers hold their place and push others aside, except that dancers let the thief slip in among them.
 
 ---
 
@@ -588,6 +620,11 @@ People push gently apart so they never overlap. Dancers and tellers hold their p
 - **Fixed-step simulation:** the game logic runs in steps of at most 34 ms, so slow phones play at the same speed (the clock and movement match at 10 and 60 fps). Character poses are worked out once per drawn frame, not once per step, which saves the most on slow phones.
 - **Characters:** one skinned mesh per person plus a few small extras; all share one shader program. Level 3 has 26 people, about 45k triangles in total. The character files are about 0.45 MB and load once at start.
 - **Pathfinding:** about 0.2 ms per path.
+- **Animation level of detail:** people off screen are posed every 6th frame and people more than 18 m from the camera every 2nd, with the skipped time added on, so nobody falls behind. The player is always posed every frame.
+- **People's shadows:** on High, only people within 12 m of the thief cast shadows.
+- **Phones:** the pixel ratio is capped at 1.5 on touch screens under 500 px on their short side (1.75 elsewhere).
+- **Menus and pause:** the scene is drawn at half the frame rate, to save battery.
+- **Draw calls:** moving props made of many parts (crown, vault wheel, camera heads, trays, drawers) are baked into one mesh per material; all paintings and name cards share one texture sheet.
 
 ---
 
@@ -597,7 +634,8 @@ People push gently apart so they never overlap. Dancers and tellers hold their p
 |---|---|
 | `heist.prog` | Highest unlocked level, best score and stars per level |
 | `heist.mem2` | Guard memory per level: runs, first treasure, power-first count, distractions used, plants hidden behind, last 20 catch spots, seconds per zone, last 60 moments |
-| `heist.settings` | Music and effects volume, mute, vibration, graphics quality, camera zoom |
+| `heist.settings` | Music and effects volume, mute, vibration, graphics quality, camera zoom, joystick mode, button size, left-handed layout |
+| `heist.codes` | Discovered codes: the last 25 heists in which you found anything. Per heist: level, start time, result, and per puzzle its name, the clues read (with their words), what they reveal so far ("4 _ 7") and whether it was solved. Unsolved answers are never stored. |
 | `heist.outfit` | Chosen disguise |
 | `heist.achv` | Achievements earned |
 | `heist.tut` | Set once the Museum tutorial is finished or skipped |
@@ -614,11 +652,13 @@ The game is one codebase (`heist/index.html`) shipped three ways.
 |---|---|---|
 | Web (any phone or computer) | Open the Vercel link | Needs a connection on first load. |
 | Installed web app | On the Vercel link, "Add to Home screen" (Android Chrome) or Share > "Add to Home Screen" (iPhone Safari) | Opens full screen with the Outguess icon. A service worker caches the game, three.js and the font, so it works offline after the first visit. Files: `manifest.webmanifest`, `sw.js`, `icon-192.png`, `icon-512.png`. |
-| Android app | APK built automatically by GitHub Actions on every push (download the `outguess-android` artifact), or from `heist-app/android` in Android Studio | Android 8.0 or newer. three.js is bundled, so it runs offline. Permissions: internet, vibration. |
-| iOS app | Built from `heist-app/ios` in Xcode on a Mac | iOS 16.4 or newer (needed for the way the game loads three.js). three.js is bundled. No vibration on iOS. |
+| Android app | APK built automatically by GitHub Actions on every push to main (download the `outguess-android` artifact), or from `heist-app/android` in Android Studio | Android 8.0 or newer. Everything is bundled (three.js, models, fonts), so it runs offline. Permissions: internet, vibration. Each build is installed and launched on an Android 14 emulator in CI (boot, background and back, Back button). |
+| iOS app | Built from `heist-app/ios` in Xcode on a Mac. CI builds it for the iPhone simulator and launches it there. | iOS 16.4 or newer (needed for the way the game loads three.js). Everything is bundled. Haptics through the native plugin. |
 
 - **App id (both stores):** `com.mesa.outguess`, name "Outguess".
 - **Icon:** a gold gem under a teal watching eye on dark purple (#120d1c). The same colour fills the app splash screens and the status bar.
+- **Native plugins:** App (pause when backgrounded; Android Back closes the open panel, pauses, or goes back a menu, and on the main menu sends the app to the background), Haptics (vibration on Android and iPhone), Preferences (every save is mirrored to native storage and restored if the web view's storage is cleared).
+- **Screen:** stays on while playing where the platform allows it (Screen Wake Lock), released on pause and at the end of a level.
 - **Wrapper:** Capacitor 9.2.0 shows the game in the phone's own web view. There is no separate app code; editing `heist/index.html` and syncing updates both apps. Build steps are in `heist-app/README.md`.
 
 ---
@@ -632,6 +672,9 @@ The game is one codebase (`heist/index.html`) shipped three ways.
 | Interaction from any side, E key | Built and tested headless (8 directions round every treasure) |
 | Puzzles: clues, keypad, lever sequences | Built and tested headless (wrong attempt sends a guard, right one solves; each level won by the test bot) |
 | Adaptive guard memory | Built and tested for all habits |
+| Touch controls: fixed joystick, SNEAK, JUMP, contextual ACTION, layout settings | Built; tested headless and in a phone-sized browser (portrait 375 x 812, landscape 812 x 375, left-handed, large buttons). Not yet tried on a real phone. |
+| Sitting, searching, kiosk, notebook, camera lock-on and alarm, jump detection | Built and tested headless on all 3 levels (`phase2` scenario) |
+| Guest conversations and reactions | Built; checked in a browser |
 | Sneak, stamina, hiding, coin throw, caught pose | Built and tested headless |
 | Guard personalities, search, backup, hot spots | Built |
 | Settings, disguises, achievements, new visual style | Built; settings and disguise tested headless |
