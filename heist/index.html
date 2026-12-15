@@ -497,7 +497,7 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPrefere
 const PR = Math.min(devicePixelRatio, TOUCH && Math.min(innerWidth, innerHeight) < 500 ? 1.5 : 1.75); // phones: 1.5 is sharp enough and much cheaper
 renderer.setPixelRatio(settings.quality === 'low' ? 1 : PR);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap; // three 0.187 dropped PCFSoft (it fell back to this with a warning)
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.92;
 const scene = new THREE.Scene();
@@ -2954,7 +2954,7 @@ function frame(now) {
     // poses once per drawn frame, not per physics step: the biggest cost on slow phones. People off screen are posed
     // every 6th frame and far ones every 2nd, with the skipped time added in, so nobody falls behind.
     camera.updateMatrixWorld(); _pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); _frus.setFromProjectionMatrix(_pm);
-    frameN++;
+    if (++frameN === 60) console.info(`OUTGUESS_FRAMES 60 drawn, ${(performance.now() / 1000).toFixed(1)} s after start`); // app smoke tests: the render loop really runs
     for (const a of agents) {
       a.lodDt = (a.lodDt || 0) + raw;
       if (a !== player && !a.jumpT) {

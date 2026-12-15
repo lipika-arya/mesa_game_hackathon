@@ -52,15 +52,18 @@ jobs:
           target: google_apis
           profile: pixel_6
           disable-animations: true
+          cores: 4
+          ram-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: |
             adb install -r app-debug.apk
             adb logcat -c
             adb shell am start -W -n com.mesa.outguess/.MainActivity
             for i in $(seq 1 60); do adb logcat -d | grep -q OUTGUESS_READY && break; sleep 2; done
-            adb exec-out screencap -p > welcome.png
+            for i in $(seq 1 60); do adb logcat -d | grep -q OUTGUESS_FRAMES && break; sleep 2; done
+            sleep 20; adb exec-out screencap -p > welcome.png
             adb shell input keyevent KEYCODE_HOME; sleep 4
-            adb shell am start -W -n com.mesa.outguess/.MainActivity; sleep 6
+            adb shell am start -W -n com.mesa.outguess/.MainActivity; sleep 15
             adb exec-out screencap -p > resumed.png
             adb shell input keyevent KEYCODE_BACK; sleep 3
             adb shell pidof com.mesa.outguess > pid.txt || true
@@ -68,6 +71,7 @@ jobs:
             grep "Capacitor/Console" logcat.txt > console.txt || true
             cat console.txt
             grep -q OUTGUESS_READY console.txt || { echo "::error::game never reached OUTGUESS_READY"; exit 1; }
+            grep -q OUTGUESS_FRAMES console.txt || { echo "::error::the game never drew 60 frames"; exit 1; }
             ! grep -E "OUTGUESS_ERROR|Uncaught|TypeError|ReferenceError" console.txt || { echo "::error::script errors in the app"; exit 1; }
             ! grep -q "FATAL EXCEPTION" logcat.txt || { echo "::error::the app crashed"; exit 1; }
             test -s pid.txt || { echo "::error::app process gone after Back"; exit 1; }
