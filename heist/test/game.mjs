@@ -314,8 +314,9 @@ const S = {
     const c = H.cams[0];
     P().x = c.x + Math.sin(c.base) * 4; P().z = c.z + Math.cos(c.base) * 4;
     if (!H.ok(...H.toCell(P().x, P().z))) { P().x = c.x + Math.sin(c.base) * 3; P().z = c.z + Math.cos(c.base) * 3; }
+    for (const q of H.guards()) { q.x = 11; q.z = 8; q.path = []; q.state = 'pause'; q.t = 99; } // out of the way: only the camera is being tested
     P().prevZ = P().z; P().path = []; G.safeT = 0; G.power = true; let locked = false;
-    for (let i = 0; i < 12 * 60 && !locked; i++) { G.sus = 50; G.safeT = 0; frame(); locked = c.lockT > 0; }
+    for (let i = 0; i < 12 * 60 && !locked; i++) { G.sus = 50; G.safeT = 0; for (const q of H.guards()) { q.x = 11; q.z = 8; q.path = []; q.state = 'pause'; q.t = 99; } frame(); locked = c.lockT > 0; }
     if (!locked) fail('camera never locked on');
     G.sus = 80; frame(); frame();
     if (!(G.camAlarmT > 0) || !(G.strobeT > 0)) fail('camera did not raise the alarm');
