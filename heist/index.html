@@ -91,10 +91,6 @@ html,body{height:100%;overflow:hidden;background:#efe8dc;font-family:Manrope,sys
 #stick i{position:absolute;left:50%;top:50%;width:42%;height:42%;margin:-21% 0 0 -21%;border-radius:50%;background:linear-gradient(180deg,#efd590,#c99d48);box-shadow:0 3px 0 #8a6d2f}
 #stick.run i{background:#ef476f;box-shadow:0 3px 0 #a4133c}
 #stick.sneak i{background:#9be7ff;box-shadow:0 3px 0 #4a8fa8}
-/* speech bubbles over people's heads */
-.bub{position:fixed;left:0;top:0;transform:translate(-50%,-100%);max-width:170px;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.95);color:#221c2e;font:600 12.5px/1.3 Manrope,sans-serif;box-shadow:0 4px 12px rgba(30,20,10,.18);pointer-events:none;opacity:0;transition:opacity .25s;white-space:normal;text-align:center;z-index:2}
-.bub.on{opacity:1}.bub::after{content:'';position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:rgba(255,255,255,.95)}
-.bub.shout{background:#fff1f3;color:#a4133c}
 /* discovered codes */
 #codesBtn{flex:none;width:30px;height:30px;border-radius:9px;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--gold);display:grid;place-items:center;pointer-events:auto;padding:0}
 #codesList{text-align:left;margin:10px 0 14px;display:grid;gap:10px}
@@ -194,7 +190,6 @@ html,body{height:100%;overflow:hidden;background:#efe8dc;font-family:Manrope,sys
 <div id="stick"><i></i></div>
 </div>
 <div id="ring"></div>
-<div id="bub0" class="bub"></div><div id="bub1" class="bub"></div><div id="bub2" class="bub"></div><div id="bub3" class="bub"></div>
 <div id="red"></div>
 <div id="flash"></div>
 
@@ -778,7 +773,7 @@ function drawLabel(x, text, bg, fg, w, h) {
     x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = fg; x.fillText(text, w / 2, h / 2 + 4);
   }
 }
-// One shared texture sheet for every painting canvas and name card, so they all merge into a single mesh.
+// One shared texture sheet for every painting canvas, so they all merge into a single mesh.
 // Each item gets a 512 x 384 cell; atlasGeo maps a plane onto its cell (inset 4 px so mipmaps don't bleed).
 const ATLAS = document.createElement('canvas'); ATLAS.width = 2048; ATLAS.height = 1536;
 const ATLAS_TEX = new THREE.CanvasTexture(ATLAS); ATLAS_TEX.colorSpace = THREE.SRGBColorSpace; ATLAS_TEX.anisotropy = 8;
@@ -1216,7 +1211,7 @@ for (const d of L.loot) {
   const obj = lootModel(d.model, d.col), base = d.base || 'case';
   let y = d.y || 0.8, glowS = 0.9, poolR = 1.1;
   if (base === 'case') {
-    // display case: plinth with base and top mouldings, velvet cushion, glass hood with slim brass corner posts and a name card
+    // display case: plinth with base and top mouldings, velvet cushion, glass hood with slim brass corner posts
     add(new THREE.Mesh(box(1.08, 0.1, 1.08), STONE), d.x, 0.05, d.z);
     add(new THREE.Mesh(box(0.96, 0.88, 0.96), STONE), d.x, 0.54, d.z);
     add(new THREE.Mesh(box(1.1, 0.06, 1.1), TRIM), d.x, 1.0, d.z);
@@ -1224,7 +1219,6 @@ for (const d of L.loot) {
     const glass = add(new THREE.Mesh(box(0.85, 0.75, 0.85), GLASS), d.x, 1.41, d.z, false);
     for (const a of [-1, 1]) for (const b of [-1, 1]) add(new THREE.Mesh(box(0.025, 0.76, 0.025), TRIM), d.x + a * 0.425, 1.41, d.z + b * 0.425, false);
     for (const a of [-1, 1]) { add(new THREE.Mesh(box(0.88, 0.025, 0.025), TRIM), d.x, 1.79, d.z + a * 0.425, false); add(new THREE.Mesh(box(0.025, 0.025, 0.88), TRIM), d.x + a * 0.425, 1.79, d.z, false); }
-    const card = new THREE.Mesh(atlasGeo(0.42, 0.11, (x, w, h) => drawLabel(x, d.name.toUpperCase(), '#f5efe2', '#3a2a1a', w, h), 384, 96), ATLAS_M ||= new THREE.MeshStandardMaterial({ map: ATLAS_TEX, roughness: 0.55 })); card.position.set(d.x, 0.82, d.z + 0.485); scene.add(card);
     y = 1.4; glowS = 1.3; poolR = 1.7;
     obstacle('c', d.x, d.z, 0.62, 0, false);
     poi(d.x - 1.15, d.z, d.x, d.z); poi(d.x + 1.15, d.z, d.x, d.z); poi(d.x + 0.5, d.z - 1.15, d.x, d.z);
@@ -1995,7 +1989,7 @@ function visitorThink(a, dt) {
     if (a.startle > 0) { a.startle -= dt; a.headYaw = Math.sin(a.phase * 0.6) * 0.5; } // something happened: look around
     if (a.idle === 'chat' && a.mate) { // take turns: speak when the other has finished, nod while listening
       a.chatNext -= dt;
-      if (a.chatNext <= 0 && !(a.mate.talkT > 0)) { a.chatNext = rand(4.5, 8); say(a, line(a.replyNext ? 'reply' : 'chat'), 2.6); a.replyNext = false; a.mate.replyNext = true; a.mate.chatNext = Math.max(a.mate.chatNext, 2.8); }
+      if (a.chatNext <= 0 && !(a.mate.talkT > 0)) { a.chatNext = rand(4.5, 8); say(a, 2.6); a.replyNext = false; a.mate.replyNext = true; a.mate.chatNext = Math.max(a.mate.chatNext, 2.8); }
       a.headPitch = a.mate.talkT > 0 ? Math.sin(a.phase * 0.9) * 0.1 : 0;
     }
     if (a.photoAt != null) { a.photoAt -= dt; if (a.photoAt <= 0) { a.photo = 1.4; a.photoAt = null; a.flashAt = 0.8; } }
@@ -2011,45 +2005,19 @@ function visitorThink(a, dt) {
   }
 }
 
-// ================= speech bubbles: guests chat, staff talk, people react =================
-// Lines come from shuffled pools per level, so nobody repeats a line until the pool runs out. At most 4 bubbles show.
-const CHAT = { 1: ['Have you seen the Crown? Stunning.', 'They say the Ruby is cursed.', 'I prefer the seascapes, honestly.', 'Is that the mayor over there?', 'The canapés are tiny tonight.', 'That one took ten years to restore.', 'Did you bid on anything?', 'My feet are killing me.', 'I only came for the champagne.', 'The light in this one is incredible.', 'Whoever hung these has a good eye.', 'Shall we find the bar after this?'],
-  2: ['That ATM ate my card again.', 'Late opening? It is never this busy.', 'I am here about a mortgage.', 'Rates went up again, can you believe it?', 'This queue has not moved in ten minutes.', 'Is the manager in tonight?', 'I just need to pay in a cheque.', 'They redid the lobby. Nice.', 'My meeting is running late.', 'Who still uses cash these days?'],
-  3: ['Their Majesties look radiant.', 'Is that a real old master?', 'The orchestra is divine.', 'I have never seen so many diamonds.', 'Did you see the Sceptre on the way in?', 'Who taught you to waltz?', 'The duke has had far too much champagne.', 'What a lovely evening.', 'They say the treasury cannot be opened.', 'Try the oysters, they are superb.'] };
-const LINES = {
-  chat: CHAT[L.id] || CHAT[1], reply: ['Ha, really?', 'Mm, I know.', 'You think so?', 'Oh, absolutely.', 'No!', 'Fair point.', 'Shh, not so loud.', 'I heard that too.'],
-  guide: ['On your left, our oldest piece.', 'This hall opened in 1888.', 'Please do not touch the glass, everyone.', 'The Crown is in the vault at the back.', 'Notice the brushwork up close.', 'Next stop, the sculptures.', 'Photos are fine, but no flash please!', 'This gem was found in 1906.'],
-  waiter: ['Champagne?', 'Something to drink?', 'Another glass?', 'Canapé?'], thanks: ['Thank you!', 'Oh, lovely.', 'Do not mind if I do.'],
-  power: ['Who turned off the lights?', 'Is this part of the show?', 'Ooh, spooky.', 'Did a fuse go?'], theft: ['Wait, where did it go?', 'Was that there a minute ago?', 'Did you see that?!'],
-  alarm: ['What is that noise?', 'Is that an alarm?', 'Should we leave?', 'Oh my goodness.'], bump: ['Watch it!', 'Excuse you!', 'Careful!', 'In a hurry?'], coin: ['Is that a coin?', 'Someone dropped money.', 'Huh?'],
-};
-const bags = {};
-function line(pool) { if (!bags[pool] || !bags[pool].length) { const b = bags[pool] = LINES[pool].slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } } return bags[pool].pop(); }
-const bubbles = [0, 1, 2, 3].map(i => ({ el: document.getElementById('bub' + i), a: null, t: 0 }));
-const _vb2 = new THREE.Vector3();
-function say(a, text, sec = 2.8, shout = false) {
-  if (!a || !text || !agents.includes(a) || bubbles.some(q => q.a && q.a !== a && q.el.textContent === text)) return false; // never two people saying the same thing at once
-  let b = bubbles.find(q => q.a === a) || bubbles.find(q => !q.a);
-  if (!b) { if (!shout) return false; b = bubbles.reduce((m, q) => q.t < m.t ? q : m); if (b.a) b.a.talkT = 0; }
-  b.a = a; b.t = sec; b.el.textContent = text; b.el.classList.add('on'); b.el.classList.toggle('shout', shout); a.talkT = sec;
-  return true;
+// ================= people talking =================
+// No text over anyone's head: talking is shown by gestures and turns. say() starts someone talking for a few seconds
+// (hands move, the listener nods); talkTick() runs the clock down.
+function say(a, sec = 2.8) {
+  if (!a || !agents.includes(a) || a.talkT > 0) return false;
+  a.talkT = sec; return true;
 }
-function bubbleTick(dt) {
-  for (const b of bubbles) {
-    if (!b.a) continue;
-    b.t -= dt; b.a.talkT = Math.max(0, b.t);
-    if (b.t <= 0 || !agents.includes(b.a) || G.state === 'over') { b.el.classList.remove('on'); b.a.talkT = 0; b.a = null; continue; }
-    _vb2.set(b.a.x, (b.a.sit ? 1.55 : 2.0) * ((b.a.h.size || 1) * (b.a.scale || 1)), b.a.z).project(camera);
-    const vis = _vb2.z < 1 && Math.abs(_vb2.x) < 1.05 && Math.abs(_vb2.y) < 1.05;
-    b.el.style.opacity = vis ? '' : '0';
-    b.el.style.transform = `translate(${((_vb2.x + 1) / 2 * innerWidth).toFixed(1)}px,${((1 - _vb2.y) / 2 * innerHeight).toFixed(1)}px) translate(-50%,-100%)`;
-  }
-}
-// guests near something that just happened turn towards it, and one or two of them say so
+function talkTick(dt) { for (const a of agents) if (a.talkT > 0) a.talkT = Math.max(0, a.talkT - dt); }
+// guests near something that just happened turn towards it, and one or two of them react
 function react(x, z, r, pool, n = 1, turn = true) {
   const near = agents.filter(a => (a.kind === 'visitor' || a.kind === 'follower' || a.kind === 'child') && !a.sit && a.state !== 'out' && a.state !== 'in' && Math.hypot(a.x - x, a.z - z) < r).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z));
   if (turn) for (const a of near.slice(0, 5)) { if (a.state === 'look') a.faceYaw = Math.atan2(x - a.x, z - a.z); a.startle = 1.5; }
-  let k = 0; for (const a of near) { if (k >= n) break; if (say(a, line(pool), 2.6)) k++; }
+  let k = 0; for (const a of near) { if (k >= n) break; if (say(a, 2.6)) k++; }
 }
 
 // guards
@@ -3024,7 +2992,7 @@ function frame(now) {
       animate(a, Math.min(0.25, a.lodDt)); a.lodDt = 0;
     }
   }
-  follow(raw); bubbleTick(G.state === 'paused' || G.state === 'read' ? 0 : raw);
+  follow(raw); talkTick(G.state === 'paused' || G.state === 'read' ? 0 : raw);
   if ((shadowT += raw) > 0.5) { shadowT = 0; peopleShadows(); }
   if (G.state !== 'play' && G.state !== 'read' && (menuSkip = !menuSkip)) return; // menus and pause: half frame rate, saves battery
   draw();
@@ -3050,8 +3018,8 @@ function simulate(dt, t) {
   for (const a of agents.slice()) {
     if (a.kind === 'visitor' || a.kind === 'child') visitorThink(a, dt);
     else if (a.kind === 'guide') {
-      if (a.state === 'go') { if (stepAgent(a, dt)) { a.state = 'talk'; a.t = 7; say(a, line('guide'), 3.2); } }
-      else if (a.t > 3.3 && a.t - dt <= 3.3) say(a, line('guide'), 3);
+      if (a.state === 'go') { if (stepAgent(a, dt)) { a.state = 'talk'; a.t = 7; say(a, 3.2); } }
+      else if (a.t > 3.3 && a.t - dt <= 3.3) say(a, 3);
       else { a.t -= dt; a.curSpeed = 0; if (a.t <= 0) { a.stop = (a.stop + 1) % L.crowd.tour.length; goTo(a, ...L.crowd.tour[a.stop]); a.state = 'go'; } }
     } else if (a.kind === 'follower') {
       a.repl -= dt;
@@ -3064,7 +3032,7 @@ function simulate(dt, t) {
     } else if (a.kind === 'waiter') {
       if (a.state === 'go') { if (stepAgent(a, dt)) { a.state = 'idle'; a.t = rand(1.5, 3);
         const g = agents.find(b => b.kind === 'visitor' && Math.hypot(b.x - a.x, b.z - a.z) < 1.6);
-        if (g && Math.random() < 0.7) { a.yaw = Math.atan2(g.x - a.x, g.z - a.z); say(a, line('waiter'), 1.8); after(1.9, () => say(g, line('thanks'), 1.6)); } } }
+        if (g && Math.random() < 0.7) { a.yaw = Math.atan2(g.x - a.x, g.z - a.z); say(a, 1.8); after(1.9, () => say(g, 1.6)); } } }
       else { a.t -= dt; a.curSpeed = 0; if (a.t <= 0) { const p = pick(POIS.filter(q => q.kind === 'view')); goTo(a, p.x + 0.6, p.z + 0.4); a.state = 'go'; } }
     } else if (a.kind === 'guard') guardThink(a, dt);
     else if (a.kind === 'player' && playing && !a.act && !(G.respawnT > 0)) {
@@ -3174,7 +3142,7 @@ function simulate(dt, t) {
     const act = player.act && !quietAct ? (player.act.it.type === 'search' ? 'search' : 'steal') : player.hidden ? 'hiding' : player.jumpT > 0 || (player.run && player.curSpeed > 0) ? 'run' : inRestricted() ? 'restricted' : player.sit ? 'sitting' : player.sneak && player.curSpeed > 0 ? 'sneak' : player.curSpeed > 0 ? 'walk' : 'idle';
     const RATE = { steal: 50, search: 38, hiding: 40, run: 30, restricted: player.sneak ? 12 : 32, sneak: 0, walk: 2, idle: 0, sitting: 0 }; // per second while seen, after the reaction delay
     let near = 0; for (const a of agents) if (a.kind !== 'guard' && a.kind !== 'staff' && a !== player && Math.hypot(a.x - player.x, a.z - player.z) < 2.2) near++;
-    if (act === 'run' && !(G.bumpT > 0)) { const b = agents.find(a => a.kind === 'visitor' && Math.hypot(a.x - player.x, a.z - player.z) < 1.3); if (b && say(b, line('bump'), 1.8)) { G.bumpT = 6; b.startle = 1.5; } } // barging past guests gets noticed
+    if (act === 'run' && !(G.bumpT > 0)) { const b = agents.find(a => a.kind === 'visitor' && Math.hypot(a.x - player.x, a.z - player.z) < 1.3); if (b && say(b, 1.8)) { G.bumpT = 6; b.startle = 1.5; } } // barging past guests gets noticed
     G.bumpT = Math.max(0, (G.bumpT || 0) - dt);
     const dancing = groups.some(gr => Math.hypot(gr.cx - player.x, gr.cz - player.z) < 1.25) && act !== 'steal' && act !== 'run';
     let cover = dancing ? 0.1 : near >= 2 || player.sit ? 0.35 : near === 1 ? 0.7 : 1; // on a bench you are just another guest

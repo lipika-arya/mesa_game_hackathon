@@ -402,12 +402,12 @@ All three levels share the same hall shape: about 24 m wide and 18 m deep, with 
 | Who | Where | What they do |
 |---|---|---|
 | Visitors / customers / guests | All levels | Arrive through the front door, visit 2 to 5 things, then walk back out; a new guest arrives a few seconds later, so the room stays about as full. At each stop they look around with hands behind their back, check their phone, take a photo with the phone (flash), or chat with a guest standing nearby (facing each other, talking with their hands). They also sit on benches, feet on the floor and hands on their lap or holding a phone |
-| Tour guide and 4 followers | Museum | Guide in a maroon staff blazer with a badge, guidebook in one hand, leads 6 stops and gestures to the group while explaining each (speech bubbles); followers cluster around |
+| Tour guide and 4 followers | Museum | Guide in a maroon staff blazer with a badge, guidebook in one hand, leads 6 stops and gestures to the group while explaining each; followers cluster around |
 | Child | Museum | Smaller, runs between exhibits |
-| Conversations | All levels | Guests who stop near each other chat in turns: a speech bubble with a line from the level's pool (art and gossip at the Museum, mortgages and queues at the Bank, royalty and waltzing at the Palace), then a reply, while the listener nods. Pools are shuffled so no line repeats until all are used; at most 4 bubbles show at once. |
-| Reactions | All levels | Power cut: guests look around and some say so. Theft: guests near the case turn to look. Alarm: nearby guests ask what is going on. A thrown coin: the nearest guest looks. Running past a guest gets a "Watch it!". |
+| Conversations | All levels | Guests who stop near each other face one another and take turns talking: the speaker gestures with one hand, the listener nods. No text appears over anyone's head. |
+| Reactions | All levels | Power cut: guests look around. Theft: guests near the case turn to look. Alarm: nearby guests turn towards it. A thrown coin: the nearest guest looks. Running past a guest makes them start and turn. |
 | Cleaner | Museum, Bank | Grey uniform and cap, mops slowly along the front with a wet-floor sign |
-| Waiter | Museum (1), Palace (2) | White jacket and black bow tie, a silver tray of 4 champagne flutes balanced level on the right palm; offers a guest a drink, who thanks them |
+| Waiter | Museum (1), Palace (2) | White jacket and black bow tie, a silver tray of 4 champagne flutes balanced level on the right palm; stops to offer guests a drink |
 | Tellers | Bank | Stand behind the counter typing, glancing up now and then. They do not hide you. |
 | Dancers | Palace | Three groups of 4: two couples in a waltz hold (one hand out to the partner's, the other on their shoulder), turning while the group drifts around the ballroom |
 | Guards | All levels | Uniform jacket over a shirt, badge, cap, torch in hand, earpiece. Kim and Diaz stand at ease with hands behind their back when they pause. Each guard looks different: Kim navy with glasses, Vega charcoal with a red tie and a bun, Diaz olive and broad, Novak black with epaulettes, a cap band and a white beard |
@@ -508,11 +508,11 @@ People push gently apart so they never overlap. Dancers and tellers hold their p
 
 ### Materials and objects
 - **Gold:** fully metallic with a faint warm glow. Used for frames, rails, trims, the Crown, keys, rope posts, trays, chandeliers and coins.
-- **Glass cases:** a glass hood with slim trim-coloured corner posts and top rails over a velvet cushion, on a stone plinth with base and top mouldings and a name card on the front.
+- **Glass cases:** a glass hood with slim trim-coloured corner posts and top rails over a velvet cushion, on a stone plinth with base and top mouldings.
 - **Pedestals:** stepped base, a drum with trim rings, a gilded capital and a velvet cushion.
 - **Benches:** upholstered seat and padded backrest on a wood (Museum), steel (Bank) or gold-legged velvet (Palace) frame, with armrests.
 - **Plants:** glazed pot with a rim and soil, a woody stem and a full crown of leaves.
-- **Paintings:** drawn when the level loads (landscapes, seascapes with sailing boats, portraits, still lifes; city views and modern work in the Bank; royal portraits in the Palace) with brush texture, varnish and a vignette, in a moulded frame with corner rosettes and a linen slip, lit by a brass picture light. All paintings and case name cards share one texture sheet.
+- **Paintings:** drawn when the level loads (landscapes, seascapes with sailing boats, portraits, still lifes; city views and modern work in the Bank; royal portraits in the Palace) with brush texture, varnish and a vignette, in a moulded frame with corner rosettes and a linen slip, lit by a brass picture light. All paintings share one texture sheet.
 - **Treasures:**
   - **Display pieces:** each has a coloured halo and a light pool. Pieces in cases and on pedestals spin and bob gently.
   - **Gems:** faceted octahedrons in green, blue and red.
@@ -629,7 +629,7 @@ People push gently apart so they never overlap. Dancers and tellers hold their p
 - **People's shadows:** on High, only people within 12 m of the thief cast shadows.
 - **Phones:** the pixel ratio is capped at 1.5 on touch screens under 500 px on their short side (1.75 elsewhere).
 - **Menus and pause:** the scene is drawn at half the frame rate, to save battery.
-- **Draw calls:** moving props made of many parts (crown, vault wheel, camera heads, trays, drawers) are baked into one mesh per material; all paintings and name cards share one texture sheet.
+- **Draw calls:** moving props made of many parts (crown, vault wheel, camera heads, trays, drawers) are baked into one mesh per material; all paintings share one texture sheet.
 
 ---
 
