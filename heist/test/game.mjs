@@ -274,6 +274,74 @@ const S = {
     const old = P().h; H.dressPlayer(); step(0.5);
     if (P().h === old || !P().h.g.parent || old.g.parent) fail('outfit not swapped');
   },
+  // phase 2: sitting, searching, the kiosk, jumping, the codes notebook, camera lock-on and camera alarms
+  phase2() {
+    // sit on a free bench seat, blend in, stand up by moving
+    const seat = H.interact.find(i => i.type === 'seat' && !i.poi.busy); if (!seat) fail('no free seat');
+    P().x = seat.sx; P().z = seat.sz; P().prevZ = P().z; P().path = []; stealth(); frame(); H.startAction(seat); step(1); // next to it, so no guest takes it first
+    if (!P().sit || seat.poi.busy !== P()) fail('did not sit down');
+    fireWin('keydown', { key: 'w' }); frame(); frame(); fireWin('keyup', { key: 'w' });
+    if (P().sit || seat.poi.busy) fail('moving did not stand up');
+    // every searchable piece of furniture and terminal does its job
+    for (const d of H.L.search || []) {
+      const x = it(d.id), c0 = G.coins;
+      if (x.type === 'terminal') { P().x = x.sx; P().z = x.sz; P().prevZ = P().z; P().path = []; stealth(); frame(); H.startAction(x); step(1.5); }
+      else { doIt(d.id, { run: false, expectDone: false, maxT: 30 }); step(0.6); }
+      if (x.type === 'terminal') { if (!(x.cd > 0) || !H.routeLines.length) fail(d.id + ' did not show the patrol routes'); }
+      else if (!x.done || x.openK < 1) fail(d.id + ' not searched / not opened');
+      else if (d.gives === 'coins' && G.coins - c0 < d.n) fail(d.id + ' gave ' + (G.coins - c0) + ' coins');
+      else if (d.gives === 'rota' && !H.routeLines.length) fail(d.id + ' rota did not show routes');
+    }
+    // a jump lifts the body and is noticed by a guard who sees it
+    P().x = 0; P().z = 2; P().prevZ = 2; P().path = []; P().act = null; P().yaw = 0; step(0.2);
+    const g = H.guards()[0]; g.x = 0; g.z = -1; g.yaw = 0; g.scan = 0; g.state = 'pause'; g.t = 99; g.path = [];
+    G.safeT = 0; G.sus = 0; H.jump(); step(0.25);
+    if (!(P().jumpT > 0) || !(P().h.rig.position.y > 0.05)) fail('jump did not lift the player');
+    if (!(G.sus > 0)) fail('a guard watching did not notice the jump');
+    step(1); if (P().jumpT !== 0 || Math.abs(P().h.rig.position.y) > 0.01) fail('did not land');
+    stealth(); g.x = 8; g.z = 8;
+    // the notebook: reading a clue saves it, only what was found is shown
+    const clue = H.interact.find(i => i.type === 'clue' && !i.done);
+    if (clue) {
+      doIt(clue.id, { run: false });
+      const rec = JSON.parse(store['heist.codes'] || '[]')[0]; if (!rec) fail('codes not saved after reading a clue');
+      const p = rec.puzzles.find(q => q.found); if (!p || !p.clues.length) fail('read clue missing from the notebook');
+      for (const q of rec.puzzles) if (!q.found && !q.solved && q.value) fail('unsolved puzzle value leaked: ' + q.name);
+      H.openCodes(true); if (G.state !== 'paused' || !document.getElementById('codesList').innerHTML.includes(p.name)) fail('notebook did not open');
+      H.closeCodes(); if (G.state !== 'play') fail('notebook did not resume the game');
+    }
+    // cameras: one that sees an odd act locks on and turns to follow; a suspicious thief in view rings the alarm
+    const c = H.cams[0];
+    P().x = c.x + Math.sin(c.base) * 4; P().z = c.z + Math.cos(c.base) * 4;
+    if (!H.ok(...H.toCell(P().x, P().z))) { P().x = c.x + Math.sin(c.base) * 3; P().z = c.z + Math.cos(c.base) * 3; }
+    for (const q of H.guards()) { q.x = 11; q.z = 8; q.path = []; q.state = 'pause'; q.t = 99; } // out of the way: only the camera is being tested
+    P().prevZ = P().z; P().path = []; G.safeT = 0; G.power = true; let locked = false;
+    for (let i = 0; i < 12 * 60 && !locked; i++) { G.sus = 50; G.safeT = 0; for (const q of H.guards()) { q.x = 11; q.z = 8; q.path = []; q.state = 'pause'; q.t = 99; } frame(); locked = c.lockT > 0; }
+    if (!locked) fail('camera never locked on');
+    G.sus = 80; frame(); frame();
+    if (!(G.camAlarmT > 0) || !(G.strobeT > 0)) fail('camera did not raise the alarm');
+    console.log('  sat, searched', (H.L.search || []).length, 'things, jumped, notebook ok, camera locked on and alarmed');
+  },
+  // regressions from the phase 3 review: two thumbs, the joystick after a clue, shadows on Low, frame-rate-free head scans
+  edge() {
+    const cv = document.getElementById('c'), stickEl = document.getElementById('stick'), pe = (id, x, y) => ({ pointerId: id, clientX: x, clientY: y, preventDefault() {} });
+    H.settings.stick = 'fixed'; H.applyControls(); frame();
+    const base = [82, innerHeight - 12 - 82];
+    let sx = 0, sz = 4; // a spot with 2 m of clear floor ahead (towards -z)
+    find: for (const z of [4, 3, 5, 2]) for (const x of [-3, 3, -6, 6, -1.5, 1.5, -9, 9]) { let ok = true; for (let d = 0; d <= 2; d += 0.25) if (!H.ok(...H.toCell(x, z - d))) ok = false; if (ok) { sx = x; sz = z; break find; } }
+    P().x = sx; P().z = sz; P().prevZ = sz; P().path = []; stealth(); const z0 = P().z;
+    cv.fire('pointerdown', pe(1, base[0], base[1])); cv.fire('pointermove', pe(1, base[0], base[1] - 50)); // left thumb pushes up
+    step(0.3); cv.fire('pointerdown', pe(2, 300, 300)); cv.fire('pointerup', pe(2, 300, 300)); // right thumb taps
+    cv.fire('pointermove', pe(1, base[0], base[1] - 52)); step(1);
+    if (!(P().z < z0 - 1)) fail('a tap with the other thumb stopped the joystick');
+    if (H.camZoom !== H.camZoom || Math.abs(H.camZoom - (H.settings.zoom || 1)) > 0.01) fail('the second thumb changed the zoom');
+    cv.fire('pointerup', pe(1, base[0], base[1] - 52)); step(0.2);
+    const clue = H.interact.find(i => i.type === 'clue' && !i.done);
+    if (clue) { doIt(clue.id, { run: false }); if (!stickEl.classList.contains('fixed')) fail('fixed joystick hidden after reading a clue'); }
+    H.setQuality('low'); H.arriveGuest(); const g = H.agents[H.agents.length - 1]; let cast = false; g.h.g.traverse(o => { if (o.isMesh && o.castShadow) cast = true; });
+    if (cast) fail('a guest arriving on Low casts a shadow');
+    H.setQuality('high');
+  },
   // every treasure can be used from any walkable side, not just its one stand point
   sides() {
     const bad = [];

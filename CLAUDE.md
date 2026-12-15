@@ -18,7 +18,7 @@ Not a git repository yet. Active code is in `heist/` and `heist-app/` only. Thes
 ```
 # heist/ (Node, ESM)
 npm install                 # @anthropic-ai/sdk (api/guard.mjs) + dev three@0.187.0 (test harness)
-npm test                    # test/brain.test.mjs, test-api.mjs, then test/all.mjs (48 headless game runs, ~6 min, no key)
+npm test                    # test/brain.test.mjs, test-api.mjs, then test/all.mjs (54 headless game runs, ~8 min, no key)
 node test/game.mjs 2 play   # one scenario on one level; MEM='{"heist.mem2":"..."}' seeds localStorage
 node test/all.mjs abilities # chosen scenarios on all 3 levels
 node test-api.mjs --live    # adds one real Claude call (needs ANTHROPIC_API_KEY)
@@ -59,6 +59,7 @@ There is no build step and no linter. The game runs by opening `heist/index.html
   - **Storage:** per level in localStorage `heist.mem2` (shape from `newMem()`: runs, first, powerFirst, caught, distract, hides, heat, moments). `normalizeMem` repairs old or broken saves. Progress is in `heist.prog`; also `heist.settings`, `heist.outfit`, `heist.achv`.
   - **At level start:** `analyse()` picks the strongest habit, and `planFor()` reroutes one "hunter" guard or sets `G.wise`.
   - **Walkable routes:** `ringRoute` drops points `findPath` can't reach. Every counter-route must stay walkable so the level stays beatable.
+- **Dev camera:** set `window.__cam = [x, y, z, targetX, targetY, targetZ]` in the console to pin the camera for close inspection; `null` gives control back.
 - **Test hook:** `window.__heist` exposes `G`, `L`, `LEVELS`, the player, guards, actions, `win`/`lose`, `analyse`, `findPath`, the planner, `AU` and others for automated play-throughs.
   - `test/game.mjs` extracts the inline module, swaps in a fake renderer, composer, DOM, localStorage, fetch and AudioContext, and runs one scenario. It fails loudly if the strings it replaces (`new THREE.WebGLRenderer(`, `new EffectComposer(renderer)`, `window.__heist = { `) change.
 - **Characters:** `loadChars()` (top-level await before `setupWorld()`) fetches the Kenney bodies `heist/assets/body_{m,f,l,s}.glb`, `anims.glb` (Idle, Walk, Run, Crouch) and `skins.dat` (gzipped, unpacked with `DecompressionStream`); on any failure `CHAR` stays null and `human()` builds procedural people.
@@ -84,11 +85,14 @@ There is no build step and no linter. The game runs by opening `heist/index.html
 - **Contract:** abort after 2.5 s, stop after 2 failures in a row. The local rules must keep the game fully playable without the API (the `apifail` scenario checks this).
 
 ### Distribution
-- **PWA:** `heist/manifest.webmanifest`, `heist/sw.js` (cache name `outguess-v5`; bump it when shipped files change) and icons. The service worker registers only over http(s) and not inside Capacitor.
+- **PWA:** `heist/manifest.webmanifest`, `heist/sw.js` (cache name `outguess-v7`; bump it when shipped files change) and icons. The service worker registers only over http(s) and not inside Capacitor.
 - **Native apps:** `heist-app/` wraps the same `index.html`. Never edit these, because `npm run sync` overwrites them: `www/`, `android/app/src/main/assets/public/`, `ios/App/App/public/`.
   - Android min SDK 26 with the VIBRATE permission.
   - iOS deployment target raised to 16.4, the minimum for import maps.
   - `copy-web.mjs` copies `heist/assets/` and only the three.js files the game imports (postprocessing, shaders, environments, utils, `loaders/GLTFLoader.js`). Add a folder there when adding an import from a new one.
-  - Haptics use `navigator.vibrate`, so there are none on iOS.
+  - Native plugins (`@capacitor/app`, `haptics`, `preferences`) are reached through `NATIVE` (`window.Capacitor.Plugins`, null in a browser): Back button and background pause, haptics on both platforms, saves mirrored to native storage. Every native call must have a browser fallback.
+  - `copy-web.mjs` swaps the Google Fonts links for bundled `@fontsource` files; it fails if those links change.
+  - The Capacitor CLI needs Node 24+.
+  - CI: `.github/workflows/android.yml` builds the APK and smoke-tests it on an emulator; `ios.yml` builds for the iPhone simulator and launches it. Both wait for the `OUTGUESS_READY` console line and fail on `OUTGUESS_ERROR`.
   - **APK build:** `.github/workflows/android.yml` builds a debug APK on GitHub Actions on every push to `main` (artifact `outguess-android`); this PC has no Android SDK.
   - **Claude in the apps:** the apps call the deployed Vercel function at `APP_API` in `index.html` (empty until deployed, so local rules run). `api/guard.mjs` allows CORS only from the Capacitor origins `https://localhost` (Android) and `capacitor://localhost` (iOS).

@@ -5,3 +5,4 @@ kenney/
 .claude/settings.local.json
 *.log
 .vercel
+heist/test/.game-*.mjs

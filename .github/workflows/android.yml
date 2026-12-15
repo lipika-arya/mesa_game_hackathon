@@ -1,5 +1,7 @@
-# Builds the Android app (debug APK) on every push to main, or by hand from the Actions tab.
-# Download it from the run's "Artifacts" section and install it on a phone.
+# Builds the Android app (debug APK), then installs it on an emulator and checks it really runs:
+# it must reach the game's OUTGUESS_READY log line with no script errors, survive going to the background and back,
+# and stay running when Back is pressed. Screenshots and the log are saved with the APK.
+# Runs on every push to main, or by hand from the Actions tab (any branch).
 name: Android APK
 
 on:
@@ -31,3 +33,53 @@ jobs:
           name: outguess-android
           path: heist-app/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+  emulator-test:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: outguess-android
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          cores: 4
+          ram-size: 4096M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: |
+            adb install -r app-debug.apk
+            adb logcat -c
+            adb shell am start -W -n com.mesa.outguess/.MainActivity
+            for i in $(seq 1 60); do adb logcat -d | grep -q OUTGUESS_READY && break; sleep 2; done
+            for i in $(seq 1 60); do adb logcat -d | grep -q OUTGUESS_FRAMES && break; sleep 2; done
+            sleep 20; adb exec-out screencap -p > welcome.png
+            adb shell input keyevent KEYCODE_HOME; sleep 4
+            adb shell am start -W -n com.mesa.outguess/.MainActivity; sleep 15
+            adb exec-out screencap -p > resumed.png
+            adb shell input keyevent KEYCODE_BACK; sleep 3
+            adb shell pidof com.mesa.outguess > pid.txt || true
+            adb logcat -d > logcat.txt
+            grep "Capacitor/Console" logcat.txt > console.txt || true
+            cat console.txt
+            grep -q OUTGUESS_READY console.txt || { echo "::error::game never reached OUTGUESS_READY"; exit 1; }
+            grep -q OUTGUESS_FRAMES console.txt || { echo "::error::the game never drew 60 frames"; exit 1; }
+            ! grep -E "OUTGUESS_ERROR|Uncaught|TypeError|ReferenceError" console.txt || { echo "::error::script errors in the app"; exit 1; }
+            ! grep -q "FATAL EXCEPTION" logcat.txt || { echo "::error::the app crashed"; exit 1; }
+            test -s pid.txt || { echo "::error::app process gone after Back"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-emulator-run
+          path: |
+            *.png
+            console.txt
+            logcat.txt
